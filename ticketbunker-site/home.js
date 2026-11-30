@@ -43,12 +43,12 @@ function formState(){return {q:query.value.trim().replace(/\s+/g,' ').slice(0,16
 function buildHref(item){const step=['transit','transfer'].includes(item.category)?'travel':item.category==='dining'?'food':'';return tripHref('/plan-your-trip',eventTripState(state,item),{party,event:item.key,step});}
 function renderTripPath(current=state){
  const where=placeLabel(current);
- $('#trip-path-place').textContent=where?'Your plans for '+where+'. Book each part with the named provider.':'Find your event, then add a stay, travel and food in one place.';
+ const tripPlace=$('#trip-path-place');if(tripPlace)tripPlace.textContent=where?'Your plans for '+where+'. Book each part with the named provider.':'Find your event, then add a stay, travel and food in one place.';
  document.querySelectorAll('[data-build-trip],[data-trip-step],[data-trip-route]').forEach(a=>a.href=tripHref(a.dataset.tripRoute||'/plan-your-trip',current,{party,step:a.dataset.tripStep||''}));
  document.querySelectorAll('[data-party]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.party===party)));
  const label=PARTY_TYPES.find(([key])=>key===party)?.[1];
- const note=$('#trip-type-note');note.hidden=!label;
- note.textContent=label?label+(where?' in '+where:'')+' · Check each event’s age, admission and group terms.':'';
+ const note=$('#trip-type-note');if(note){note.hidden=!label;
+ note.textContent=label?label+(where?' in '+where:'')+' · Check each event’s age, admission and group terms.':'';}
 }
 const refineToggle=$('#ds-refine-toggle'),mobileLayout=matchMedia('(max-width:760px)');
 function setRefine(open){form.dataset.refine=open?'open':'closed';refineToggle?.setAttribute('aria-expanded',String(open));}
@@ -78,7 +78,7 @@ document.querySelectorAll('[data-party]').forEach(b=>b.onclick=()=>{
  if(party==='weekend'&&next.when==='any')next.when='weekend';
  commit(next,{scroll:false});
 });
-document.querySelector('[data-trip-tickets]').onclick=e=>{e.preventDefault();commit(formState(),{scroll:true});};
+document.querySelector('[data-trip-tickets]')?.addEventListener('click',e=>{e.preventDefault();commit(formState(),{scroll:true});});
 document.querySelectorAll('[data-activity]').forEach(button=>button.onclick=()=>commitForm({q:button.dataset.activity,category:'daysout'},{scroll:true}));
 const coverage=$('#coverage-count');if(coverage)coverage.textContent=CITY_PAGES.length+' destinations · UK & Europe';
 
@@ -208,16 +208,12 @@ function mountRail(section,items,extra=''){
 
 const placeOnly=()=>({country:state.country,city:state.city,category:'',when:'any'});
 
-// One large paid placement under the hero: a real featured event for this place,
-// otherwise an advert for the placement itself (never a made-up event).
+// Only show the featured section when there is a real paid event for this place.
 function renderBigFeature(){
- const pick=featureFor(events,placeOnly());
- if(!pick){
-  $('#big-feature-card').innerHTML=`<a class="bf-card bf-ad" href="/featured"><div class="bf-media"><img src="/assets/festival.webp" alt="" loading="lazy" width="800" height="600"></div><div class="bf-body"><span class="card-cat">Featured placement</span><h3>Your event here.</h3><p class="card-place">Put your event in this spot, in the Featured rail and at the front of its category, in front of everyone browsing The Ticket Bunker.</p><span class="btn-solid">Feature your event ↗</span></div></a>`;
-  return;
- }
+ const pick=featureFor(events,placeOnly()),section=$('#big-feature'),card=$('#big-feature-card');
+ section.hidden=!pick;
+ if(!pick){card.replaceChildren();return;}
  const place=[pick.venue,pick.city].filter(Boolean).join(' · ');shareItems.set(pick.key,pick);
- shareItems.set(pick.key,pick);
  $('#big-feature-card').innerHTML=`<div class="bf-card"><div class="bf-media">${image(pick)}<span class="badge badge-featured">Featured</span></div><div class="bf-body"><span class="card-cat">${esc(catLabel(pick))}</span><p class="card-date">${esc(dateLine(pick))}</p><h3>${esc(pick.title)}</h3><p class="card-place">${esc(place)}</p><div class="bf-foot"><strong>${esc(priceLine(pick))}</strong></div><a class="btn-solid" href="${esc(pick.url)}">Get tickets ↗</a><div class="listing-actions"><button type="button" data-share-listing="${esc(pick.key)}" aria-label="Share ${esc(pick.title)}">Share this event</button><a href="${esc(buildHref(pick))}" data-build-event="${esc(pick.key)}">Build this trip →</a></div></div></div>`;
 }
 
@@ -231,6 +227,7 @@ let sceneAt=0,sceneTimer,scenePaused=false;
 function clipFor(i){
  const el=scenes[i];let v=el.querySelector('video');
  if(!v&&!stillOnly()){v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('muted','');v.setAttribute('playsinline','');
+  v.poster='/assets/hero/'+el.dataset.clip+'.jpg';v.setAttribute('aria-hidden','true');
   v.src='/assets/hero/'+el.dataset.clip+(small?'-m':'')+'.mp4';
   // Rave scenes run in slow motion (data-rate on the scene).
   if(el.dataset.rate){v.defaultPlaybackRate=v.playbackRate=Number(el.dataset.rate);v.addEventListener('loadeddata',()=>{v.playbackRate=Number(el.dataset.rate);});}
@@ -340,25 +337,11 @@ function renderTrip(){
  mountRail(section,items.map(i=>card(i)),`<a class="tcard host-tile" href="${esc(cityHref(tripPick))}"><div><span class="label">${esc(tripPick)}</span><h3>See it all.</h3><p>Every gig, night out, family day and tour we have in ${esc(tripPick)}.</p><span class="head-link">Everything in ${esc(tripPick)} ↗</span></div></a>`);
 }
 
-// Public travel searches plus individually approved affiliate links for the chosen city.
-function renderPlan(){
- const box=$('#plan-trip');if(!state.city){box.hidden=true;return;}
- const options=tripOptions(state.country||pathCity?.country||'',state.city,{page:pagRef,spot:'plan'});
- box.hidden=false;
- $('#plan-trip-h').textContent='Plan your trip to '+state.city+'.';
- // Tidy tiles: icon, title, one main button, up to two quieter links, the rest folded away.
- const PLAN_ICON={travel:'🚆',car:'🚗',stay:'🛏',eat:'🍽',transfer:'🥂'};
- const link=(p,cls)=>`<a class="${cls}" href="${esc(p.url)}" target="_blank" rel="${p.commercial==='affiliate'?'sponsored ':''}noopener noreferrer">${esc(p.name)} ↗</a>`;
- $('#plan-grid').innerHTML=options.map(o=>{const [main,...rest]=o.partners,shown=rest.slice(0,2),more=rest.slice(2);
-  return `<div class="plan-col plan-tile plan-${esc(o.kind)}"><span class="plan-ic" aria-hidden="true">${PLAN_ICON[o.kind]||'•'}</span><b>${esc(o.label)}</b><span class="plan-blurb">${esc(o.blurb)}</span>${main?link(main,'plan-main')+(shown.length?`<div class="plan-alt">${shown.map(p=>link(p,'plan-link')).join('')}</div>`:'')+(more.length?`<details class="plan-more"><summary>More options (${more.length})</summary>${more.map(p=>link(p,'plan-link')).join('')}</details>`:''):'<em class="plan-soon">Coming soon</em>'}</div>`;}).join('')
-  +'<p class="plan-note">You choose dates and book on each provider\u2019s site; their prices, fees and terms apply.</p>';
-}
-
 // City pages: every listing in the place on one page, filterable by type, with the
 // travel, stays, food and tours around it one tap away.
 // Phones start shorter so the rails below stay within reach.
 const HUB_STEP=matchMedia('(max-width: 760px)').matches?8:24;let hubCat='',hubLimit=HUB_STEP,hubJumped=false;
-if(pathCity){$('#hub')?.before($('#city-hub'));$('#city-hub').after($('#weekend'),$('#plan-trip'),$('#gyg-box'));}
+if(pathCity){$('#hub')?.before($('#city-hub'));$('#city-hub').after($('#weekend'),$('#gyg-box'));}
 // "Make it a weekend": top dated events with stay, Flight + Hotel and flights for the same dates.
 // The departure airport is remembered on this device only.
 let flyFrom=(()=>{try{return weekendOrigin(localStorage.getItem(WEEKEND_ORIGIN_KEY)||'');}catch{return 'LON';}})(),weekendArgs=null;
@@ -385,16 +368,17 @@ function renderHub(all,now){
  renderWeekend({slug:pathCity.slug,name,country:pathCity.country,items:list,page:pagRef,pending:!settled});
  $('#city-hub-count').textContent=list.length?list.length.toLocaleString('en-GB')+' on sale':settled?'Events coming soon':'Loading what\u2019s on\u2026';
  const jump=(id,label,note)=>`<button type="button" class="amenity" data-go="${id}"><b>${esc(label)}</b><small>${esc(note)}</small></button>`;
+ const planLink=(path,label,note)=>`<a class="amenity" href="${esc(tripHref(path,state,{party}))}"><b>${esc(label)}</b><small>${esc(note)}</small></a>`;
  const plan=tripOptions(state.country||pathCity.country||'',name),live=k=>plan.find(o=>o.kind===k)?.partners.length?'Search options':'Coming soon';
  $('#city-amenities').innerHTML=[
   jump('city-grid','What\u2019s on',list.length?list.length.toLocaleString('en-GB')+' events':'Gigs, nights, shows'),
   !$('#gyg-box').hidden?jump('gyg-box','Tours & experiences','Day trips and activities'):`<a class="amenity" href="${esc(tourLink(name,pathCity.country))}" target="_blank" rel="sponsored noopener"><b>Tours &amp; experiences</b><small>On GetYourGuide ↗</small></a>`,
   jump('get-around','Transfers & transport',transport?transport+' to book · live times':'Live times, routes & taxis'),
-  jump('plan-trip','Trains & coaches',live('travel')),
+  planLink('/trains','Trains & coaches',live('travel')),
   `<a class="amenity" href="${esc('/vip-transfers?'+new URLSearchParams({city:name,country:state.country||pathCity.country||''}))}"><b>Limos &amp; VIP transport</b><small>Check local options</small></a>`,
-  jump('plan-trip','Stay nearby',live('stay')),
+  planLink('/hotels','Stay nearby',live('stay')),
   !$('#weekend').hidden?jump('weekend','Make it a weekend','Event + hotel + flights'):'',
-  jump('plan-trip','Eat nearby',live('eat')),
+  planLink('/restaurants','Eat nearby',live('eat')),
   jump('rail-trip','Other cities','Tickets further afield')
  ].filter(Boolean).join('');
  $('#city-amenities').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const to=document.getElementById(b.dataset.go);if(!to)return;if(b.dataset.go==='get-around')to.querySelector('[data-tab="trip"]')?.click();to.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});});
@@ -475,7 +459,7 @@ function renderShowcase(all,now,place){
  const counts=new Map();for(const i of pool){counts.set(i.category,(counts.get(i.category)||0)+1);}
  const tiles=MOODS.filter(([k])=>counts.get(k)).map(([k,label,sub])=>{const pic=pictureFirst(pool.filter(i=>i.category===k&&hasArt(i)))[0];
   return `<button type="button" class="mood-tile" data-mood="${k}">${pic?`<img src="${esc(safeUrl(pic.image))}" alt="" loading="lazy">`:''}<span class="mood-shade"></span><span class="mood-copy"><b>${esc(label)}</b><small>${esc(sub)}</small><em>${counts.get(k).toLocaleString('en-GB')} on</em></span></button>`;});
- $('#moods').hidden=tiles.length<4;
+ $('#hub').hidden=tiles.length<4;
  $('#mood-grid').innerHTML=tiles.join('');
  $('#mood-grid').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{const k=b.dataset.mood,rail=document.getElementById('rail-'+k);
   if(rail&&rail.classList.contains('rail-folded')){moreRails=true;render();}
@@ -500,23 +484,6 @@ function sponsoredAds(onReady){
 }
 const sponsoredHtml=a=>`<aside class="promo promo-sponsored"><img src="${esc(safeUrl(a.image))}" alt="" loading="lazy"><span class="promo-shade"></span><div class="promo-copy"><span class="label">Sponsored · ${esc(a.advertiser)}</span><h2>${esc(a.headline)}</h2><p>${esc(a.body)}</p><a class="promo-cta" href="${esc(safeUrl(a.url))}" target="_blank" rel="sponsored noopener">${esc(a.cta)} →</a></div></aside>`;
 
-function adverts(all){
- const shows=all.filter(i=>i.provider==='awin-1936').length, tours=all.filter(i=>['boat','daysout'].includes(i.category)).length;
- const pic=k=>pictureFirst(all.filter(i=>i.category===k&&hasArt(i)))[0];
- // Bold house banners: a curated photo (never a cropped poster), a big headline, perk chips.
- const PHOTO={'promo-vip':'/assets/vip/hero.webp','promo-westend':'/assets/samples/theatre-gold.jpg','promo-trip':'/assets/pages/hotels.webp','promo-tours':'/assets/hero/boat.jpg','promo-host':'/assets/hero/live.jpg','promo-advertise':'/assets/pages/restaurants.webp'};
- const CHIPS={'promo-vip':['Early access','Fast-lane entry','Guestlist spots','Member deals'],'promo-trip':['Hotels','Flights','Trains','Tables'],'promo-tours':['Boat trips','Caves','Food tours','City passes'],'promo-host':['No buyer fees','Wallet tickets','Door scanner app'],'promo-westend':['Musicals','Plays','Best seats'],'promo-advertise':['From €29 a week','Live within a day']};
- const ad=(cls,label,title,text,href,cta,item,extra='')=>{const src=PHOTO[cls]||(item&&hasArt(item)?safeUrl(item.image):'');
-  return `<aside class="promo promo-bold ${cls}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}<span class="promo-shade"></span><div class="promo-copy"><span class="label">${esc(label)}</span><h2>${esc(title)}</h2><p>${esc(text)}</p>${CHIPS[cls]?`<ul class="promo-chips">${CHIPS[cls].map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}<a class="promo-cta" href="${esc(href)}"${extra}>${esc(cta)} →</a></div></aside>`;};
- return [
-  ad('promo-vip','TicketBunker VIP','Go VIP. Get more out.','Early access, a faster way in at the door and guestlist spots at partner nights. From £4.99 a month.','/vip','See VIP perks',pic('club')),
-  ad('promo-trip','Plan your trip','Tickets, hotel, travel, food. One plan.','Build the whole night or weekend around your tickets, then book each part with the named seller.','/plan-your-trip','Build my trip',pic('festival'),' data-build-trip'),
-  shows?ad('promo-westend','West End','The West End, sorted.',shows+' London shows and musicals, booked with Theatre Tickets Direct.','/london','Browse London shows',pic('shows')):'',
-  tours?ad('promo-tours','Tours & days out',tours.toLocaleString('en-GB')+' tours and days out.','Boat trips, caves, food tours and city passes across the UK and Europe.','#rail-daysout','Find a day out',pic('boat')):'',
-  ad('promo-host','For organisers','Selling tickets? Keep your crowd happy.','No booking fees for your buyers, wallet tickets, a door scanner app and payouts after the show.','/for-organisers','Sell with TicketBunker',pic('music')),
-  ad('promo-advertise','Advertise with us','Your venue, in front of everyone heading out.','Banners on the homepage and city pages from €29 a week. Reviewed and live within a day.','/advertise','Book a banner',pic('dining')||pic('daysout'))
- ];
-}
 
 function render(){
  const now=Date.now(),all=blend(events,partners,now,feed),place=placeOnly(),where=placeLabel();
@@ -525,11 +492,18 @@ function render(){
  renderTripPath();
  renderBigFeature();
  renderNear(now);
- renderPlan();
  if(!searching()&&!tripCache.has(tripPick||tripDefault()))loadTrip(tripPick||tripDefault());else if(!searching())renderTrip();
 
  // Search view: every live listing that matches.
  const isSearch=searching();
+ const catalogueStatus=$('#catalogue-load'),hasListings=filterItems(all,place,now).length>0;
+ if(catalogueStatus){
+  catalogueStatus.hidden=isSearch||hasListings||(!feedLoading&&feedDone&&!feedError);
+  if(!catalogueStatus.hidden){
+   catalogueStatus.innerHTML=feedError?'<p>We couldn’t load events right now. <button type="button" id="retry-catalogue">Try again</button></p>':'<p>Finding events for your destination…</p>';
+   $('#retry-catalogue')?.addEventListener('click',()=>{const pending=loadFeed();render();pending.then(render);});
+  }
+ }
  $('#discover').hidden=!isSearch;$('#rails').hidden=isSearch;
  if(isSearch){
   const list=mixSellers(sortItems(filterItems(all,state,now)),{when:state.when}),open=list.filter(i=>!i.soldOut).length;
@@ -579,7 +553,7 @@ function render(){
   if(real.length&&!folded)mountRail(section,real.map((i,n)=>card(i,{wide:n===0})));
  }
  // Adverts go only into slots that follow a rail on show, so two never sit together.
- const fillPromos=()=>{const ads=[...sponsoredAds(fillPromos).map(sponsoredHtml),...adverts(filterItems(all,place,now)).filter(Boolean)];let adAt=0;
+ const fillPromos=()=>{const ads=sponsoredAds(fillPromos).map(sponsoredHtml);let adAt=0;
   host.querySelectorAll('[data-promo]').forEach(slot=>{const before=slot.previousElementSibling;slot.innerHTML=before&&!before.hidden?ads[adAt++]||'':'';});};
  fillPromos();
  const foldedRails=homeRails.filter(([k])=>document.getElementById('rail-'+k).classList.contains('rail-folded'));

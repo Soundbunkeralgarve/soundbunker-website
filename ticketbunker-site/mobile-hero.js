@@ -3,7 +3,7 @@
 const PHOTOS = ['/assets/hero/festival.jpg', '/assets/hero/live.jpg', '/assets/hero/club.jpg', '/assets/hero/boat.jpg'];
 export const QUICK = Object.freeze([
   ['Near me', '#', 'near'], ['Gigs', '/?cat=music'], ['Festivals', '/?cat=festival'], ['Raves', '/?cat=club'], ['Theatre', '/?cat=shows'],
-  ['Comedy', '/?cat=comedy'], ['Family', '/?cat=family'], ['Days out', '/?cat=daysout'], ['Flights', '/travel#flights'], ['Hotels', '/hotels'], ['Deals', '/deals']
+  ['Comedy', '/?cat=comedy'], ['Family', '/?cat=family'], ['Days out', '/?cat=daysout'], ['Flights', '/flights'], ['Hotels', '/hotels'], ['Deals', '/deals']
 ]);
 
 if (typeof document !== 'undefined' && matchMedia('(max-width:760px)').matches) {

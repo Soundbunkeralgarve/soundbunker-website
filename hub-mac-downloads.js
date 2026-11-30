@@ -14,10 +14,10 @@
    if(cards.length!==2)return;
    for(const card of cards){const arch=card.dataset.hubMacArch;if(!['arm64','x64'].includes(arch)||!release.downloads.some(x=>x.arch===arch&&x.url===base+'TicketBunker-Hub-'+version+'-mac-'+arch+'.dmg'))return;}
    for(const card of cards){
-    const link=document.createElement('a');link.className='hub-test-link';link.href=release.downloads.find(x=>x.arch===card.dataset.hubMacArch).url;link.target='_blank';link.rel='noopener';link.textContent='Download Mac hub ↓';
+    const link=document.createElement('a');link.className='hub-test-link';link.href=release.downloads.find(x=>x.arch===card.dataset.hubMacArch).url;link.target='_blank';link.rel='noopener';link.textContent='Download Mac test build ↓';
     card.querySelector('.hub-test-link').replaceWith(link);card.querySelector('p').textContent=version+' · signed & notarised DMG';
    }
-   document.querySelector('[data-hub-mac-status]').textContent='Mac '+version+' is Apple-signed and notarised, with downloaded-app Gatekeeper checks passed.';
+   document.querySelector('[data-hub-mac-status]').textContent='Mac '+version+' early access · Apple-signed and notarised. Rehearse with your event and scanner phones before use.';
    const help=document.querySelector('[data-hub-mac-help]');help.querySelector('strong').textContent='Installing on Mac';help.querySelector('p').textContent='Pick Apple silicon (M-series) or Intel, open the DMG and drag the Hub into Applications.';
    ready=true;
   }catch{ /* Keep the unavailable state when the release cannot be verified. */ }

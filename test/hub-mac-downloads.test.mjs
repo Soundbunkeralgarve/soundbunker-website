@@ -17,6 +17,6 @@ test('pending or incomplete Mac release keeps both portal download buttons disab
 test('verified Mac release activates the actual portal cards and installation guidance',async()=>{
  assert.equal(readFileSync(new URL('../ticketbunker-site/hub-mac-downloads.js',import.meta.url),'utf8'),source);
  const release={available:true,testing:true,version:'1.0.4',downloads:['arm64','x64'].map(arch=>({arch,url:base+'TicketBunker-Hub-1.0.4-mac-'+arch+'.dmg'}))};
- const good=await page(release);assert.ok(good.cards.every(card=>card.link.tagName==='a'&&card.link.href.startsWith(base)));assert.match(good.status.textContent,/Gatekeeper checks passed/);assert.equal(good.heading.textContent,'Installing on Mac');
+ const good=await page(release);assert.ok(good.cards.every(card=>card.link.tagName==='a'&&card.link.href.startsWith(base)));assert.match(good.status.textContent,/early access/);assert.equal(good.heading.textContent,'Installing on Mac');
  release.downloads[1].url='https://evil.test/hub.dmg';const bad=await page(release);assert.ok(bad.cards.every(card=>card.link.disabled));
 });

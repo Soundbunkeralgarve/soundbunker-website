@@ -99,10 +99,10 @@ if (typeof document !== 'undefined') {
     const order = ['rail-music', 'rail-club', slots[0], 'rail-festival', 'rail-shows'];
     const anchor = document.createElement('div'); cats.prepend(anchor);
     for (const x of order) { const el = typeof x === 'string' ? document.getElementById(x) : x; if (el) anchor.before(el); }
-    const more = showcase('more-ways-out', 'Pick your kind of fun', 'More ways out.', 'Comedy, family days, boat trips, sport and more. One tap to switch.', EXPLORE_TABS);
+    const more = showcase('more-ways-out', 'Explore events', 'More to discover.', 'Comedy, family days, boat trips, sport and more.', EXPLORE_TABS);
     anchor.before(more);
     if (slots[1]) anchor.before(slots[1]);
-    const travel = showcase('travel-stays', 'Getting there and staying over', 'Travel & stays.', 'Hotels, Flight + Hotel packages, trains, transfers and tables for the city you are heading to. Booked with the named provider.', TRAVEL_TABS);
+    const travel = showcase('travel-stays', 'Getting there and staying over', 'Travel & stays.', 'Compare hotels, holidays and transport. Book with the named provider.', TRAVEL_TABS);
     anchor.before(travel);
     anchor.remove();
     addStayRails(travel).catch(() => {});

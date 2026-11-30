@@ -11,6 +11,6 @@ test('shared links show the TicketBunker share card and the new pitch', () => {
     assert.match(h, /twitter:card" content="summary_large_image"/, p);
   }
   const home = read('index.html');
-  assert.match(home, /<meta name="description" content="Premium event tickets with no booking fees, plus the best deals on hotels, flights, trains/);
+  assert.match(home, /<meta name="description" content="Find gigs, festivals, shows and days out across the UK and Europe\. No booking fees on TicketBunker tickets/);
   assert.match(read('vip.html'), /assets\/vip\/og\.jpg/, 'pages with their own share image keep it');
 });

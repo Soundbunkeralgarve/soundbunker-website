@@ -1,13 +1,19 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function portalPageFromLocation({search='',hash=''}={}){
+ const route={'#page-hub':'hub','#downloads':'hub','#featured-placement':'promotions','#promotions':'promotions','#business-details':'profile','#verification':'verification'}[hash];
+ if(route)return route;
+ const query=new URLSearchParams(search);
+ return query.has('hub')?'hub':query.has('capacity')?'capacity':'overview';
+}
 const LEGACY_CUTOFF='2026-10-11T16:00:00Z';
-let sb,session,token,profile,events=[],currentDraft=null,currentPage=new URLSearchParams(location.search).has('hub')?'hub':new URLSearchParams(location.search).has('capacity')?'capacity':'overview',reportCache={},latestReport=null;
+let sb,session,token,profile,events=[],currentDraft=null,currentPage=portalPageFromLocation(location),reportCache={},latestReport=null;
 let savedEventInput=null,posterUploaded=false;
 let billingComplete=false,billingRecord=null,connectState=null,connectBusy=false;
 let connectComponent=null;
 let pendingEmail='',signupMode=/[?&](signup|start)\b/.test(location.search)?'signup':'signin';
-const SIGNUP_RETURN='/login?role=organiser&next='+encodeURIComponent('/organiser');
+const SIGNUP_RETURN='/login?role=organiser&next='+encodeURIComponent(currentPage==='hub'?'/organiser?hub=1':'/organiser');
 let feedbackAnchor=null;
 // The logo is optional: organisers can skip it during setup and add it later from Branding.
 const logoLaterKey=()=>'tb-logo-later:'+(profile?.id||'');
@@ -509,7 +515,7 @@ function loadStreetPage(){let arr=safeEvents(),s=$('#street-event');s.innerHTML=
 $('#street-event').onchange=async()=>{let id=$('#street-event').value;if(!id)return;try{let r=await api('/api/event-street-team?eventId='+encodeURIComponent(id));$('#street-list').innerHTML=r.team?.length?r.team.map(p=>'<div class="roster-line"><b>'+esc(p.name)+'</b> — '+Number(p.paidTickets||0)+' paid ticket sales <br><a href="'+esc(p.link)+'" target="_blank" rel="noopener">'+esc(p.link)+'</a></div>').join(''):empty('No street-team members yet.');}catch(err){notice(err.message,true)}};
 $('#street-form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const id=$('#street-event').value;if(!id)throw Error('Choose an event first.');const f=new FormData(e.target),r=await api('/api/event-street-team',{action:'create',eventId:id,name:f.get('name'),email:f.get('email'),rewardType:f.get('rewardType'),rewardGoal:Number(f.get('rewardGoal')),rewardDescription:f.get('rewardDescription'),rewardValueCents:Math.round(Number(f.get('rewardValue')||0)*100)});notice('Promoter link created: '+r.link);$('#street-event').dispatchEvent(new Event('change'));e.target.reset();}catch(err){notice(err.message,true)}finally{btn.disabled=false;}};
 $('#sign-out').onclick=async()=>{try{await sb.auth.signOut();location.replace('/organiser')}catch(err){notice(err.message,true)}};
-window.addEventListener('hashchange',()=>{const target={'#featured-placement':'promotions','#business-details':'profile','#verification':'verification'}[location.hash];if(target&&profile)page(target);});
+window.addEventListener('hashchange',()=>{const target=portalPageFromLocation(location);if(profile)page(target);});
 async function boot(){try{const r=await fetch('/api/supabase-config',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Shared login service is unavailable');const cfg=await r.json();if(!window.supabase)throw Error('Authentication library failed to load');sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});let auth=await sb.auth.getSession();session=auth.data?.session;window.ticketbunkerAuth=sb;window.ticketbunkerRefresh=refresh;sb.auth.onAuthStateChange((event,s)=>{if(event==='TOKEN_REFRESHED')token=s.access_token;if(event==='SIGNED_OUT')location.replace('/organiser');});if(!session){showSignupStep();return;}await startPortal(session);}catch(err){bootError(err);}}
 async function startPortal(s){
  session=s;const verified=await sb.auth.getUser();if(verified.error||!verified.data.user)throw Error('Please sign in again.');
