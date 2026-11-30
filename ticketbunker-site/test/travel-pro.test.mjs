@@ -62,7 +62,8 @@ test('travel page cards book on Trip.com with the dates in', async () => {
   const {flightCard, packageCard, hotelCard, tripcomFlightsUrl} = await import('../travel-page.js');
   const deal = {city: 'BCN', price: 31, currency: 'gbp', stops: 0, airlineName: 'easyJet', departAt: '2027-01-08T09:00:00Z', returnAt: '2027-01-10T09:00:00Z', url: 'https://www.aviasales.com/search/x?marker=811245'};
   assert.match(tripcomFlightsUrl({from: 'LON', to: 'BCN', depart: '2027-01-08', back: '2027-01-10'}), /showfarefirst\?dcity=lon&acity=bcn&ddate=2027-01-08&rdate=2027-01-10&triptype=rt.*Allianceid=11489066/);
-  assert.match(flightCard(deal, 'LON'), /£31[\s\S]*Book on Trip\.com/);
+  assert.match(flightCard(deal, 'LON'), /£31[\s\S]*found on Aviasales[\s\S]*Check price on Trip\.com/);
+  assert.match(flightCard(deal, 'LON'), /Check on Aviasales/);
   assert.match(packageCard(deal, 'LON'), /packages\/list[\s\S]*Hotel only/);
   assert.match(hotelCard('lisbon', {from: '2027-01-08', to: '2027-01-10', adults: 2}), /hotels\/list\?city=1231&amp;checkIn=2027-01-08/);
 });

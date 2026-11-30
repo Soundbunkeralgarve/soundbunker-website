@@ -1,7 +1,7 @@
 // Full travel pages: flight deals, Flight + Hotel packages, hotels by city and food & drink deals.
 // Fares are real recently found prices (Travelpayouts) and food deals are live Viator products;
 // hotels and packages open Trip.com with the dates already in. Nothing is priced that we don't have.
-import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261126-empty';
+import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-worldwide';
 import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -35,9 +35,9 @@ export function flightCard(d, from) {
   const depart = d.departAt.slice(0, 10), back = d.returnAt ? d.returnAt.slice(0, 10) : '';
   return `<article class="tp-card">${photo(d.city)}<div class="tp-body"><span class="tp-tag">${d.stops === 0 ? 'Direct' : d.stops + ' stop' + (d.stops > 1 ? 's' : '')} · ${esc(d.airlineName)}</span>
 <h3>${esc(nameOf(from))} → ${esc(nameOf(d.city))}</h3><p>${esc(day(depart))}${back ? ' – ' + esc(day(back)) : ' · one way'}</p>
-<div class="tp-price"><b>${esc(money(d.price, d.currency))}</b><small>${back ? 'return' : 'one way'}, 1 adult · recently found</small></div>
-<div class="tp-actions"><a class="tp-go" href="${esc(tripcomFlightsUrl({from, to: d.city, depart, back, currency: d.currency}))}" target="_blank" rel="sponsored noopener">Book on Trip.com ↗</a>
-<a class="tp-alt" href="${esc(d.url)}" target="_blank" rel="sponsored noopener">or Aviasales</a></div></div></article>`;
+<div class="tp-price"><b>${esc(money(d.price, d.currency))}</b><small>${back ? 'return' : 'one way'}, 1 adult · found on Aviasales</small></div>
+<div class="tp-actions"><a class="tp-go" href="${esc(tripcomFlightsUrl({from, to: d.city, depart, back, currency: d.currency}))}" target="_blank" rel="sponsored noopener">Check price on Trip.com ↗</a>
+<a class="tp-alt" href="${esc(d.url)}" target="_blank" rel="sponsored noopener">Check on Aviasales</a></div></div></article>`;
 }
 
 export function packageCard(d, from) {
@@ -131,11 +131,11 @@ async function mountDeals(root, kind) {
   if (!ORIGINS.includes(from)) from = ZONE_ORIGIN[zone] || 'LON';
   let filter = 'all';
   const draw = async () => {
-    root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">${kind === 'flights' ? 'Live flight deals' : 'Flight + Hotel deals'}</span>
-<h2>${kind === 'flights' ? 'Cheapest flights from' : 'City breaks from'} <em>${esc(nameOf(from))}</em></h2></div><p>${kind === 'flights' ? 'Real fares other travellers found in the last couple of days. Prices change fast: Trip.com shows the live price before you pay.' : 'Real flight fares paired with a hotel for the same dates. Trip.com prices the hotel and the bundle live.'}</p></div>
+    root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">${kind === 'flights' ? 'Recently found flight deals' : 'Flight + Hotel deals'}</span>
+<h2>${kind === 'flights' ? 'Flight deals from' : 'City breaks from'} <em>${esc(nameOf(from))}</em></h2></div><p>${kind === 'flights' ? 'Fares recently found on Aviasales, for one adult. Check current prices with Aviasales or compare the same dates on Trip.com; prices may differ.' : 'Real flight fares paired with a hotel for the same dates. Trip.com prices the hotel and the bundle live.'}</p></div>
 <span class="tp-sub">Flying from</span>${chips(ORIGINS.map(c => [c, nameOf(c)]), from, 'data-from')}
 ${kind === 'flights' ? chips([['all', 'All deals'], ['direct', 'Direct only'], ['cheap', 'Under ' + (['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA'].includes(from) ? '£' : '€') + '60']], filter, 'data-filter') : ''}
-${kind === 'packages' ? searchBox('packages', initialFlightDates({})) : ''}<div class="tp-grid" aria-live="polite"><div class="tp-loading">Finding the best fares from ${esc(nameOf(from))}…</div></div></div>`;
+${kind === 'packages' ? searchBox('packages', initialFlightDates({})) : ''}<div class="tp-grid" aria-live="polite"><div class="tp-loading">Checking recent fares from ${esc(nameOf(from))}…</div></div></div>`;
     const grid = root.querySelector('.tp-grid');
     const currency = ['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA'].includes(from) ? 'gbp' : 'eur';
     try {

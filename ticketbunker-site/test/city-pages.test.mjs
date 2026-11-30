@@ -15,7 +15,8 @@ test('a city page has its own title, description, canonical, heading and preset 
   assert.match(html, /<span class="h1-outline">Head out in <span class="h1-city">London<\/span>.<\/span>/);
   assert.match(html, /window.__TB_CITY=\{"city":"London","country":"GB","slug":"london"\}/);
   assert.match(html, /Gig &lt;Night&gt;/, 'listing titles are escaped');
-  assert.match(html, /"@type":"Event"/);
+  assert.match(html, /"@type":"ItemList"/);
+  assert.doesNotMatch(html, /"@type":"Event"/);
   assert.equal((html.match(/<title>/g) || []).length, 1);
 });
 
@@ -53,12 +54,9 @@ test('location is allowed on our own pages (Near me) and the app worker is never
   assert.match(shell, /<link rel="manifest" href="\/site.webmanifest"\/>/);
 });
 
-test('city page events carry the fields Google asks for', () => {
-  const html = cityHtml(shell, cityBySlug('london'), [{title: 'Gig', url: 'https://www.skiddle.com/x/?sktag=1', startsAt: '2026-12-28T20:00:00Z', timezone: 'Europe/London', venue: 'O2', city: 'London', countryCode: 'GB', priceCents: 1500, currency: 'gbp', seller: 'Skiddle', address: '1 Peninsula Square, London, SE10 0DX', image: 'https://img.example/g.jpg'}]);
+test('city discovery links to dedicated pages without inventing an organiser or stock', () => {
+  const html = cityHtml(shell, cityBySlug('london'), [{id:'skiddle:123',title:'Gig',url:'https://www.skiddle.com/x/?sktag=1',startsAt:'2026-12-28T20:00:00Z',venue:'O2',city:'London',seller:'Skiddle',priceCents:1500}]);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(j => j['@type'] === 'ItemList');
-  const e = ld.itemListElement[0].item;
-  for (const k of ['image', 'description', 'eventStatus', 'eventAttendanceMode', 'organizer']) assert.ok(e[k], k);
-  assert.equal(e.location.address.streetAddress, '1 Peninsula Square');
-  assert.equal(e.offers.availability, 'https://schema.org/InStock');
-  assert.equal(e.organizer.name, 'Skiddle');
+  assert.deepEqual(ld.itemListElement[0].item, {'@type':'WebPage',name:'Gig',url:'https://theticketbunker.com/listing/skiddle%3A123'});
+  assert.doesNotMatch(JSON.stringify(ld), /organizer|InStock|\"@type\":\"Event\"/);
 });

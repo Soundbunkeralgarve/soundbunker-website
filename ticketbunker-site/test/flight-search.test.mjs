@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {aviasalesUrl,flightPlace,AVIASALES_MARKER,initialFlightDates,quoteCards} from '../flight-search.js';
+import {aviasalesUrl,flightPlace,AVIASALES_MARKER,initialFlightDates,quoteCards,flightSearchError} from '../flight-search.js';
 
 test('flight searches open Aviasales on the chosen route, dates and passengers, with our marker', () => {
   assert.equal(aviasalesUrl({from:'Manchester (MAN)',to:'Faro (Algarve) (FAO)',depart:'2026-12-11',back:'2026-12-13',adults:2}),
@@ -43,4 +43,28 @@ test('fare cards retain the selected adults without claiming the cached single-a
 test('supported currency follows the outbound flight search without accepting arbitrary values', () => {
   assert.equal(aviasalesUrl({from:'LON',to:'LIS',depart:'2026-12-11',currency:'EUR'}),'https://www.aviasales.com/search/LON1112LIS1?marker=811245&currency=eur');
   assert.equal(aviasalesUrl({from:'LON',to:'LIS',depart:'2026-12-11',currency:'USD'}),'https://www.aviasales.com/search/LON1112LIS1?marker=811245');
+});
+
+
+test('worldwide suggestions and custom airport codes retain the chosen route', () => {
+  assert.deepEqual(flightPlace('Sydney'), {name:'Sydney',code:'SYD'});
+  assert.deepEqual(flightPlace('São Paulo'), {name:'Sao Paulo',code:'SAO'});
+  assert.deepEqual(flightPlace('Tokyo (tyo)'), {name:'Tokyo',code:'TYO'});
+  assert.deepEqual(flightPlace('Nadi (nan)'), {name:'NAN',code:'NAN'});
+  assert.equal(aviasalesUrl({from:'Singapore',to:'Auckland',depart:'2027-02-12',back:'2027-02-20',adults:2}),
+    'https://www.aviasales.com/search/SIN1202AKL20022?marker=811245');
+  assert.equal(flightPlace('https://bad.example/SYD'),null);
+});
+
+test('flight form rejects dates that would resolve to a different year in a yearless provider link', () => {
+  const now = new Date('2026-11-30T10:00:00Z');
+  const trip = {from:'Lisbon',to:'Sydney',depart:'2027-02-12',back:'2027-02-20'};
+  assert.equal(flightSearchError(trip,now),null);
+  assert.equal(flightSearchError({...trip,from:'Unknown city'},now).field,'from');
+  assert.equal(flightSearchError({...trip,to:'LIS'},now).field,'to');
+  assert.equal(flightSearchError({...trip,depart:'2026-11-29'},now).field,'depart');
+  assert.equal(flightSearchError({...trip,depart:'2028-02-12',back:'2028-02-20'},now).field,'depart');
+  assert.equal(flightSearchError({...trip,back:'2028-02-20'},now).field,'back');
+  assert.equal(flightSearchError({...trip,back:'2027-02-11'},now).field,'back');
+  assert.equal(flightSearchError({...trip,back:'',oneway:true},now),null,'one-way searches do not require a return');
 });

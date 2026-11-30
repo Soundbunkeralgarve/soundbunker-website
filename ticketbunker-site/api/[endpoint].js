@@ -48,7 +48,10 @@ function localLink(value) {
   } catch { return value; }
 }
 export function cleanResponse(endpoint, data) {
-  if (endpoint === 'events') data.events = (data.events || []).filter(e => e.status === 'published' && !e.public_beta_test && !e.internal_free_test && Date.parse(e.starts_at) > Date.now());
+  if (endpoint === 'events') {
+    const now = Date.now();
+    data.events = (data.events || []).filter(e => e.status === 'published' && !e.public_beta_test && !e.internal_free_test && Number.isFinite(Date.parse(e.starts_at)) && (Date.parse(e.starts_at) > now || (Date.parse(e.ends_at) > now && Date.parse(e.ends_at) > Date.parse(e.starts_at))));
+  }
   if (endpoint === 'my-event-tickets') data.tickets = (data.tickets || []).filter(t => !t.test || t.walletTest === true).map(t => ({...t, url:localLink(t.url)}));
   if (endpoint === 'organiser') data.events = (data.events || []).filter(e => ((!e.internal_free_test && !/^ticketBunker REAL TEST/.test(e.title || '')) || e.wallet_test === true));
   if (endpoint === 'event-staff' && data.events) data.events = data.events.filter(e => e.status === 'published' && !e.public_beta_test);

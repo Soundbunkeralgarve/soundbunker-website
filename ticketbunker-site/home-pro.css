@@ -1,5 +1,5 @@
 /* Tabbed showcases (home-pro.js): one bold section holds the smaller categories. */
-.tb-pro .shop-home #partner-note,.tb-pro .shop-home .trip-path,.tb-pro .shop-home .rails-more{display:none!important}
+.tb-pro .shop-home #partner-note,.tb-pro .shop-home .rails-more{display:none!important}
 .shop-home .pro-tabs{position:relative;padding:84px 0 72px;margin:24px 0;border-block:1px solid #ffffff14;background:radial-gradient(60% 80% at 0% 0%,#00e0a61f,transparent 60%),radial-gradient(50% 70% at 100% 100%,#ff4f9a1a,transparent 60%),#0a0a10;overflow:hidden}
 .shop-home #travel-stays{background:radial-gradient(60% 80% at 100% 0%,#3aa8ff1f,transparent 60%),radial-gradient(50% 70% at 0% 100%,#00e0a614,transparent 60%),#080b10}
 .shop-home .pro-tabs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;margin-bottom:28px}

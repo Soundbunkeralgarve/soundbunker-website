@@ -16,7 +16,10 @@ test('rails cover the categories partner feeds and organisers sell', () => {
   assert.deepEqual(rails.homeRails.map(([k]) => k), ['music', 'club', 'festival', 'family', 'comedy', 'shows', 'cinema', 'boat', 'transit', 'transfer', 'sport', 'seasonal', 'daysout', 'dining']);
 });
 
-test('an unsold featured spot advertises the placement instead of inventing an event', () => {
-  assert.match(home, /Your event here\./);
-  assert.match(home, /bf-ad" href="\/featured"/);
+test('an unsold featured spot stays hidden instead of showing an empty promotion', () => {
+  assert.match(home, /section\.hidden=!pick/);
+  assert.match(home, /if\(!pick\)\{card\.replaceChildren\(\);return;\}/);
+  assert.doesNotMatch(home, /Your event here\.|bf-ad/);
+  assert.match(page, /id="catalogue-load" role="status"/);
+  assert.match(home, /id="retry-catalogue"/);
 });

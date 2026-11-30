@@ -1,18 +1,17 @@
-/* Homepage: the four big ways in (Tickets, Travel, Hotels, Food), then "Where to?" — every
-   country and city, near the top and easy to scan. Loaded last on the homepage. */
+/* Homepage travel menu and destination browser. Ticket search leads the page. */
 .shop-home .big-four{padding:18px 0 18px;background:#07070b;position:relative;z-index:3}
-.bf4-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.bf4{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:200px;padding:18px;border-radius:22px;overflow:hidden;color:#fff!important;text-decoration:none!important;
+.bf4-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.bf4{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;padding:18px;border-radius:22px;overflow:hidden;color:#fff!important;text-decoration:none!important;
   border:1px solid #ffffff1f;box-shadow:0 24px 60px #0009;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .bf4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.8,.2,1);filter:saturate(1.15)}
 .bf4::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#07070b10 0%,#07070b33 40%,#07070bf0 100%)}
 .bf4:hover{transform:translateY(-4px)}
 .bf4:hover img{transform:scale(1.06)}
 .bf4 b{font:900 clamp(26px,2.2vw,40px)/.86 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;text-shadow:0 6px 24px #000a}
-.bf4 small{display:block;margin-top:8px;padding-right:56px;font:600 15px/1.35 'DM Sans',Arial,sans-serif;color:#e6e9ec;max-width:26ch}
+.bf4 small{display:block;margin-top:8px;font:600 15px/1.35 'DM Sans',Arial,sans-serif;color:#e6e9ec;max-width:26ch}
 .bf4 i{position:absolute;right:18px;bottom:18px;width:46px;height:46px;border-radius:999px;display:grid;place-items:center;font:800 22px/1 'DM Sans',Arial,sans-serif;font-style:normal;color:#04140d;background:var(--bf4,#00e0a6);transition:transform .2s}
 .bf4:hover i{transform:translateX(3px)}
-.bf4-tag{position:absolute;top:16px;left:16px;padding:7px 12px;border-radius:999px;background:#07070bb3;backdrop-filter:blur(8px);border:1px solid #ffffff2e;font:800 11px 'DM Sans',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.bf4-tag{position:absolute;top:16px;left:16px;padding:7px 12px;border-radius:999px;background:#07070bb3;backdrop-filter:blur(8px);border:1px solid #ffffff2e;font:800 12px 'DM Sans',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .bf4-packages{--bf4:#a98bff}.bf4-trains{--bf4:#7dd3fc}.bf4-tickets{--bf4:#00e0a6}.bf4-travel{--bf4:#5db8ff}.bf4-hotels{--bf4:#ffcd4d}.bf4-food{--bf4:#ff4f9a}
 .bf4:hover{border-color:var(--bf4);box-shadow:0 30px 70px #000b,0 0 40px color-mix(in srgb,var(--bf4) 35%,transparent)}
 .bf4 b{color:#fff}.bf4:hover b{color:var(--bf4)}
@@ -91,4 +90,47 @@
  #all-places .place-selection{align-items:stretch;flex-direction:column;gap:12px}
  #all-places .place-selection>a{text-align:center}
  #all-places .place-map{height:280px}
+}
+
+/* One clear hierarchy: event search, travel links, a compact destination browser. */
+.shop-home .hero.hero-sales{min-height:620px;max-height:none}
+.shop-home .hero.hero-sales .hero-grid{padding-block:44px 64px;gap:32px}
+.shop-home .hero.hero-sales h1{font-size:clamp(72px,7vw,108px)!important}
+.shop-home .hero.hero-sales .hero-kicker{font-size:13px;box-shadow:none}
+.shop-home .hero.hero-sales .h1-outline{filter:none}
+.shop-home .hero.hero-sales::before{animation:none;opacity:.3}
+.shop-home .hero.hero-sales #destination-search{box-shadow:0 16px 48px #0008!important}
+.shop-home .hero.hero-sales .ds-submit{background:#00e0a6!important;box-shadow:none!important}
+.shop-home .big-four{padding:28px 0}
+.shop-home .browse-places{padding:12px 0 28px!important}
+.shop-home .browse-places .wrap{padding:24px!important;border-radius:20px;box-shadow:none;background:#101018}
+.shop-home .browse-places h2{font-size:clamp(28px,3vw,40px)!important;line-height:1.1!important;margin:0!important}
+.shop-home .browse-places .label{font-size:12px;margin-bottom:8px}
+.shop-home .place-intro{font-size:16px;color:#a7adb6;margin:8px 0 0}
+.shop-home #all-places .place-search-form{margin:18px 0 12px}
+.shop-home #hub.event-chooser{padding:28px 0 20px;background:#07070b}
+.shop-home #hub.event-chooser h2{font-size:clamp(32px,4vw,48px)!important;line-height:1!important}
+.shop-home #hub.event-chooser .label{font-size:12px}
+.shop-home #hub.event-chooser .hub-head{margin-bottom:16px}
+.shop-home .trip-path{padding:32px 0;border-block:1px solid #ffffff1a}
+.shop-home .trip-path h2{font-size:clamp(28px,3vw,42px)}
+.shop-home .trip-path .tp-head{margin-bottom:0;align-items:center}
+.shop-home .trip-path #trip-path-place{font-size:16px}
+.shop-home .catalogue-load{padding-block:20px;color:#c9cfd6;font-size:16px}
+.shop-home .catalogue-load[hidden]{display:none}
+.shop-home .catalogue-load p{margin:0}
+.shop-home .catalogue-load button{margin-left:12px;color:#00e0a6;background:none;border:0;border-bottom:1px solid currentColor;padding:6px 0;font:700 15px 'DM Sans',Arial,sans-serif;cursor:pointer}
+@media(max-width:760px){
+ .shop-home .hero.hero-sales{min-height:0}
+ .shop-home .hero.hero-sales .hero-grid{padding-bottom:20px!important}
+ .shop-home .mh-cover{height:370px}
+ .shop-home .mh-cover h1{font-size:clamp(56px,17vw,74px)!important}
+ .shop-home .big-four{padding:12px 0 18px}
+ .shop-home .bf4{flex-basis:40%;min-height:120px!important}
+ .shop-home .browse-places .wrap{padding:20px 16px!important}
+ .shop-home .browse-places h2{font-size:30px!important}
+ .shop-home .browse-places .place-intro{font-size:15px}
+ .shop-home #hub.event-chooser{padding:22px 0 12px}
+ .shop-home .trip-path{padding:26px 0}
+ .shop-home .catalogue-load{padding-block:18px}
 }
