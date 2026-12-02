@@ -43,3 +43,23 @@ test('Skiddle listings must be in a place we cover; organisers, deals and food d
   assert.match(await read('../api/lib/food-deals.js'), /!safeListing\(item\)\) continue/);
   assert.match(await read('../../api/events.js'), /event\.data\.filter\(e=>safeListing\(\{title:e\.title,venue:e\.venue,organiser:e\.organiser,description:e\.description\}\)/);
 });
+
+test('an ended partner listing shows a site page with ways to carry on, not a bare 404', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const {unavailablePage} = await import('../api/partner-page.js');
+  const shell = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = unavailablePage(shell);
+  assert.match(html, /<h1>This event is no longer on sale\.<\/h1>/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /href="\/#all-places"/);
+  assert.match(html, /<header\b/);
+});
+
+test('city and guide page titles stay short enough for search results', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const city = await readFile(new URL('../api/city-page.js', import.meta.url), 'utf8');
+  const guide = await readFile(new URL('../api/city-guide.js', import.meta.url), 'utf8');
+  assert.ok(('Things to do in Stoke-on-Trent: events, gigs & days out | TicketBunker').length <= 70);
+  assert.match(city, /events, gigs & days out \| TicketBunker`/);
+  assert.match(guide, /' city guide: food, nightlife & tips \| TicketBunker'/);
+});
