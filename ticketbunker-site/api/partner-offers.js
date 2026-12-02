@@ -1,4 +1,5 @@
 import {verifiedPromotions} from './lib/verified-promotions.js';
+import {safeListing} from './lib/listing-safety.js';
 // Discount codes and deals from Awin advertisers we have joined (Awin Offers API).
 // GET ?country=GB → {ready, offers:[…]}. The token lives only in AWIN_API_TOKEN; codes
 // come from Awin as published, and every link is Awin's own tracking URL.
@@ -90,7 +91,7 @@ export async function loadOffers(country, {env = process.env, fetcher = fetch, n
     });
     if (!r.ok) throw Error('Awin offers ' + r.status);
     const data = await r.json(), list = Array.isArray(data) ? data : data.data || data.promotions || [];
-    offers.push(...list.map(o => offerItem(o, now, country)).filter(Boolean));
+    offers.push(...list.map(o => offerItem(o, now, country)).filter(o => o && safeListing(o)));
     if (list.length < 200) break;
   }
   const seen = new Set();

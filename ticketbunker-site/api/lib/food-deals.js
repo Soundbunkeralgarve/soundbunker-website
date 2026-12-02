@@ -1,3 +1,4 @@
+import {safeListing} from './listing-safety.js';
 // Food & drink deals for a city: live Viator products (food tours, tastings, dinner cruises,
 // cooking classes) with their real from-price and rating, booked on Viator. Searched on
 // demand per city and cached, so the main feed's time budget is untouched.
@@ -27,7 +28,7 @@ export async function foodDeals({city}, {key = process.env.VIATOR_API_KEY, fetch
   const seen = new Set(), deals = [];
   for (const raw of settled.flatMap(s => s.status === 'fulfilled' ? s.value : [])) {
     const item = viatorItem(raw, {place, countryCode});
-    if (!item || seen.has(item.id) || !FOOD.test(item.title) || !item.image) continue;
+    if (!item || seen.has(item.id) || !FOOD.test(item.title) || !item.image || !safeListing(item)) continue;
     seen.add(item.id); deals.push({...item, category: 'dining'});
   }
   // Best first: rating weighted by how many people reviewed it.

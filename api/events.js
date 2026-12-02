@@ -1,6 +1,7 @@
 import { json } from './lib/http.js';
 import {ticketBunkerPaymentsEnabled} from './lib/ticketbunker-stripe.js';
 import { eventsDatabase } from './lib/events.js';
+import {safeListing} from '../ticketbunker-site/api/lib/listing-safety.js';
 export default async function handler(req,res) {
   if(req.method!=='GET') return json(res,{error:'Method not allowed'},405);
   try {
@@ -14,9 +15,10 @@ export default async function handler(req,res) {
     if(slug)query=query.eq('slug',slug);
     const event=await query.limit(slug?1:60);
     if(event.error) throw event.error;
-    const visible=event.data.filter(e=>
+    // Organisers' own events pass the same adult-content check as partner listings.
+    const visible=event.data.filter(e=>safeListing({title:e.title,venue:e.venue,organiser:e.organiser,description:e.description})&&(
       (e.status==='published'&&Number.isFinite(Date.parse(e.starts_at))&&(Date.parse(e.starts_at)>now||(Date.parse(e.ends_at)>now&&Date.parse(e.ends_at)>Date.parse(e.starts_at))))||
-      (e.status==='draft'&&e.public_beta_test&&Date.parse(e.beta_test_expires_at)>now));
+      (e.status==='draft'&&e.public_beta_test&&Date.parse(e.beta_test_expires_at)>now)));
     const ids=visible.map(e=>e.id);
     const organiserIds=[...new Set(visible.map(e=>e.organiser_profile_id).filter(Boolean))];
     const logos=organiserIds.length?await db.from('sb_event_organisers').select('id,logo_url').in('id',organiserIds):{data:[],error:null};
