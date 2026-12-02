@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {unsafeReason,safeListing} from '../api/lib/listing-safety.js';
+
+test('escort and call-girl spam is dropped', () => {
+  assert.equal(unsafeReason({title:'Escorts in Lahore 03148606374 Exclusive Woman Escorts Services'}),'adult');
+  assert.equal(unsafeReason({title:'Call Girls in Rawalpindi 18+ Hot & Sexy Call Girls'}),'adult');
+  assert.equal(unsafeReason({title:'Luxury Escort Services in Islamabad'}),'adult');
+  assert.equal(unsafeReason({title:'Book now 0314 860 6374'}),'phone-number');
+});
+
+test('sexual content is dropped; swearing in an event name is allowed', () => {
+  for (const title of ['ELIXIR - Erotic Cabaret Show','Learn the Art of Burlesque Striptease','The Psychology of Fetish & Kink','Naked Life Drawing'])
+    assert.equal(unsafeReason({title}),'adult',title);
+  for (const title of ["F*CK Me It's Christmas 2026 @ Studio 338","Don't F**k with Disco",'CUNTYROADS - A Live DJ','Laugh Your Ass Off | Comedy Club','No More Bullshit'])
+    assert.ok(safeListing({title}),title);
+});
+
+test('ordinary events with look-alike words stay', () => {
+  for (const title of ['London Christmas Carol & Charles Dickens Walking Tour','Gagged at the Cockatoo Club','Cocktail masterclass','Arsenal v Spurs','Scunthorpe Christmas Market','Cockney Rejects live','Grown & Sexy - Noir et Blanc','Foxes Burlesque Christmas Party','ABBA Bottomless Brunch hosted by FunnyBoyz Drag Queens','Swingers Crazy Golf','Dick Whittington pantomime','Adults Only Christmas Event','26 - 28 November 2026 Troon'])
+    assert.ok(safeListing({title}),title);
+});
+
+test('the feed filters every provider before listing, searching or linking', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const src = await readFile(new URL('../api/partner-feed.js', import.meta.url), 'utf8');
+  assert.match(src, /\.\.\.approvedAttractions\(\)\]\.filter\(safeListing\)/);
+  assert.match(src, /adventures\.filter\(safeListing\)/);
+  assert.match(src, /!safeListing\(item\)/, '/listing/<id> pages refuse blocked listings too');
+});
