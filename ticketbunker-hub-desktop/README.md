@@ -31,6 +31,15 @@ Live scanner connection status comes from authenticated pairing, heartbeat and s
 
 Before public release, test actual Windows adapters and iPhone/iPad/Android phones: create/join without upstream internet, permit or deny local-network access, check firewall behaviour, scan a ticket simultaneously at two doors, move a phone out of range and reconnect, stop the hotspot, restart the Hub, and verify delayed cloud upload. Repeat a separate Mac Internet Sharing/private-router rehearsal. CI can compile/package the native helper but cannot validate a real Wi-Fi radio or venue coverage.
 
+## Early access downloads (December 2026)
+
+Organisers get the Hub from **Organiser Portal → App Downloads** and from the public page `/check-in-hub`. Both read `/api/hub-release`:
+
+- `?channel=mac-testing`: the newest Gatekeeper-verified Mac release (`ticketbunker-mac-v1.0.5`, falling back to `1.0.4`), published by **Publish Gatekeeper-Verified TicketBunker Mac Hub** on main. The proof's commit must match the commit the tag points at.
+- `?channel=win-testing`: the Windows installer (`ticketbunker-win-v1.0.5`), published by **Publish TicketBunker Windows Hub test build** on main. That workflow installs the build silently on a Windows runner and runs the installed app's `--verify-installation` self-test before publishing. It is **not code-signed** until a Windows signing certificate exists (see `TicketBunker-Windows-Signing-Setup.md` in the owner's folder), and the pages say so, including the SmartScreen "More info → Run anyway" step.
+
+Release order: merge → run both workflows with the same version → deploy the site. Until a release exists the buttons keep pointing to the portal, and the portal keeps showing the previous verified Mac build. Run `TEST-EVENT-CHECKLIST.md` on a Mac and on a Windows laptop before live use.
+
 ## Development and verification
 
 Use Node 24.13+ for development only. Install locked production dependencies in `ticketbunker-hub`, then dependencies here:
