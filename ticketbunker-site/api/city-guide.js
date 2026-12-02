@@ -51,7 +51,7 @@ export function guidePdf(city, info, {assets, offers = [], photoJpeg = null} = {
 export function guideHtml(shell, city, info, {offline = false, css = '', benefits = cityBenefits(city)} = {}) {
   const [slug, name, country] = city, plain = name.replace(/^the /,'');
   const r = info.rich || {}, tips = info.tips || {}, photo = info.photo || null;
-  const url=SITE+'/guides/'+slug, title=plain+' city guide | Areas, food, nightlife & travel tips | TicketBunker';
+  const url=SITE+'/guides/'+slug, title=plain+' city guide: food, nightlife & tips | TicketBunker';
   const description=`Your free ${plain} city guide: main areas, hotspots, food and drink, nightlife and practical travel tips, with a downloadable PDF and dining deals.`;
   const map = query => 'https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query});
   const link = (url,label,extra='') => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${extra}>${esc(label)}</a>`;

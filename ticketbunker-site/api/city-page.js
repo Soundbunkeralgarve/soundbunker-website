@@ -19,7 +19,8 @@ export function getAroundSection(slug, inName) {
 
 export function cityHtml(shell, [slug, name, country, , pitch], listings = []) {
   const url = SITE + '/' + slug, plain = name.replace(/^the /, ''), inName = name.replace(/^the /, 'the ');
-  const title = `Things to do in ${inName}: tickets for gigs, club nights, comedy & days out | The Ticket Bunker`;
+  // Kept under ~65 characters so search results show it whole.
+  const title = `Things to do in ${inName}: events, gigs & days out | TicketBunker`;
   const description = `Tickets in ${inName}: ${pitch}. Browse by date, see who sells each ticket, and book in a few taps.`;
   const items = mixSellers(sortItems(listings.filter(i => i && i.title && i.url))).slice(0, 30);
   const list = items.length ? `<ol class="city-list">${items.map(i => `<li><a href="${esc(i.id ? '/listing/'+encodeURIComponent(i.id) : withClickRef(i.url, slug, 'city-list'))}"${i.id ? '' : ' rel="sponsored noopener" target="_blank"'}>${esc(i.title)}</a> <span>${esc([when(i.startsAt, i.timezone), i.venue, price(i.priceCents, i.currency)].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol>` : '';
