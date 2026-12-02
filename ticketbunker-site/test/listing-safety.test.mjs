@@ -10,14 +10,14 @@ test('escort and call-girl spam is dropped', () => {
 });
 
 test('sexual content is dropped; swearing in an event name is allowed', () => {
-  for (const title of ['ELIXIR - Erotic Cabaret Show','Learn the Art of Burlesque Striptease','The Psychology of Fetish & Kink','Naked Life Drawing'])
+  for (const title of ['ELIXIR - Erotic Cabaret Show','Vespera, Cabaret Erótico','Soirée érotique','Learn the Art of Burlesque Striptease','The Psychology of Fetish & Kink','Naked Life Drawing'])
     assert.equal(unsafeReason({title}),'adult',title);
   for (const title of ["F*CK Me It's Christmas 2026 @ Studio 338","Don't F**k with Disco",'CUNTYROADS - A Live DJ','Laugh Your Ass Off | Comedy Club','No More Bullshit'])
     assert.ok(safeListing({title}),title);
 });
 
 test('ordinary events with look-alike words stay', () => {
-  for (const title of ['London Christmas Carol & Charles Dickens Walking Tour','Gagged at the Cockatoo Club','Cocktail masterclass','Arsenal v Spurs','Scunthorpe Christmas Market','Cockney Rejects live','Grown & Sexy - Noir et Blanc','Foxes Burlesque Christmas Party','ABBA Bottomless Brunch hosted by FunnyBoyz Drag Queens','Swingers Crazy Golf','Dick Whittington pantomime','Adults Only Christmas Event','26 - 28 November 2026 Troon'])
+  for (const title of ['London Christmas Carol & Charles Dickens Walking Tour','Gagged at the Cockatoo Club','Cocktail masterclass','Arsenal v Spurs','Scunthorpe Christmas Market','Cockney Rejects live','Grown & Sexy - Noir et Blanc','Foxes Burlesque Christmas Party','ABBA Bottomless Brunch hosted by FunnyBoyz Drag Queens','Swingers Crazy Golf','Dick Whittington pantomime','Adults Only Christmas Event','26 - 28 November 2026 Troon','In the Bleep Midwinter: Bleep Test / Those Holy / Dierotica'])
     assert.ok(safeListing({title}),title);
 });
 
