@@ -1,0 +1,114 @@
+name: Publish TicketBunker Windows Hub test build
+# Builds the Windows Check-in Hub installer from main, installs it silently on the runner, runs the
+# installed app's startup/renderer/SQLite self-test, then publishes it as a GitHub pre-release
+# (ticketbunker-win-v<version>). It is NOT code-signed: there is no Windows signing certificate yet
+# (see TicketBunker-Windows-Signing-Setup.md). The organiser pages label it as an unsigned test build.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Windows installer version, for example 1.0.5 (match the Mac release)'
+        default: '1.0.5'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.source.outputs.version }}
+      commit: ${{ steps.source.outputs.commit }}
+    env:
+      TB_HUB_RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check trusted source and version
+        id: source
+        shell: bash
+        env:
+          RELEASE_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_REF" = refs/heads/main
+          node -e 'if(!/^\d+\.\d+\.\d+$/.test(process.env.TB_HUB_RELEASE_VERSION))throw Error("Use a numeric release version")'
+          printf 'version=%s\ncommit=%s\n' "$TB_HUB_RELEASE_VERSION" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: ticketbunker-hub
+      - run: npm test
+        working-directory: ticketbunker-hub
+      - run: npm ci --no-audit --no-fund
+        working-directory: ticketbunker-hub-desktop
+      - run: npm test
+        working-directory: ticketbunker-hub-desktop
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build the local Wi-Fi helper
+        run: dotnet publish network-helper/TicketBunker.Network.csproj -c Release -o network-helper/publish
+        working-directory: ticketbunker-hub-desktop
+      - run: npm run prepare:resources
+        working-directory: ticketbunker-hub-desktop
+      - name: Test real desktop startup, renderer and SQLite
+        timeout-minutes: 1
+        run: npx electron smoke.cjs
+        working-directory: ticketbunker-hub-desktop
+      - name: Build the Windows installer
+        working-directory: ticketbunker-hub-desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --publish never --config.extraMetadata.version=${{ env.TB_HUB_RELEASE_VERSION }}
+      - name: Install silently and self-test the installed app
+        working-directory: ticketbunker-hub-desktop/dist
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "TicketBunker-Hub-$env:TB_HUB_RELEASE_VERSION-win-x64.exe"
+          if (-not (Test-Path $name)) { throw "Missing $name" }
+          $p = Start-Process -FilePath ".\$name" -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\ticketbunker-hub-desktop\TicketBunker Check-in Hub.exe'
+          if (-not (Test-Path $app)) { $app = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Filter 'TicketBunker Check-in Hub.exe' | Select-Object -First 1).FullName }
+          if (-not $app) { throw 'Installed app not found' }
+          if (-not (Test-Path (Join-Path (Split-Path $app) 'resources\network-helper\TicketBunker.Network.exe'))) { throw 'Wi-Fi helper missing from install' }
+          $run = Start-Process -FilePath $app -ArgumentList '--verify-installation' -Wait -PassThru -NoNewWindow
+          if ($run.ExitCode -ne 0) { throw "Installed app self-test failed with $($run.ExitCode)" }
+          $sha = (Get-FileHash $name -Algorithm SHA256).Hash.ToLower()
+          "$sha  $name" | Out-File -Encoding ascii SHA256SUMS.txt
+          @{ version = $env:TB_HUB_RELEASE_VERSION; commit = $env:GITHUB_SHA; name = $name; sha256 = $sha; signed = $false; packagedStartup = $true; installer = 'nsis' } | ConvertTo-Json | Out-File -Encoding utf8NoBOM WINDOWS-TEST-BUILD.json
+          Get-Content WINDOWS-TEST-BUILD.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-build
+          path: |
+            ticketbunker-hub-desktop/dist/*.exe
+            ticketbunker-hub-desktop/dist/SHA256SUMS.txt
+            ticketbunker-hub-desktop/dist/WINDOWS-TEST-BUILD.json
+          if-no-files-found: error
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.windows.outputs.version }}
+      COMMIT_SHA: ${{ needs.windows.outputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-test-build
+          path: installers
+      - name: Publish the tested Windows installer for organiser testing
+        working-directory: installers
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          test -f WINDOWS-TEST-BUILD.json
+          TAG="ticketbunker-win-v$VERSION"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT_SHA"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "TicketBunker Windows hub $VERSION — unsigned testing" --notes 'Windows organiser testing installer (64-bit, Windows 10 2004 or later). Installed silently and passed the startup, renderer and SQLite self-test on a Windows runner. Not code-signed yet, so Windows SmartScreen may warn. Use a dedicated test event; physical multi-phone/venue testing is still required. See WINDOWS-TEST-BUILD.json.' *.exe SHA256SUMS.txt WINDOWS-TEST-BUILD.json

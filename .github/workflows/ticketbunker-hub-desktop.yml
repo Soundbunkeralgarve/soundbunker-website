@@ -14,7 +14,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
-      TB_HUB_QA_VERSION: '1.0.4'
+      TB_HUB_QA_VERSION: '1.0.5'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +51,21 @@ jobs:
         if: runner.os == 'macOS'
         run: node repair-qa-mac.cjs
         working-directory: ticketbunker-hub-desktop
+      - name: Install the Windows QA installer silently and self-test the installed app
+        if: runner.os == 'Windows'
+        working-directory: ticketbunker-hub-desktop/dist
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "TicketBunker-Hub-$env:TB_HUB_QA_VERSION-win-x64.exe"
+          $p = Start-Process -FilePath ".\$name" -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
+          $app = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Filter 'TicketBunker Check-in Hub.exe' | Select-Object -First 1).FullName
+          if (-not $app) { throw 'Installed app not found' }
+          Write-Host "Installed at $app"
+          if (-not (Test-Path (Join-Path (Split-Path $app) 'resources\network-helper\TicketBunker.Network.exe'))) { throw 'Wi-Fi helper missing from install' }
+          $run = Start-Process -FilePath $app -ArgumentList '--verify-installation' -Wait -PassThru -NoNewWindow
+          if ($run.ExitCode -ne 0) { throw "Installed app self-test failed with $($run.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: ticketbunker-hub-QA-${{ matrix.os }}

@@ -1,10 +1,11 @@
 # Builds the four TicketBunker app share pages and their 1200x630 link-preview cards.
-#   python3 -I scripts/make-app-share-pages.py
+#   python3 -I scripts/make-app-share-pages.py              (all four)
+#   python3 -I scripts/make-app-share-pages.py check-in-hub (only the named pages)
 # Writes ticketbunker-site/{app,organiser-app,scanner-app,check-in-hub}.html and
 # ticketbunker-site/assets/og/app-*.jpg. Needs Google Chrome (headless) for the cards.
 # Store links: set "ios"/"android"/"mac" to None while that store has not published the app,
 # so a page never links to a store page that 404s. Re-run after changing them.
-import html, os, subprocess
+import html, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'ticketbunker-site')
@@ -51,15 +52,18 @@ APPS = [
                  ('Pay at door and door count', 'Sell admission by card or cash, and keep a live total of who is in.')]),
   dict(slug='check-in-hub', key='hub', name='TicketBunker Check-in Hub', accent='#ff8a2b', rgb='255,138,43', ink='#2a1200',
        icon='icon-hub.png', shots=['hub-screen.jpg'],
-       eyebrow='TicketBunker Check-in Hub', h1='Every door.', h2='No signal needed.',
-       title='TicketBunker Check-in Hub: keep checking in when the internet drops',
-       description='The TicketBunker Check-in Hub for Mac and Windows. Download your event before you travel, pair your door scanners over local Wi-Fi and keep checking guests in even when the venue internet goes down.',
+       eyebrow='TicketBunker Check-in Hub', h1='Every door.', h2='One shared count.',
+       title='TicketBunker Check-in Hub | Mac and Windows early access',
+       og_title='TicketBunker Check-in Hub | Mac and Windows early access',
+       description='Prepare your event online, then pair compatible scanner phones with a Mac or Windows laptop over private Wi-Fi. Early access installers for Mac and Windows, no other software needed.',
        card='Download your event, pair your scanners on local Wi-Fi and keep the queue moving.',
-       platforms='Mac · Windows coming soon',
-       ios=None, android=None, mac='/organiser#page-hub',
+       platforms='Mac · Windows', platforms_line='Mac and Windows early access · Free', v='20261202-hub105',
+       after='<p class="lead hub-dl-note" data-hub-dl-note>Before your first event, rehearse the complete setup with your laptop and door phones. The <a href="/event-scanner">web scanner</a> is available with an internet connection.</p>',
+       script='/check-in-hub-downloads.js',
+       ios=None, android=None, mac='/organiser?hub=1', windows='/organiser?hub=1',
        features=[('Download first', 'Save your tickets on a laptop while you still have internet.'),
                  ('One local Wi-Fi', 'The hub and every paired scanner talk over the venue Wi-Fi, with or without internet.'),
-                 ('Every door, one count', 'Scanners at every entrance share one list, so a ticket only gets in once.'),
+                 ('Every door, one count', 'Compatible scanners paired to the same Hub share one downloaded ticket record. Keep the laptop and phones on the same private network.'),
                  ('Upload when you reconnect', 'Saved check-ins upload automatically once the hub is back online.')]),
 ]
 
@@ -76,14 +80,16 @@ def store_buttons(a):
     out.append(f'<a class="store" href="{E(a["android"])}" rel="noopener">{PLAY}<span><small>Get it on</small>Google Play</span></a>' if a['android']
                else ('' if a['key'] == 'hub' else f'<span class="store soon">{PLAY}<span><small>Coming soon to</small>Google Play</span></span>'))
     if a['key'] == 'hub':
-        out.append(f'<a class="store" href="{E(a["mac"])}">{LAPTOP}<span><small>Download for</small>Mac</span></a>')
-        out.append(f'<span class="store soon">{LAPTOP}<span><small>Coming soon for</small>Windows</span></span>')
+        out.append(f'<a class="store" href="{E(a["mac"])}" data-hub-dl="mac">{LAPTOP}<span><small>Early access for</small>Mac</span></a>')
+        out.append(f'<a class="store" href="{E(a["windows"])}" data-hub-dl="win">{LAPTOP}<span><small>Early access for</small>Windows</span></a>' if a.get('windows')
+                   else f'<span class="store soon">{LAPTOP}<span><small>Coming soon for</small>Windows</span></span>')
     return ''.join(out)
 
 
 def page(a):
     url = f'{BASE}/{a["slug"]}'
-    og = f'{BASE}/assets/og/app-{a["key"]}.jpg?v={V}'
+    og = f'{BASE}/assets/og/app-{a["key"]}.jpg?v={a.get("v", V)}'
+    ogt = a.get('og_title') or f'{a["name"]}: {a["h1"]} {a["h2"]}'
     others = ''.join(f'<a class="other" href="/{b["slug"]}" style="--c:{b["accent"]}"><img src="/assets/apps/{b["icon"]}" alt="" width="44" height="44"><span>{E(b["name"])}</span></a>'
                      for b in APPS if b is not a)
     shots = ''.join(f'<img class="shot{" wide" if a["key"] == "hub" else ""}" src="/assets/apps/{s}" alt="{E(a["name"])} screen" loading="lazy">' for s in a['shots'])
@@ -92,17 +98,17 @@ def page(a):
 <title>{E(a["title"])}</title><meta name="description" content="{E(a["description"])}"><link rel="canonical" href="{url}">
 <meta name="theme-color" content="#07070b"><link rel="icon" href="/assets/apps/{a["icon"]}"><link rel="apple-touch-icon" href="/assets/apps/{a["icon"]}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="The TicketBunker"><meta property="og:locale" content="en_GB">
-<meta property="og:title" content="{E(a["name"])}: {E(a["h1"])} {E(a["h2"])}"><meta property="og:description" content="{E(a["description"])}"><meta property="og:url" content="{url}">
+<meta property="og:title" content="{E(ogt)}"><meta property="og:description" content="{E(a["description"])}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{E(a["name"])}: {E(a["card"])}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(a["name"])}: {E(a["h1"])} {E(a["h2"])}"><meta name="twitter:description" content="{E(a["description"])}"><meta name="twitter:image" content="{og}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(ogt)}"><meta name="twitter:description" content="{E(a["description"])}"><meta name="twitter:image" content="{og}">
 {f'<meta name="apple-itunes-app" content="app-id={a["ios"].rsplit("id", 1)[1]}">' if a["ios"] else ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/app-pages.css?v={V}"></head>
+<link rel="stylesheet" href="/app-pages.css?v={V}">{f'<script defer src="{a["script"]}?v={a.get("v", V)}"></script>' if a.get("script") else ''}</head>
 <body style="--c:{a["accent"]};--c-rgb:{a["rgb"]};--ink:{a["ink"]}"><header class="bar"><a href="/" aria-label="The TicketBunker homepage"><img src="/brand-compact.png" alt="The TicketBunker" width="180"></a><a class="bar-link" href="/">Find events ↗</a></header>
 <main><section class="hero"><div class="copy"><p class="eyebrow"><img src="/assets/apps/{a["icon"]}" alt="" width="64" height="64">{E(a["eyebrow"])}</p>
 <h1>{E(a["h1"])}<span>{E(a["h2"])}</span></h1><p class="lead">{E(a["description"])}</p>
-<div class="stores">{store_buttons(a)}</div><p class="platforms">{E(a["platforms"])} · Free</p></div>
+<div class="stores">{store_buttons(a)}</div><p class="platforms">{E(a.get("platforms_line") or a["platforms"] + " · Free")}</p>{a.get("after", "")}</div>
 <div class="shots{" hub" if a["key"] == "hub" else ""}">{shots}</div></section>
 <section class="features"><ul>{feats}</ul></section>
 <section class="family"><h2>The TicketBunker apps</h2><div class="others">{others}</div></section></main>
@@ -135,7 +141,10 @@ p{{margin:26px 0 0;color:#c9cdd5;font-size:25px;line-height:1.3;max-width:520px}
 
 os.makedirs(os.path.join(SITE, 'assets', 'og'), exist_ok=True)
 import tempfile; tmp = tempfile.mkdtemp(prefix='tb-app-cards-'); os.makedirs(tmp, exist_ok=True)
+ONLY = sys.argv[1:]
 for a in APPS:
+    if ONLY and a['slug'] not in ONLY:
+        continue
     open(os.path.join(SITE, a['slug'] + '.html'), 'w').write(page(a))
     hp = os.path.join(tmp, a['key'] + '.html'); open(hp, 'w').write(card(a))
     png = os.path.join(tmp, a['key'] + '.png')
