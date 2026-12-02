@@ -10,14 +10,14 @@ test('escort and call-girl spam is dropped', () => {
 });
 
 test('sexual content is dropped; swearing in an event name is allowed', () => {
-  for (const title of ['ELIXIR - Erotic Cabaret Show','Learn the Art of Burlesque Striptease','The Psychology of Fetish & Kink','Naked Life Drawing'])
+  for (const title of ['ELIXIR - Erotic Cabaret Show','Vespera, Cabaret Erótico','Soirée érotique','Learn the Art of Burlesque Striptease','The Psychology of Fetish & Kink','Naked Life Drawing'])
     assert.equal(unsafeReason({title}),'adult',title);
   for (const title of ["F*CK Me It's Christmas 2026 @ Studio 338","Don't F**k with Disco",'CUNTYROADS - A Live DJ','Laugh Your Ass Off | Comedy Club','No More Bullshit'])
     assert.ok(safeListing({title}),title);
 });
 
 test('ordinary events with look-alike words stay', () => {
-  for (const title of ['London Christmas Carol & Charles Dickens Walking Tour','Gagged at the Cockatoo Club','Cocktail masterclass','Arsenal v Spurs','Scunthorpe Christmas Market','Cockney Rejects live','Grown & Sexy - Noir et Blanc','Foxes Burlesque Christmas Party','ABBA Bottomless Brunch hosted by FunnyBoyz Drag Queens','Swingers Crazy Golf','Dick Whittington pantomime','Adults Only Christmas Event','26 - 28 November 2026 Troon'])
+  for (const title of ['London Christmas Carol & Charles Dickens Walking Tour','Gagged at the Cockatoo Club','Cocktail masterclass','Arsenal v Spurs','Scunthorpe Christmas Market','Cockney Rejects live','Grown & Sexy - Noir et Blanc','Foxes Burlesque Christmas Party','ABBA Bottomless Brunch hosted by FunnyBoyz Drag Queens','Swingers Crazy Golf','Dick Whittington pantomime','Adults Only Christmas Event','26 - 28 November 2026 Troon','In the Bleep Midwinter: Bleep Test / Those Holy / Dierotica'])
     assert.ok(safeListing({title}),title);
 });
 
@@ -27,4 +27,19 @@ test('the feed filters every provider before listing, searching or linking', asy
   assert.match(src, /\.\.\.approvedAttractions\(\)\]\.filter\(safeListing\)/);
   assert.match(src, /adventures\.filter\(safeListing\)/);
   assert.match(src, /!safeListing\(item\)/, '/listing/<id> pages refuse blocked listings too');
+});
+
+test('Skiddle listings must be in a place we cover; organisers, deals and food deals are checked too', async () => {
+  assert.equal(unsafeReason({provider:'skiddle',title:'Comedy night',city:'Lahore',countryCode:'GB'}),'outside-area');
+  assert.equal(unsafeReason({provider:'skiddle',title:'Pub crawl',city:'Melbourne',countryCode:'GB'}),'outside-area');
+  assert.ok(safeListing({provider:'skiddle',title:'Friday Night Comedy',city:'Dublin',countryCode:'GB'}));
+  assert.ok(safeListing({provider:'skiddle',title:'Gig',city:'Troon',postcode:'KA10 6EH',countryCode:'GB'}));
+  assert.ok(safeListing({provider:'skiddle',title:'Ibiza opening',city:'Ibiza',countryCode:'ES'}));
+  assert.ok(safeListing({provider:'viator',title:'Lisbon food tour',city:'Lisbon'}),'curated partners are not place-checked');
+  assert.equal(unsafeReason({title:'Friday social',description:'Private escort services available, call now'}),'adult');
+  const {readFile} = await import('node:fs/promises');
+  const read = p => readFile(new URL(p, import.meta.url), 'utf8');
+  assert.match(await read('../api/partner-offers.js'), /filter\(o => o && safeListing\(o\)\)/);
+  assert.match(await read('../api/lib/food-deals.js'), /!safeListing\(item\)\) continue/);
+  assert.match(await read('../../api/events.js'), /event\.data\.filter\(e=>safeListing\(\{title:e\.title,venue:e\.venue,organiser:e\.organiser,description:e\.description\}\)/);
 });
