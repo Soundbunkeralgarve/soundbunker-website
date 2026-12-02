@@ -1,14 +1,8 @@
 User-agent: *
 Disallow: /api/
-Disallow: /control-room
-Disallow: /checkout-complete
-Disallow: /door-paid
-Disallow: /event-ticket
-Disallow: /account
-Disallow: /event-preview
-Disallow: /checkout
-Disallow: /organiser
-Disallow: /scanner
+
+# Account, checkout and staff pages declare noindex in their HTML. Allowing
+# crawlers to read that directive also keeps public app landing pages crawlable.
 
 Sitemap: https://theticketbunker.com/sitemap.xml
 Sitemap: https://theticketbunker.com/sitemap-listings.xml

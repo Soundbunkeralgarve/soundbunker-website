@@ -1,6 +1,8 @@
 import {handleGetAround} from './lib/get-around-live.js';
 import {handleNearbyTransport} from './lib/nearby-transport.js';
 import {handleFlightQuotes} from './lib/flight-quotes.js';
+import {handleFlightDeals} from './lib/flight-deals.js';
+import {handleFoodDeals} from './lib/food-deals.js';
 import {handleKayakSearch} from './lib/kayak-service.js';
 // The existing SoundBunker ticket service owns authentication, authorisation,
 // event inventory, QR signatures and payments. No service credentials reach this site.
@@ -46,7 +48,10 @@ function localLink(value) {
   } catch { return value; }
 }
 export function cleanResponse(endpoint, data) {
-  if (endpoint === 'events') data.events = (data.events || []).filter(e => e.status === 'published' && !e.public_beta_test && !e.internal_free_test && Date.parse(e.starts_at) > Date.now());
+  if (endpoint === 'events') {
+    const now = Date.now();
+    data.events = (data.events || []).filter(e => e.status === 'published' && !e.public_beta_test && !e.internal_free_test && Number.isFinite(Date.parse(e.starts_at)) && (Date.parse(e.starts_at) > now || (Date.parse(e.ends_at) > now && Date.parse(e.ends_at) > Date.parse(e.starts_at))));
+  }
   if (endpoint === 'my-event-tickets') data.tickets = (data.tickets || []).filter(t => !t.test || t.walletTest === true).map(t => ({...t, url:localLink(t.url)}));
   if (endpoint === 'organiser') data.events = (data.events || []).filter(e => ((!e.internal_free_test && !/^ticketBunker REAL TEST/.test(e.title || '')) || e.wallet_test === true));
   if (endpoint === 'event-staff' && data.events) data.events = data.events.filter(e => e.status === 'published' && !e.public_beta_test);
@@ -62,6 +67,8 @@ export default async function handler(req, res) {
   if (endpoint === 'get-around') return handleGetAround(req, res);
   if (endpoint === 'nearby-transport') return handleNearbyTransport(req, res);
   if (endpoint === 'flight-quotes') return handleFlightQuotes(req, res);
+  if (endpoint === 'flight-deals') return handleFlightDeals(req, res);
+  if (endpoint === 'food-deals') return handleFoodDeals(req, res);
   if (endpoint === 'kayak-search') return handleKayakSearch(req, res);
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   res.setHeader('Content-Type','application/json; charset=utf-8');

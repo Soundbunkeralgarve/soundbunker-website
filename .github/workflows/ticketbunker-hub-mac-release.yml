@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'New Mac installer version, for example 1.0.2'
-        default: '1.0.2'
+        description: 'New Mac installer version, for example 1.0.5'
+        default: '1.0.5'
         required: true
         type: string
 permissions:

@@ -1,10 +1,10 @@
-# theticketbunker — fan app (iPhone, iPad, Android)
+# The TicketBunker (`theticketbunker/`): fan app (iPhone, iPad, Android)
 
 The theticketbunker.com experience as a native Expo / React Native app: find events, plan the night, get to the venue and show your tickets at the door. It is set up the same way as the door scanner in `../ticketbunker-scanner-native` (Expo SDK 57, React Native 0.86.3, EAS profiles, Keychain/Keystore session storage).
 
 ## Screens
 - **Discover**: "Book it. Head out." / "Your night out, sorted." The home screen has search by place, date (tonight, this weekend, next 7 days) and type, plus Near me, browse by type, popular places and a mixed "On soon" list. The live count shows every listing on sale.
-- **Places**: all 153 city pages from `ticketbunker-site/city-places.js`, grouped by country and searchable. Near me lists the three closest cities. The map uses Leaflet and OpenStreetMap, the same as the site, so it needs no maps API key. Pins come from `city-coords.js`.
+- **Places**: choose a country to focus the map, then search any of the 153 city, island and region pages. Suggestions use the website's shared `place-search.js` rules. Choosing a result or map pin pinpoints that destination and opens a clear **See what’s on** action. Near me requests a fresh location, centres the map on the actual coordinates and labels the closest supported destination. The Leaflet/OpenStreetMap map needs no maps API key; pins come from `city-coords.js`. Search and destination actions remain available if the map cannot load.
 - **City / results lists**: our events plus partner listings, soonest first, with date and type filters. On iPad and tablets (≥ 768 pt wide) the list sits on the left and the chosen event on the right.
 - **Event detail**: every partner listing says "Sold by <seller> · fees may apply". TicketBunker events say "no booking fee". **Get tickets** opens the partner's page (with our tracked link) or the existing TicketBunker checkout at `/event/<slug>` in an in-app browser. The screen also has Add to My trip and Share.
 - **Get to the venue**: Walk, bus/train/metro, Uber, Citymapper (in cities where it runs) and the Tube map (London), from `get-there.js`. "How far is it from here?" works out rough walking and taxi times on the phone. The rough distance calculation runs on the device; opening a route or nearby transport search sends coordinates to the selected map/transport provider or TicketBunker for that request.

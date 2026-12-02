@@ -18,7 +18,7 @@ test('only the pinned Gatekeeper-verified Mac release enables both downloads',as
  }
 });
 test('pending proof does not expose links or consume GitHub API requests',async()=>{
- const urls=[];const result=await lookupMacTestingRelease(async url=>{urls.push(url);return {ok:false};});assert.equal(result.available,false);assert.equal(urls.length,1);assert.equal(urls[0],base+'MAC-GATEKEEPER-VERIFIED.json');
+ const urls=[];const result=await lookupMacTestingRelease(async url=>{urls.push(url);return {ok:false};});assert.equal(result.available,false);assert.ok(urls.length>=1&&urls.every(u=>/\/releases\/download\/ticketbunker-mac-v[\d.]+\/MAC-GATEKEEPER-VERIFIED\.json$/.test(u)));assert.ok(urls.includes(base+'MAC-GATEKEEPER-VERIFIED.json'));
  assert.equal((await lookupMacTestingRelease(async()=>{throw Error('offline');})).available,false);
 });
 test('Mac testing cache never enables the complete public desktop release',async()=>{

@@ -6,7 +6,7 @@ import {MODES, LIVE, KEYED, keyedBoard, keyedCitiesLive, TFL_ATTRIBUTION, tflNea
 import {CITY_COORDS} from './city-coords.js';
 import {watchLocation, locationContext, locationError, movedMetres} from './get-around-location.js?v=20261125-location-fix';
 import {cityBySlug} from './city-places.js';
-import {storeButtons} from './app-promo.js?v=20261125ga';
+import {storeButtons} from './app-promo.js?v=20261126-stores';
 import {pickOffers, offerCards, loadOffers, tripSearchLinks} from './travel-offers.js?v=20261125gg';
 import {quoteCards, flightPlace} from './flight-search.js?v=20261125gj';
 
@@ -57,7 +57,7 @@ export function mount(root, {slug, autoLocate = false, to = null, toName = '', k
     ${tfl() ? '<button type="button" class="ga-status" data-status aria-expanded="false">Checking line status…</button><div class="ga-status-more" data-status-more hidden></div>' : ''}
     <div class="ga-tabs" role="tablist" aria-label="Get around">${TABS.map(([k, l]) => `<button type="button" role="tab" id="ga-t-${k}" aria-controls="ga-p-${k}" aria-selected="${k === st.tab}" data-tab="${k}">${l}</button>`).join('')}</div>
     <section class="ga-panel" id="ga-p-deps" role="tabpanel" aria-labelledby="ga-t-deps">
-      <div class="ga-filters"><div class="ga-chips" role="toolbar" aria-label="Show">${[...MODES.map(([k,l]) => [k, k === 'boat' ? 'Ferries & boats' : l]), ['taxi', 'Taxis']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === 'all'}">${k === 'all' ? '' : ICON[k] + ' '}${esc(l)}</button>`).join('')}</div>${live() ? needs(false) : ''}</div>
+      <div class="ga-filters"><div class="ga-chips" role="toolbar" aria-label="Show">${[...MODES.map(([k,l]) => [k, k === 'boat' ? 'Ferries & boats' : l]), ['taxi', 'Taxis']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === 'all'}"><span class="ga-mode-ic" aria-hidden="true">${k === 'all' ? '✦' : ICON[k]}</span><span class="ga-mode-l">${esc(l)}</span></button>`).join('')}</div>${live() ? needs(false) : ''}</div>
       <div data-board></div>
       <div class="ga-chips ga-radius" role="group" aria-label="Nearby search distance"><button type="button" data-radius="2000" aria-pressed="true">Within 2 km</button><button type="button" data-radius="5000" aria-pressed="false">Within 5 km</button></div><div data-local></div><div data-transport></div></section>
     <section class="ga-panel" id="ga-p-route" role="tabpanel" aria-labelledby="ga-t-route" hidden>

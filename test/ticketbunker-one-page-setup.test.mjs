@@ -21,7 +21,7 @@ test('signed-out organisers stay on the setup page instead of bouncing to a sepa
 });
 
 test('sign-up confirmation returns through the existing allow-listed login redirect',()=>{
- assert.match(js,/SIGNUP_RETURN='\/login\?role=organiser&next='\+encodeURIComponent\('\/organiser'\)/);
+ assert.match(js,/SIGNUP_RETURN='\/login\?role=organiser&next='\+encodeURIComponent\(currentPage==='hub'\?'\/organiser\?hub=1':'\/organiser'\)/);
  assert.match(js,/emailRedirectTo:location\.origin\+SIGNUP_RETURN/);
  assert.match(js,/sb\.auth\.resend\(\{type:'signup'/);
  assert.match(js,/!form\.elements\.acceptTerms\.checked\?'Accept the terms/);

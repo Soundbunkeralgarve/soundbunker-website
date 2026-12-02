@@ -1,4 +1,5 @@
 import {lookupMacTestingRelease} from '../lib/hub-mac-release.js';
+import {lookupWinTestingRelease} from '../lib/hub-win-release.js';
 const REPO='Soundbunkeralgarve/soundbunker-website',TAG='ticketbunker-hub-v1.0.0';
 const names=[['TicketBunker-Hub-1.0.0-mac-arm64.dmg','Mac · Apple silicon'],['TicketBunker-Hub-1.0.0-mac-x64.dmg','Mac · Intel'],['TicketBunker-Hub-1.0.0-win-x64.exe','Windows · 64-bit']];
 const cached=new Map();
@@ -21,11 +22,12 @@ export async function lookupHubRelease(fetcher=fetch){
 }
 export default async function handler(req,res){
  if(req.method!=='GET')return res.status(405).json({available:false});
- const channel=req.query?.channel==='mac-testing'?'mac-testing':'public';
- res.setHeader('Cache-Control',channel==='mac-testing'?'public, s-maxage=60':'public, s-maxage=300, stale-while-revalidate=300');
+ const channel=['mac-testing','win-testing'].includes(req.query?.channel)?req.query.channel:'public';
+ const testing=channel!=='public';
+ res.setHeader('Cache-Control',testing?'public, s-maxage=60':'public, s-maxage=300, stale-while-revalidate=300');
  const entry=cached.get(channel);
  if(entry&&entry.until>Date.now())return res.status(200).json(entry.value);
- const value=await(channel==='mac-testing'?lookupMacTestingRelease():lookupHubRelease());
- cached.set(channel,{until:Date.now()+(channel==='mac-testing'&&!value.available?60000:300000),value});
+ const value=await(channel==='mac-testing'?lookupMacTestingRelease():channel==='win-testing'?lookupWinTestingRelease():lookupHubRelease());
+ cached.set(channel,{until:Date.now()+(testing&&!value.available?60000:300000),value});
  return res.status(200).json(value);
 }

@@ -5,6 +5,7 @@ import {filterByQuery, searchQuery, placeText} from '../discovery-model.js';
 import {activityContext, activityIntent, ACTIVITY_SEARCHES} from '../activity-search.js';
 import {searchAdventures} from './lib/adventure-catalogue.js';
 import {approvedAttractions} from './lib/approved-attractions.js';
+import {safeListing} from './lib/listing-safety.js';
 // Approved affiliate event feeds. Buyers always book on the provider's own site through
 // our tracked link; the provider sells, delivers and supports the ticket.
 //
@@ -392,7 +393,7 @@ async function listings() {
       if (awin.status === 'fulfilled') console.log('partner-feed awin', awin.value.length);
       const keep = (r, test) => r.value || cached?.items.filter(test) || [];
       // Expired Viator search prices cannot be renewed by an unsuccessful refresh.
-      const items = [...keep(skiddle, i => i.provider === 'skiddle'), ...(viator.value || []), ...keep(awin, i => i.provider.startsWith('awin-') && i.provider!=='awin-116511'), ...approvedAttractions()];
+      const items = [...keep(skiddle, i => i.provider === 'skiddle'), ...(viator.value || []), ...keep(awin, i => i.provider.startsWith('awin-') && i.provider!=='awin-116511'), ...approvedAttractions()].filter(safeListing);
       cached = {until: Date.now() + feedCacheDuration([skiddle, viator, awin]), items}; return items;
     })
     .catch(() => { cached = {until: Date.now() + 5 * 6e4, items: cached?.items.filter(i => i.provider !== 'viator') || []}; return cached.items; })
@@ -406,7 +407,7 @@ export const allPartnerListings = () => listings();
 export function findPartnerListing(items, id, now = Date.now()) {
   if (!/^(?:skiddle:[\w-]+|viator:[\w-]+|awin:\d+:[\w-]+)$/.test(String(id || '')) || String(id).length > 120) return null;
   const item = items.find(i => i.id === id);
-  if (!item?.title || (item.startsAt && !(Date.parse(item.startsAt) > now))) return null;
+  if (!item?.title || !safeListing(item) || (item.startsAt && !(Date.parse(item.startsAt) > now))) return null;
   try {
     const u = new URL(item.url);
     const hosts = item.provider === 'skiddle' ? SKIDDLE_HOSTS : item.provider === 'viator' ? new Set(['www.viator.com', 'viator.com']) : /^awin-\d+$/.test(item.provider) ? AWIN_HOSTS : new Set();
@@ -431,7 +432,7 @@ export default async function handler(req, res) {
   let activitySearchFailed=false;
   const [base,adventures] = await Promise.all([listings(),activityIntent(q) ? searchAdventures({q,city,country},{normalise:viatorItem,places:VIATOR_PLACES}).catch(()=>{activitySearchFailed=true;return [];}) : []]);
   activitySearchFailed ||= adventures.partialFailure===true;
-  const all=[...new Map([...base,...adventures].map(item=>[item.id,item])).values()];
+  const all=[...new Map([...base,...adventures.filter(safeListing)].map(item=>[item.id,item])).values()];
   const matched = matchingListings(all, {city, country, q}), events = pickListings(matched, {city, country});
   return res.status(200).json({events, total: all.length, matched: matched.length, count: events.length,...(activitySearchFailed?{activitySearchFailed:true}:{})});
 }

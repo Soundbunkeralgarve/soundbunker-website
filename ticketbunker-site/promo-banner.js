@@ -4,7 +4,7 @@ import {needsNotice} from './coming-soon.js?v=20261125-appstyle';
 
 export const PROMO = Object.freeze({
   headline: 'Premium event tickets. No booking fees.',
-  line: 'Plus the best travel deals from the biggest names in hotels, flights, trains & tours.',
+  line: 'Compare flights, hotels, trains and tours with named travel providers.',
   partners: 'Viator · GetYourGuide · Aviasales · Skiddle · Entradas.com'
 });
 
