@@ -23,8 +23,9 @@
   const parts=[];
   if(ok(mac,'ticketbunker-mac-v',(v,arch)=>`TicketBunker-Hub-${v}-mac-${arch}.dmg`)){
    const arm=mac.downloads.find(x=>x.arch==='arm64'),intel=mac.downloads.find(x=>x.arch==='x64');
-   if(arm){setButton('mac',arm.url,mac.version);parts.push('The Mac button is for Apple silicon (M1 or later). ');}
-   if(intel)parts.push({href:intel.url,text:'Intel Mac? Download the Intel version'},'. ');
+   if(arm)setButton('mac',arm.url,mac.version);
+   if(intel)setButton('mac-intel',intel.url,mac.version);
+   parts.push('Not sure which Mac you have? Apple menu → About This Mac: "Apple M1" or newer is Apple chip, "Intel" is Intel. ');
   }
   if(ok(win,'ticketbunker-win-v',v=>`TicketBunker-Hub-${v}-win-x64.exe`)){
    setButton('win',win.downloads[0].url,win.version);
