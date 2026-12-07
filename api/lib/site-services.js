@@ -6,7 +6,8 @@ export const studioRelocating = true;
 const suspendedGroups = new Set(['recording', 'hire', 'voiceover', 'parties', 'gift', 'voucher']);
 
 function bookableSession(id, session) {
-  if (!session || !studioRelocating) return session;
+  if (!session || session.internalOnly) return null;
+  if (!studioRelocating) return session;
   if (suspendedGroups.has(session.group) || id === 'prize-recording-1h') return null;
   if (session.group === 'production') return { ...session, noSlot: true, remoteProduction: true };
   return session;

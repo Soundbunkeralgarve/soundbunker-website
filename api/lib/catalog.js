@@ -1,5 +1,7 @@
 export const TIME_ZONE = "Europe/Lisbon";
 export const sessions = {
+  "tuition-track-package": { name: "Build a track with Lofty · 2 × 2-hour sessions + finished track", price: 400, deposit: 400, hours: 2, fullPayment: true, group: "tuition", packageSessions: 2 },
+  "tuition-package-second": { name: "Build a track with Lofty · Included second 2-hour session", price: 0, deposit: 0, hours: 2, fullPayment: true, group: "tuition", internalOnly: true },
   "prize-recording-1h": { name: "Prize · one-hour recording", price: 0, deposit: 0, hours: 1, prizeOnly: true, group: "prize" },
   "prize-photo-30m": { name: "Prize · 30-minute team photoshoot · 10 edited images", price: 0, deposit: 0, hours: 0.5, prizeOnly: true, group: "prize" },
   "gift-starter-1h": { name: "Studio Starter · 1-hour recording", price: 120, deposit: 120, hours: 1, fullPayment: true, giftSourceId: 'voucher-starter', voucherOnly: true, group: 'gift' },

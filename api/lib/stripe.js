@@ -5,7 +5,7 @@ export async function createCheckoutSession({ session, booking, origin, bookingR
   const locale = booking.language === "pt" ? "pt" : booking.language === "fr" ? "fr" : "en-GB";
   const balance = (quote.total - quote.due).toFixed(2);
   const timing = session.remoteProduction ? 'Remote production. SoundBunker will email you to plan the project.' : `${booking.date} at ${booking.time}.`;
-  const returnPath = { mixing: '/mixing-mastering.html#book', production: '/production.html#booking', photography: '/photography.html#book' }[session.group] || '/#book';
+  const returnPath = { mixing: '/mixing-mastering.html#book', production: '/production.html#booking', photography: '/photography.html#book', tuition: '/one-to-one#book-session' }[session.group] || '/#book';
   const metadata = {
     booking_ref: bookingRef,
     service_id: booking.service,

@@ -45,7 +45,10 @@ export async function sendBookingConfirmations(booking, key = booking.booking_re
   const summary = `Service: ${booking.service_name}\nWhen: ${when}\nReference: ${booking.booking_ref}\nPaid: ${money(booking.paid_eur)}` +
     (booking.local_date ? `\nBalance due on the day: ${money(balance)}` :
       remoteProduction && balance > 0 ? `\nRemaining balance: ${money(balance)}` : '');
-  const nextStep = booking.local_date
+  const tuitionPackage = booking.service_id === 'tuition-track-package';
+  const nextStep = tuitionPackage
+    ? `Your package includes two two-hour online sessions and one finished track, with the final mix and master.\nThis booking is your FIRST two-hour session. Book your included second session, view setup details and open your private session links here: ${base()}/client#my-tuition\nNo additional payment is due for the second session.\nPlease use headphones. Lofty will agree your connection setup and track brief before the session.`
+    : booking.local_date
     ? `Manage your booking: ${base()}/client\nIf you need to move your slot, you can do so more than 24 hours before the session.`
     : `${remoteProduction ? 'We’ll email you to discuss your project and agree the schedule.\n' : ''}Upload your audio using the email address from checkout: ${base()}/client#session-upload`;
   await Promise.all([

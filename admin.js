@@ -16,7 +16,7 @@ function tab(name) {
   currentTab=name;
   document.querySelectorAll('.admin-view').forEach(view=>view.hidden=view.id!==`view-${name}`);
   document.querySelectorAll('#adminNav button').forEach(button=>button.classList.toggle('active',button.dataset.tab===name));
-  $('#viewTitle').textContent=({overview:'Overview',clients:'Clients & files',bookings:'Sessions & calendar',codes:'VIP discounts',services:'Service settings',updates:'Client updates',vouchers:'Vouchers'})[name];
+  $('#viewTitle').textContent=({overview:'Overview',clients:'Clients & files',bookings:'Sessions & calendar',codes:'VIP discounts',tuition:'One-to-one production',services:'Service settings',updates:'Client updates',vouchers:'Vouchers'})[name];
 }
 async function boot() {
   try {
@@ -28,6 +28,7 @@ async function boot() {
     await refresh();
     if(location.hash==='#clients') tab('clients');
     else if(location.hash==='#bookings') tab('bookings');
+    else if(location.hash==='#tuition') tab('tuition');
   } catch(err){status(err.message,true);}
 }
 function setPrizeExpiry() {
@@ -48,6 +49,7 @@ async function refresh() {
     $('#adminContent').hidden=false;
     selectedId=data.profiles.some(x=>x.id===selectedId)?selectedId:data.profiles[0]?.id;
     render();
+    window.SBTuition?.load(api,true);
     const missing=data.missingSections || [];
     const setup=missing.length?`Database setup needed for ${missing.join(', ')}. Run the bundled SQL migrations in ADMIN_SETUP_ORDER.txt, then refresh. Sections with data remain available. `:'';
     status(setup+(catalog.error?`Service settings unavailable: ${catalog.error}`:''),Boolean(missing.length||catalog.error));

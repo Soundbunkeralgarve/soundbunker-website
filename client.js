@@ -80,7 +80,7 @@ function pluginCheckoutReturn(value) {
   return '/plugins.html?' + safe;
 }
 
-const bookingReturns = ["/production.html#booking","/photography.html#book","/mixing-mastering.html#book"];
+const bookingReturns = ["/one-to-one#start","/one-to-one#book-session","/production.html#booking","/photography.html#book","/mixing-mastering.html#book"];
 
 function safeAccountReturn(next){
  if (bookingReturns.includes(next)) return next;
@@ -190,11 +190,12 @@ async function enterPortal(session) {
   if (safeAccountReturn(next).startsWith('/event-scanner?')) { location.replace(next); return; }
   if (next === '/client#my-tickets') history.replaceState(null,'','/client#my-tickets');
   if (next === '/client#plugin-affiliates') history.replaceState(null, '', '/client#plugin-affiliates');
-  if (profile.role === 'admin' && !['#inbox','#notifications','#my-tickets','#my-plugins','#plugin-affiliates'].includes(location.hash)) { location.replace('/admin'); return; }
-  await Promise.all([loadDeliveryAccess(session), loadInvoices(session), loadProjects(session), loadGalleries(session), loadVouchers(session), loadPluginLicences(session), loadAffiliate(), loadBookings(), loadNotifications(), loadInbox(), loadMyEventTickets(), loadMarketingPreferences(session)]);
-  if (['#my-plugins', '#plugin-affiliates'].includes(location.hash)) $(location.hash)?.scrollIntoView({ block: 'start' });
+  if (profile.role === 'admin' && !['#inbox','#notifications','#my-tickets','#my-plugins','#plugin-affiliates','#my-tuition'].includes(location.hash)) { location.replace('/admin'); return; }
+  await Promise.all([loadDeliveryAccess(session), loadInvoices(session), loadProjects(session), loadGalleries(session), loadVouchers(session), loadPluginLicences(session), loadAffiliate(), loadBookings(), loadNotifications(), loadInbox(), loadMyEventTickets(), loadMarketingPreferences(session),window.SBTuition?.load(portalApi)]);
+  if (['#my-plugins', '#plugin-affiliates','#my-tuition'].includes(location.hash)) $(location.hash)?.scrollIntoView({ block: 'start' });
   if(location.hash==='#my-files') document.querySelector('#my-files')?.scrollIntoView({block:'start'});
   if(location.hash==='#my-tickets') document.querySelector('#my-tickets')?.scrollIntoView({block:'start'});
+  if(location.hash==='#my-tuition') document.querySelector('#my-tuition')?.scrollIntoView({block:'start'});
   if(location.hash==='#session-upload') document.querySelector('#session-upload')?.scrollIntoView({block:'start'});
   if (new URLSearchParams(location.search).get('delivery_payment') === 'processing') startDeliveryPaymentRefresh();
 }

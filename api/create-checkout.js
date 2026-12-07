@@ -1,3 +1,4 @@
+import { uuid } from './lib/tuition.js';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { isIsoDate } from './lib/catalog.js';
@@ -28,6 +29,8 @@ export default async function handler(request, response) {
     if (booking.email !== user.email.trim().toLowerCase())
       return json(response, { error: 'Book using the email address on your client account' }, 403);
     const userId = user.id;
+    if (booking.service === 'tuition-track-package' && !(process.env.GOOGLE_CALENDAR_ID && process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY))
+      return json(response, { error: 'Online session booking is temporarily unavailable. Send your brief and the studio will arrange your dates.' }, 503);
     const session = await effectiveBookableSession(booking.service, admin);
     if (!session) return json(response, { error: 'This service is currently unavailable' }, 400);
     if (!booking.name || !booking.phone || !validEmail(booking.email)) return json(response, { error: 'Check your booking details' }, 400);
@@ -36,6 +39,14 @@ export default async function handler(request, response) {
     if (voucherCode && promoCode) return json(response,{error:'Use either a voucher or a VIP code, not both'},400);
     if (session.prizeOnly && !voucherCode) return json(response,{error:'This session requires a prize voucher'},400);
     if (session.voucherOnly && !voucherCode) return json(response,{error:'This experience requires a purchased gift voucher'},400);
+    let tuitionProjectId = '';
+    if (booking.service === 'tuition-track-package' && input.tuitionProjectId) {
+      if (!uuid.test(String(input.tuitionProjectId))) return json(response, {error:'Choose a valid track brief.'}, 400);
+      const project = await admin.from('tuition_projects').select('id').eq('id',input.tuitionProjectId).eq('user_id',userId).maybeSingle();
+      if(project.error) return json(response, {error:'Could not check your track brief.'}, 503);
+      if(!project.data) return json(response, {error:'This track brief does not belong to your account.'}, 403);
+      tuitionProjectId = project.data.id;
+    }
     let start = null, end = null;
     if (!session.noSlot) {
       if (!isIsoDate(booking.date) || !/^\d{2}:\d{2}$/.test(booking.time)) return json(response, { error: 'Choose a valid date and time' }, 400);
@@ -57,7 +68,7 @@ export default async function handler(request, response) {
       local_time: start ? booking.time : null, start_at: start, end_at: end,
       deposit_eur: quote.due, total_eur: quote.total, gross_total_eur: session.price,
       promo_code: quote.code, voucher_code: voucher?.code || '', voucher_credit: voucher?.credit || 0,
-      booking_details: { phone: booking.phone, taxId: booking.taxId, notes: booking.notes }
+      booking_details: { phone: booking.phone, taxId: booking.taxId, notes: booking.notes, ...(tuitionProjectId ? {tuition_project_id:tuitionProjectId} : {}) }
     } });
     if (reserved.error) return json(response, { error: reserved.error.message.slice(0,180) }, 409);
     held = reserved.data;

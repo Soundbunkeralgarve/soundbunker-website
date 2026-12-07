@@ -1,3 +1,4 @@
+import { linkTuitionBooking } from './lib/tuition.js';
 import { fulfillShopCheckout } from './lib/printful-shop.js';
 import { fulfilPluginCheckout, revokeForPayment, reversePluginAffiliatePayment } from './lib/plugin-licences.js';
 import { fulfillEventCheckout } from './lib/events.js';
@@ -81,6 +82,7 @@ export default async function handler(request, response) {
       if (result.error || !result.data) throw new Error('Paid booking record not found');
       booking = result.data;
       if (booking.status === 'confirmed') {
+        await linkTuitionBooking(admin,booking);
         await sendBookingConfirmations(booking);
         return json(response, { received: true, duplicate: true });
       }
@@ -108,6 +110,7 @@ export default async function handler(request, response) {
         p_paid: checkout.amount_total / 100, p_user: booking.user_id || profile.data?.id || null
       });
       if (updated.error) throw new Error('Could not confirm the paid booking and redeem its code');
+      await linkTuitionBooking(admin,{...booking,status:'confirmed'});
       await sendBookingConfirmations({ ...booking, status: 'confirmed', paid_eur: checkout.amount_total / 100 });
     }
     if (voucher) await sendVoucherConfirmations(checkout, voucher);

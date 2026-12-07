@@ -23,7 +23,7 @@ const translations = {
       serviceTitle: "Make music with us, wherever you are.",
       mixingCopy: "Send your stems or stereo mix and get release-ready audio back through your client area.",
       mixLink: "See prices and order",
-      tuitionCopy: "Learn production live with Lofty over Zoom. Bring your own project or start a track from scratch.",
+      tuitionCopy: "Learn production hands-on. Make a track with Lofty, from the first idea through sound selection, synths, mixing and mastering.",
       tuitionLink: "Explore online tuition",
       production: "Music production",
       productionCopy: "Work remotely with Lofty to turn a demo, voice note or rough idea into a finished track.",
@@ -36,7 +36,7 @@ const translations = {
       planTitle: "Tell Lofty what you’re making.",
       planCopy: "Share a demo, a couple of references and your target release date. Choose a production package or get in touch about a custom brief.",
       lessonTitle: "Make your next track with Lofty.",
-      lessonCopy: "Get hands-on help over Zoom with arrangement, sound design or mixing. Work on your own music in Cubase or Logic and focus on the skills you want to build.",
+      lessonCopy: "The best way to learn is to make a track. Build your own music with Lofty and learn sound selection, synths, arrangement, mixing and mastering as you go.",
       selectedClients: "Selected brands and productions",
       reviewsEyebrow: "Google reviews",
       reviewsTitle: "Hear it from the people we work with.",
@@ -579,6 +579,7 @@ if (form) {
     formStatus.textContent = getText('form.loading');
     const payload = Object.fromEntries(new FormData(form));
     payload.language = currentLanguage;
+    if(serviceGroup==='tuition'){const projectId=sessionStorage.getItem('sb-tuition-project');if(projectId)payload.tuitionProjectId=projectId;}
     try {
       const bearer = await bookingBearer();
       if (!bearer) {

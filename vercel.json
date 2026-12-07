@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/one-to-one.html",
+      "destination": "/one-to-one",
+      "permanent": true
+    },
+    {
+      "source": "/one-to-one/",
+      "destination": "/one-to-one",
+      "permanent": true
+    },
+    {
       "source": "/events",
       "destination": "https://theticketbunker.com/events",
       "permanent": false
@@ -132,6 +142,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/one-to-one",
+      "destination": "/one-to-one.html"
+    },
     {
       "source": "/download/:product/:os",
       "destination": "/api/licence?action=download&product=:product&os=:os"
