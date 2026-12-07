@@ -36,7 +36,9 @@ jobs:
           mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
           AU_BUNDLE=$(find bridge/build/AU -name SBConnectAudio.component -type d | head -1)
           codesign --force --deep --sign - "$AU_BUNDLE"
+          plutil -p "$AU_BUNDLE/Contents/Info.plist"
           cp -R "$AU_BUNDLE" "$HOME/Library/Audio/Plug-Ins/Components/"
+          killall AudioComponentRegistrar 2>/dev/null || true
           /usr/bin/auval -v aufx SBCA Soun
           ctest --test-dir bridge/build -C Release --output-on-failure
         working-directory: sb-connect
