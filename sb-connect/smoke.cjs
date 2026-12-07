@@ -1,5 +1,5 @@
 const {app,BrowserWindow,protocol,net,ipcMain}=require('electron');const path=require('node:path');const fs=require('node:fs');const {pathToFileURL}=require('node:url');
-app.disableHardwareAcceleration();app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');protocol.registerSchemesAsPrivileged([{scheme:'sbconnect',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
+app.disableHardwareAcceleration();app.commandLine.appendSwitch('mute-audio');app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');protocol.registerSchemesAsPrivileged([{scheme:'sbconnect',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 let timeout,window;
 app.whenReady().then(async()=>{
  protocol.handle('sbconnect',request=>net.fetch(pathToFileURL(path.join(__dirname,'app',new URL(request.url).pathname)).href));
