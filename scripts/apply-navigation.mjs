@@ -6,7 +6,7 @@ const languageNames = { en: 'English', pt: 'Português', de: 'Deutsch', fr: 'Fra
 const chevron = '<span class="nav-chevron" aria-hidden="true"></span>';
 const services = [
   ['/mixing-mastering.html', 'mixing', 'Online mixing &amp; mastering'],
-  ['/production.html#tuition', 'tuition', 'One-to-one online tuition'],
+  ['/one-to-one', 'tuition', 'One-to-one online tuition'],
   ['/production.html#production', 'production', 'Music production'],
   ['/production.html#remixes', 'remixes', 'Remixes'],
 ];
