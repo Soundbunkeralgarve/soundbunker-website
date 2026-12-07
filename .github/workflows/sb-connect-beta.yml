@@ -1,7 +1,7 @@
 name: SB Connect desktop beta
 on:
   push:
-    branches: [main]
+    branches: [main, sb-connect/studio-beta]
     paths: ['sb-connect/**', '.github/workflows/sb-connect-beta.yml']
   workflow_dispatch:
 concurrency:
@@ -100,6 +100,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   release:
+    if: github.ref == 'refs/heads/main'
     needs: package
     runs-on: ubuntu-latest
     permissions:
