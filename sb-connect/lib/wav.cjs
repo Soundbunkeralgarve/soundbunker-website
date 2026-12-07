@@ -1,0 +1,8 @@
+const fs=require('node:fs');
+function wavHeader(bytes,rate,channels){const h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(bytes+36,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(channels,22);h.writeUInt32LE(rate,24);h.writeUInt32LE(rate*channels*3,28);h.writeUInt16LE(channels*3,32);h.writeUInt16LE(24,34);h.write('data',36);h.writeUInt32LE(bytes,40);return h;}
+class WavRecorder{
+ constructor(file,{sampleRate=48000,channels=1}={}){if(!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>192000||![1,2].includes(channels))throw Error('Invalid recording format');this.rate=sampleRate;this.channels=channels;this.bytes=0;this.fd=fs.openSync(file,'wx',0o600);fs.writeSync(this.fd,wavHeader(0,this.rate,this.channels));}
+ append(samples){if(this.fd===null)throw Error('Recording is closed');if(!(samples instanceof Float32Array)||samples.length>16384||samples.length%this.channels)throw Error('Invalid recording block');const bytes=Buffer.alloc(samples.length*3);if(this.bytes+bytes.length>2147483600)throw Error('Take reached 2 GB. Stop and begin another take.');for(let i=0;i<samples.length;i++){const value=Number.isFinite(samples[i])?Math.max(-1,Math.min(1,samples[i])):0;const n=Math.round(value*(value<0?8388608:8388607));bytes.writeIntLE(n,i*3,3);}fs.writeSync(this.fd,bytes);this.bytes+=bytes.length;}
+ stop(){if(this.fd!==null){fs.writeSync(this.fd,wavHeader(this.bytes,this.rate,this.channels),0,44,0);fs.fsyncSync(this.fd);fs.closeSync(this.fd);this.fd=null;}return {bytes:this.bytes+44,sampleRate:this.rate,channels:this.channels,frames:this.bytes/(this.channels*3),bitDepth:24};}
+}
+module.exports={wavHeader,WavRecorder};

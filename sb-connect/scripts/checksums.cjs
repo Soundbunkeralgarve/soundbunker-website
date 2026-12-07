@@ -1,0 +1,2 @@
+const fs=require('node:fs');const path=require('node:path');const {createHash}=require('node:crypto');
+const dir=path.resolve(__dirname,'../dist'),files=fs.readdirSync(dir).filter(f=>/\.(dmg|exe)$/.test(f));if(!files.length)throw Error('No installers were produced');const lines=files.map(f=>createHash('sha256').update(fs.readFileSync(path.join(dir,f))).digest('hex')+'  '+f);fs.writeFileSync(path.join(dir,'SHA256SUMS-'+process.platform+'.txt'),lines.join('\n')+'\n');

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>CFBundleExecutable</key><string>SBConnectAudio</string>
+ <key>CFBundleIdentifier</key><string>pt.soundbunker.connect.audio-unit</string>
+ <key>CFBundleName</key><string>SB Connect Audio Bridge</string>
+ <key>CFBundlePackageType</key><string>BNDL</string>
+ <key>CFBundleVersion</key><string>0.1.0</string>
+ <key>CFBundleShortVersionString</key><string>0.1.0</string>
+ <key>AudioComponents</key><array><dict>
+  <key>factoryFunction</key><string>SBConnectAUFactory</string>
+  <key>description</key><string>SB Connect incoming remote audio channel</string>
+  <key>manufacturer</key><string>Soun</string>
+  <key>name</key><string>SoundBunker: SB Connect Audio Bridge</string>
+  <key>subtype</key><string>SBCA</string>
+  <key>type</key><string>aufx</string>
+  <key>version</key><integer>256</integer>
+ </dict></array>
+</dict></plist>

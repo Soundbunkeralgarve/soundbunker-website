@@ -1,0 +1,17 @@
+const fs=require('node:fs');const path=require('node:path');const {ORIGIN}=require('./policy.cjs');
+function accountStore({safeStorage,directory,fetchImpl=fetch}){
+ let current=null,config=null,refreshing=null;
+ const file=path.join(directory,'account.enc');
+ const canStore=()=>safeStorage.isEncryptionAvailable()&&!(process.platform==='linux'&&safeStorage.getSelectedStorageBackend?.()==='basic_text');
+ function persist(){if(!current||!current.remember||!canStore()){try{fs.unlinkSync(file);}catch{}return;}fs.mkdirSync(directory,{recursive:true,mode:0o700});const encrypted=safeStorage.encryptString(JSON.stringify({refresh_token:current.refresh_token,remember:true}));fs.writeFileSync(file,encrypted,{mode:0o600});}
+ async function configuration(){if(config)return config;const r=await fetchImpl(ORIGIN+'/api/supabase-config');const data=await r.json();if(!r.ok||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(data.url||'')||!data.key)throw Error('SoundBunker sign-in is unavailable.');config=data;return config;}
+ async function exchange(body,grant){const cfg=await configuration();const r=await fetchImpl(cfg.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:cfg.key,'content-type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok||!data.access_token)throw Error(data.msg||data.error_description||'Sign-in failed. Check your email and password.');return {...data,expires_at:Date.now()+Number(data.expires_in||3600)*1000};}
+ async function login({email,password,remember}){if(typeof email!=='string'||email.length>254||typeof password!=='string'||password.length>500)throw Error('Enter your account details.');current={...(await exchange({email,password},'password')),remember:Boolean(remember)};if(!current.user?.email_confirmed_at){current=null;throw Error('Verify your account email before using SB Connect.');}persist();return publicUser();}
+ function publicUser(){return current?.user?{id:current.user.id,email:current.user.email,name:current.user.user_metadata?.full_name||current.user.email}:null;}
+ async function restore(){if(!canStore())return null;try{const saved=JSON.parse(safeStorage.decryptString(fs.readFileSync(file)));current={...(await exchange({refresh_token:saved.refresh_token},'refresh_token')),remember:true};persist();return publicUser();}catch{current=null;return null;}}
+ async function token(){if(!current)throw Error('Sign in to your SoundBunker account.');if(current.expires_at<Date.now()+60000){refreshing||=(async()=>{current={...(await exchange({refresh_token:current.refresh_token},'refresh_token')),remember:current.remember};persist();})().finally(()=>refreshing=null);await refreshing;}return current.access_token;}
+ async function api(input){const r=await fetchImpl(ORIGIN+'/api/sb-connect',{method:'POST',headers:{authorization:'Bearer '+await token(),'content-type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok){const e=Error(data.error||'Session request failed');e.status=r.status;e.data=data;throw e;}return data;}
+ async function logout(){const old=current;current=null;persist();if(old&&config)try{await fetchImpl(config.url+'/auth/v1/logout',{method:'POST',headers:{apikey:config.key,authorization:'Bearer '+old.access_token}});}catch{}}
+ return {login,restore,token,api,logout,user:publicUser};
+}
+module.exports={accountStore};

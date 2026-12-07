@@ -244,6 +244,12 @@
     },
     "api/*.js": {
       "includeFiles": "assets/soundbunker-email-footer.png"
+    },
+    "api/sb-connect.js": {
+      "maxDuration": 60
+    },
+    "api/sb-connect-upload.js": {
+      "maxDuration": 60
     }
   },
   "crons": [

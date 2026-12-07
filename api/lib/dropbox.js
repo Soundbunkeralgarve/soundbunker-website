@@ -191,11 +191,11 @@ export async function uploadClientFile({ path, chunk, sessionId, offset, finish 
     : { close: false };
   const response = await fetch(`https://content.dropboxapi.com/2${endpoint}`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream', 'dropbox-api-arg': JSON.stringify(argument) },
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream', 'dropbox-api-arg': JSON.stringify(argument).replace(/[\u007f-\uffff]/g, character => '\\u' + character.charCodeAt(0).toString(16).padStart(4, '0')) },
     body: chunk
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.error_summary || 'Dropbox upload failed');
+  if (!response.ok) { const error = new Error(data?.error_summary || 'Dropbox upload failed'); error.dropbox = data; error.status = response.status; throw error; }
 
   return {
     ...(data || {}),

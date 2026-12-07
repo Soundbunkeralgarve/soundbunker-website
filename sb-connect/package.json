@@ -1,0 +1,100 @@
+{
+  "name": "sb-connect",
+  "productName": "SB Connect",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "SoundBunker remote writing, production and recording rooms",
+  "author": "SoundBunker Algarve",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "check": "node scripts/check.cjs",
+    "smoke": "electron smoke.cjs",
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --publish never",
+    "test:bridge": "cmake -S bridge -B bridge/build -DCMAKE_BUILD_TYPE=Release && cmake --build bridge/build --config Release && ctest --test-dir bridge/build -C Release --output-on-failure"
+  },
+  "dependencies": {
+    "@julusian/midi": "3.9.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.16.1"
+  },
+  "build": {
+    "appId": "pt.soundbunker.connect",
+    "artifactName": "SB-Connect-${version}-${os}-${arch}.${ext}",
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "lib/**",
+      "app/**",
+      "assets/**",
+      "package.json",
+      "!app/self-test.*"
+    ],
+    "asarUnpack": [
+      "node_modules/**/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "sb-connect"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Show your camera to people in your SoundBunker session.",
+        "NSMicrophoneUsageDescription": "Send talkback and record your performance for the SoundBunker session.",
+        "NSAudioCaptureUsageDescription": "Share DAW and system audio with your SoundBunker collaborators.",
+        "NSScreenCaptureUsageDescription": "Share your selected studio screen with people in your session."
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "AudioVideo"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    }
+  }
+}

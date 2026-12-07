@@ -12,7 +12,7 @@ test('the public menu leads to remote services, the stores and the relocation no
   for (const page of pages) {
     const nav = read(page + '.html').match(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, page);
-    for (const href of ['/mixing-mastering.html', '/production.html#tuition', '/production.html#production',
+    for (const href of ['/mixing-mastering.html', '/one-to-one', '/production.html#production',
       '/production.html#remixes', '/photography.html', '/plugins', '/shop.html', '/client']) {
       assert.ok(nav.includes('href="' + href + '"'), page + ' ' + href);
     }

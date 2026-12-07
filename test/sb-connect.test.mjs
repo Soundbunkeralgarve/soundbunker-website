@@ -1,0 +1,34 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';
+import {fileName,roomPath,splitProposal,signalBody,roomAccess} from '../api/lib/sb-connect.js';import handler from '../api/sb-connect.js';import upload from '../api/sb-connect-upload.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('room folders are fixed to Dropbox project scope and do not accept traversal',()=>{const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',room={id,dropbox_path:'/SoundBunker Connect/'+id};assert.equal(roomPath(room,'Samples','kick.wav'),room.dropbox_path+'/Samples/kick.wav');assert.throws(()=>roomPath(room,'../'));assert.throws(()=>roomPath({...room,dropbox_path:'/other'},'Samples'));assert.throws(()=>fileName('../project.cpr'));assert.throws(()=>fileName('LPT1.wav'));});
+test('splits use exact basis points, unique room members and deterministic proposal hashes',()=>{const members=[{user_id:'a'},{user_id:'b'}],input={title:'New Track',contributors:[{user_id:'a',name:'A',role:'Writer',composition_bps:5000,master_bps:0},{user_id:'b',name:'B',role:'Producer',composition_bps:5000,master_bps:10000}]};const a=splitProposal(input,members),b=splitProposal({...input,contributors:[...input.contributors].reverse()},members);assert.equal(a.content_hash,b.content_hash);assert.throws(()=>splitProposal({...input,contributors:[input.contributors[0]]},members));assert.throws(()=>splitProposal({...input,contributors:[...input.contributors,{...input.contributors[0]}]},members));assert.throws(()=>signalBody({type:'execute-shell'}));});
+test('session and Dropbox endpoints reject unsigned-in requests',async()=>{for(const endpoint of [handler,upload]){const res={setHeader(){},end(s){this.body=JSON.parse(s)}};await endpoint({method:'GET',headers:{},url:'/api/sb-connect'},res);assert.equal(res.statusCode,401);}});
+test('Postgres enforces one-use invites, six seats, owner-only host handover and versioned split approvals',async()=>{const db=new PGlite();try{
+ await db.exec('create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create table tuition_projects(id uuid primary key);');
+ await db.exec(read('SUPABASE_SB_CONNECT.sql'));await db.exec('grant usage on schema public,auth to service_role;');
+ const ids=Array.from({length:8},(_,i)=>(i+1).toString().padStart(8,'0')+'-0000-4000-8000-000000000001'),room='99999999-9999-4999-8999-999999999999';
+ for(const id of ids)await db.query('insert into auth.users values($1)',[id]);
+ await db.query('insert into sb_connect_rooms(id,owner_user_id,host_user_id,title,dropbox_path) values($1,$2,$2,$3,$4)',[room,ids[0],'Test song','/SoundBunker Connect/'+room]);
+ await db.query("insert into sb_connect_members(room_id,user_id,role) values($1,$2,'engineer')",[room,ids[0]]);
+ await db.exec('set role service_role');
+ for(let n=1;n<7;n++)await db.query("insert into sb_connect_invites(room_id,code_hash,role,created_by) values($1,$2,'singer',$3)",[room,'invite'+n,ids[0]]);
+ const join=(n,user)=>db.query('select sb_connect_join_invite($1,$2)', ['invite'+n,user]);
+ await join(1,ids[1]);await join(1,ids[1]);await assert.rejects(join(1,ids[2]),/expired or already used/);
+ for(let n=2;n<6;n++)await join(n,ids[n]);await assert.rejects(join(6,ids[6]),/six people/);
+ await assert.rejects(db.query('select sb_connect_switch_host($1,$2,$3,1)',[room,ids[1],ids[1]]),/Only the room owner/);
+ await db.query('select sb_connect_switch_host($1,$2,$3,1)',[room,ids[0],ids[1]]);
+ await assert.rejects(db.query('select sb_connect_switch_host($1,$2,$3,2)',[room,ids[1],ids[2]]),/Only the room owner/);
+ await assert.rejects(db.query('select sb_connect_switch_host($1,$2,$3,1)',[room,ids[0],ids[2]]),/already changed/);
+ const contributors=[{user_id:ids[1],name:'Singer',role:'Writer',composition_bps:5000,master_bps:0},{user_id:ids[0],name:'Lofty',role:'Producer',composition_bps:5000,master_bps:10000}];
+ const save=version=>db.query('select to_jsonb(sb_connect_save_splits($1,$2,$3,$4,$5::jsonb,$6)) as sheet',[room,ids[0],version,'Test song',JSON.stringify(contributors),'hash'+version]);
+ const s=(await save(0)).rows[0].sheet;assert.equal(s.version,1);
+ await assert.rejects(save(0),/newer split proposal/);
+ await db.query('select sb_connect_approve_split($1,$2,1,$3,$4)',[room,ids[1],'hash0','Singer Name']);
+ await assert.rejects(db.query('select sb_connect_approve_split($1,$2,1,$3,$4)',[room,ids[2],'hash0','Other Name']),/named contributor/);
+ await save(1);await assert.rejects(db.query('select sb_connect_approve_split($1,$2,1,$3,$4)',[room,ids[1],'hash0','Singer Name']),/proposal changed/);
+ const old=(await db.query('select count(*)::int as n from sb_connect_split_approvals where version=1')).rows[0].n;assert.equal(old,1);
+ await db.exec('reset role');const privileges=(await db.query("select has_table_privilege('authenticated','sb_connect_rooms','select') as rooms,has_table_privilege('anon','sb_connect_uploads','select') as files,has_function_privilege('authenticated','sb_connect_switch_host(uuid,uuid,uuid,integer)','execute') as host")).rows[0];assert.deepEqual(privileges,{rooms:false,files:false,host:false});
+ }finally{await db.close();}});
+
+test('signaling cannot omit the current device lease',async()=>{const ctx={user:{id:'user'},admin:{from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:{client_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}})})}};await assert.rejects(roomAccess(ctx,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',{requireClient:true}),e=>e.status===409);});

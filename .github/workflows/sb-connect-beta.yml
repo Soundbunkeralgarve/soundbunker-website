@@ -1,0 +1,104 @@
+name: SB Connect desktop beta
+on:
+  push:
+    branches: [main]
+    paths: ['sb-connect/**', '.github/workflows/sb-connect-beta.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install desktop dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: sb-connect
+      - name: Install the Electron runtime explicitly
+        run: node node_modules/electron/install.js
+        working-directory: sb-connect
+      - name: Test desktop code and local recording
+        run: npm test && npm run check
+        working-directory: sb-connect
+      - name: Build universal Mac DAW bridge and run Steinberg validator
+        if: runner.os == 'macOS'
+        run: |
+          cmake -S bridge -B bridge/build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
+          cmake --build bridge/build --config Release -j 3
+          mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+          AU_BUNDLE=$(find bridge/build/AU -name SBConnectAudio.component -type d | head -1)
+          codesign --force --deep --sign - "$AU_BUNDLE"
+          cp -R "$AU_BUNDLE" "$HOME/Library/Audio/Plug-Ins/Components/"
+          /usr/bin/auval -v aufx SBCA Soun
+          ctest --test-dir bridge/build -C Release --output-on-failure
+        working-directory: sb-connect
+      - name: Build Windows DAW bridge and run Steinberg validator
+        if: runner.os == 'Windows'
+        run: |
+          cmake -S bridge -B bridge/build -A x64
+          cmake --build bridge/build --config Release -j 3
+          ctest --test-dir bridge/build -C Release --output-on-failure
+        working-directory: sb-connect
+      - name: Include the DAW bridge in the app resources
+        shell: bash
+        run: |
+          mkdir -p resources/bridge
+          node scripts/copy-bridge.cjs
+        working-directory: sb-connect
+      - name: Real Electron startup and peer audio/data test
+        run: npm run smoke
+        working-directory: sb-connect
+      - name: Build Mac beta installers
+        if: runner.os == 'macOS'
+        run: npm run dist -- --mac --arm64 --x64
+        working-directory: sb-connect
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build Windows beta installer
+        if: runner.os == 'Windows'
+        run: npm run dist -- --win --x64
+        working-directory: sb-connect
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Record checksums
+        run: node scripts/checksums.cjs
+        working-directory: sb-connect
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sb-connect-beta-${{ runner.os }}
+          path: |
+            sb-connect/dist/*.dmg
+            sb-connect/dist/*.exe
+            sb-connect/dist/SHA256SUMS-*.txt
+            sb-connect/dist/SMOKE-RESULT.json
+          if-no-files-found: error
+          retention-days: 30
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sb-connect-beta-*
+          path: installers
+          merge-multiple: true
+      - name: Publish the tested beta installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./sb-connect/package.json').version")
+          TAG="sb-connect-v$VERSION"
+          gh release create "$TAG" installers/*.dmg installers/*.exe installers/SHA256SUMS-*.txt --target "$RELEASE_SHA" --prerelease --title "SB Connect $VERSION — testing beta" --notes-file sb-connect/RELEASE-NOTES.md
