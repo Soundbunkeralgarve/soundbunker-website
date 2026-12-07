@@ -234,7 +234,7 @@ test('free Armoury: e-mailed key, one licence per address, bundles offered in th
     assert.equal(rows.length, 1, 'claiming again re-sends the same key');
     assert.equal(rows[0].source, 'free'); assert.equal(rows[0].email, 'fan@example.com');
     assert.equal(sent.length, 2);
-    assert.match(sent[0].subject, /free SB ARMOURY/);
+    assert.match(sent[0].subject, /free Armoury/);
     assert.ok(sent[0].text.includes(rows[0].licence_key));
     assert.match(sent[0].text, /is €25\.00, or any 3 for €45\.00 \(instead of €75\.00\), or all 5 for €59\.00 \(instead of €125\.00\)/);
     assert.match(sent[0].text, /plugins\.html#go-further/);
@@ -253,7 +253,7 @@ test('every paid order includes the free Armoury; the 3-Pack unlocks the chosen 
     await createCheckout({ productId: 'nuclear', email: 'fan@example.com' }, sb, stripe);
     assert.equal(form.get('line_items[0][price_data][unit_amount]'), '2500');
     assert.equal(form.get('metadata[free_product]'), 'armoury', 'single plug-in: Armoury added free');
-    assert.match(form.get('custom_text[submit][message]'), /^SB ARMOURY included free\./);
+    assert.match(form.get('custom_text[submit][message]'), /^Armoury included free\./);
     assert.equal(form.get('line_items[0][price_data][product]'), 'sb_plugin_nuclear');
     await createCheckout({ productId: 'complete' }, sb, stripe);
     assert.equal(form.get('line_items[0][price_data][unit_amount]'), '5900');
@@ -266,7 +266,7 @@ test('every paid order includes the free Armoury; the 3-Pack unlocks the chosen 
     assert.equal(form.get('line_items[0][price_data][unit_amount]'), '4500');
     assert.equal(form.get('metadata[choice]'), 'nuclear,napalm,fallout');
     assert.equal(form.get('metadata[free_product]'), 'armoury');
-    assert.match(form.get('custom_text[submit][message]'), /^Your plug-ins: SB NUCLEAR, SB NAPALM, SB FALLOUT\. SB ARMOURY included free\./);
+    assert.match(form.get('custom_text[submit][message]'), /^Your plug-ins: Nuclear, Napalm, Fallout\. Armoury included free\./);
 
     const sent = [];
     const opts = { send: async (mail) => { sent.push(mail); }, invoice: async () => ({ queued: true }) };
@@ -279,9 +279,9 @@ test('every paid order includes the free Armoury; the 3-Pack unlocks the chosen 
     const key = (await db.query("select licence_key from plugin_licences where product_id = 'pack3'")).rows[0].licence_key;
     assert.equal((await ask(sb, { action: 'activate', product: 'napalm', machine: m(1), key })).ok, true, 'a chosen plug-in activates');
     assert.equal((await ask(sb, { action: 'activate', product: 'sentinel', machine: m(1), key })).error, 'wrong_product', 'an unchosen one does not');
-    const freeMail = sent.find((x) => /free SB ARMOURY/.test(x.subject));
+    const freeMail = sent.find((x) => /free Armoury/.test(x.subject));
     assert.ok(freeMail && !/Want more/.test(freeMail.text), 'no sales pitch right after buying');
-    assert.ok(sent.some((x) => /SB 3-PACK licence key/.test(x.subject) && /unlocks SB NUCLEAR, SB NAPALM, SB FALLOUT/.test(x.text)));
+    assert.ok(sent.some((x) => /SoundBunker 3-Pack licence key/.test(x.subject) && /unlocks Nuclear, Napalm, Fallout/.test(x.text)));
     await assert.rejects(fulfilPluginCheckout({ ...checkout, id: 'cs_live_x', metadata: { ...checkout.metadata, choice: 'nuclear,sentinel' } }, sb, opts), /choice is invalid/);
     await assert.rejects(fulfilPluginCheckout({ ...checkout, id: 'cs_live_y', amount_subtotal: 2500 }, sb, opts), /does not match/);
   } finally { await db.close(); }
@@ -371,12 +371,12 @@ test('producer codes: Stripe promotion codes limited to the code\'s product, cou
     assert.equal(rows[0].source, 'code'); assert.equal(rows[0].product_id, 'complete'); assert.equal(rows[0].note, 'Code SBOTHER');
     assert.equal((await db.query("select uses from plugin_codes where code = 'SBOTHER'")).rows[0].uses, 1);
     const toProducer = sent.filter((x) => x.to === 'beat@maker.com');
-    assert.match(toProducer[0].subject, /free SB COMPLETE/);
+    assert.match(toProducer[0].subject, /free SoundBunker Complete/);
     assert.match(toProducer[0].text, /with our compliments/);
-    assert.match(toProducer[0].text, /Everything at once \(one installer for all 6\):\n   \[SB COMPLETE for macOS\]\(https:\/\/www\.soundbunker\.pt\/download\/complete\/mac\?e=\d+&s=[\w-]{22}\)/);
-    assert.match(toProducer[0].text, /SB NUCLEAR:  \[macOS\]\(https:\/\/www\.soundbunker\.pt\/download\/nuclear\/mac\?e=\d+&s=[\w-]{22}\)/);
+    assert.match(toProducer[0].text, /Everything at once \(one installer for all 6\):\n   \[SoundBunker Complete for macOS\]\(https:\/\/www\.soundbunker\.pt\/download\/complete\/mac\?e=\d+&s=[\w-]{22}\)/);
+    assert.match(toProducer[0].text, /Nuclear:  \[macOS\]\(https:\/\/www\.soundbunker\.pt\/download\/nuclear\/mac\?e=\d+&s=[\w-]{22}\)/);
     assert.doesNotMatch(toProducer[0].text, /github/i);
-    assert.match(toProducer[0].text, /Or one by one:\n\nSB ARMOURY/);
+    assert.match(toProducer[0].text, /Or one by one:\n\nArmoury/);
     assert.equal(new Set(sent.filter((x) => /Producer code used · SBOTHER/.test(x.subject)).map((x) => x.key)).size, 1, 'retries reuse the e-mail key');
 
     const key = rows[0].licence_key;
@@ -393,14 +393,14 @@ test('producer codes: Stripe promotion codes limited to the code\'s product, cou
   } finally { await db.close(); }
 });
 
-test('free SB ARMOURY: a €0 Stripe checkout offering SB COMPLETE and every plug-in, all on one key', async () => {
+test('free Armoury: a €0 Stripe checkout offering SoundBunker Complete and every plug-in, all on one key', async () => {
   const db = await database({ asShipped: true });
   const sb = client(db);
   try {
     const stripe = fakeStripe();
     assert.ok((await createCheckout({ productId: 'armoury' }, sb, stripe.call)).url);
     const named = stripe.products.sb_plugin_complete;
-    assert.match(named.get('name'), /^★ BEST OFFER · SB COMPLETE: all 6 plug-ins, save €66\.00$/);
+    assert.match(named.get('name'), /^★ BEST OFFER · SoundBunker Complete: all 6 plug-ins, save €66\.00$/);
     assert.match(named.get('images[0]'), /assets\/plugins\/complete\.jpg$/);
     const form = stripe.sessions[0];
     assert.equal(form.get('line_items[0][price_data][unit_amount]'), '0');
@@ -410,7 +410,7 @@ test('free SB ARMOURY: a €0 Stripe checkout offering SB COMPLETE and every plu
     assert.equal(offered[0], 'sb_plugin_complete', 'the full collection is offered first');
     assert.equal(form.get('optional_items[0][adjustable_quantity][maximum]'), '1');
     assert.ok(offered.includes('sb_plugin_nuclear') && !offered.includes('sb_plugin_pack3') && !offered.includes('sb_plugin_armoury'));
-    assert.match(form.get('custom_text[submit][message]'), /SB ARMOURY is free\. Add SB COMPLETE above: all \d plug-ins for €59\.00 instead of €\d+\.00, you save/);
+    assert.match(form.get('custom_text[submit][message]'), /Armoury is free\. Add SoundBunker Complete above: all \d plug-ins for €59\.00 instead of €\d+\.00, you save/);
     await createCheckout({ productId: 'armoury' }, sb, stripe.call);
     assert.equal(stripe.prices.length, offered.length, 'prices are made once and reused');
 
@@ -425,39 +425,39 @@ test('free SB ARMOURY: a €0 Stripe checkout offering SB COMPLETE and every plu
     stripe.lineItems.cs_live_f1 = [item('armoury', 0)];
     stripe.retrieved.cs_live_f1 = free;
     assert.equal((await fulfilPluginCheckout(free, sb, opts)).free, true);
-    assert.equal((await licenceForSession('cs_live_f1', sb, stripe.call)).product, 'SB ARMOURY');
-    assert.match(sent.find((m) => m.to === 'free@maker.com').subject, /Your free SB ARMOURY licence key/);
+    assert.equal((await licenceForSession('cs_live_f1', sb, stripe.call)).product, 'Armoury');
+    assert.match(sent.find((m) => m.to === 'free@maker.com').subject, /Your free Armoury licence key/);
 
-    // Two plug-ins added: one key for SB ARMOURY + both, invoiced as such.
+    // Two plug-ins added: one key for Armoury + both, invoiced as such.
     const two = { id: 'cs_live_f2', livemode: true, payment_status: 'paid', currency: 'eur', amount_subtotal: 5000, amount_total: 5000,
       customer_details: { email: 'two@maker.com' }, metadata: meta };
     stripe.lineItems.cs_live_f2 = [item('armoury', 0), item('nuclear', 2500), item('napalm', 2500)];
     const done = await fulfilPluginCheckout(two, sb, opts);
-    assert.equal(done.invoice.queued, 'SB ARMOURY + SB NUCLEAR + SB NAPALM');
+    assert.equal(done.invoice.queued, 'Armoury + Nuclear + Napalm');
     const l = await licenceForSession('cs_live_f2', sb, stripe.call);
-    assert.equal(l.product, 'SB ARMOURY + SB NUCLEAR + SB NAPALM');
+    assert.equal(l.product, 'Armoury + Nuclear + Napalm');
     assert.deepEqual(l.plugins.map((p) => p.id).sort(), ['armoury', 'napalm', 'nuclear']);
     assert.equal(l.install_all, null);
     assert.equal(sent.filter((m) => m.to === 'two@maker.com').length, 1, 'one e-mail, one key');
 
-    // SB COMPLETE added: an SB COMPLETE licence.
+    // SoundBunker Complete added: an SoundBunker Complete licence.
     const all = { ...two, id: 'cs_live_f3', amount_subtotal: 5900, amount_total: 5900, customer_details: { email: 'all@maker.com' } };
     stripe.lineItems.cs_live_f3 = [item('armoury', 0), item('complete', 5900)];
     await fulfilPluginCheckout(all, sb, opts);
-    assert.equal((await licenceForSession('cs_live_f3', sb, stripe.call)).product, 'SB COMPLETE');
+    assert.equal((await licenceForSession('cs_live_f3', sb, stripe.call)).product, 'SoundBunker Complete');
 
-    // A producer code on the added SB COMPLETE: free, counted, no invoice.
+    // A producer code on the added SoundBunker Complete: free, counted, no invoice.
     await db.exec(`insert into plugin_codes (code, product_id, max_uses) values ('FREEPROD', 'complete', 5)`);
     const coded = { ...all, id: 'cs_live_f5', payment_status: 'no_payment_required', amount_total: 0, customer_details: { email: 'prod@maker.com' },
       discounts: [{ promotion_code: { id: 'promo_x', metadata: { plugin_code: 'FREEPROD' } } }] };
     stripe.lineItems.cs_live_f5 = [item('armoury', 0), item('complete', 5900)];
     assert.equal((await fulfilPluginCheckout(coded, sb, opts)).invoice.skipped, true);
     assert.equal((await db.query(`select uses from plugin_codes where code = 'FREEPROD'`)).rows[0].uses, 1);
-    assert.equal((await licenceForSession('cs_live_f5', sb, stripe.call)).product, 'SB COMPLETE');
+    assert.equal((await licenceForSession('cs_live_f5', sb, stripe.call)).product, 'SoundBunker Complete');
     stripe.lineItems.cs_live_f6 = stripe.lineItems.cs_live_f5;
     await assert.rejects(fulfilPluginCheckout({ ...coded, id: 'cs_live_f6', discounts: [] }, sb, opts), /Not a paid/, 'added plug-ins are only free with a producer code');
 
-    // Two SB COMPLETEs: one key on twice the computers.
+    // Two SoundBunker Completes: one key on twice the computers.
     stripe.lineItems.cs_live_f7 = [item('armoury', 0), { ...item('complete', 5900), quantity: 2 }];
     await fulfilPluginCheckout({ ...all, id: 'cs_live_f7', amount_subtotal: 11800, amount_total: 11800, customer_details: { email: 'twice@maker.com' } }, sb, opts);
     assert.equal((await licenceForSession('cs_live_f7', sb, stripe.call)).seats, 4);
@@ -529,7 +529,7 @@ test('giveaway requires an account and links previous guest licences without a s
     assert.match((await claimGiveaway({ ...user, email: 'next@example.com' }, sb, send)).error, /maximum/i);
     assert.equal(sent.length, 1);
     assert.equal((await db.query("select uses from plugin_codes where code = 'SBPRODUCER'")).rows[0].uses, 30);
-    assert.match(sent[0].text, /SB COMPLETE for macOS/);
+    assert.match(sent[0].text, /SoundBunker Complete for macOS/);
     assert.match(sent[0].text, /Become an affiliate/);
     assert.deepEqual((await db.query("select user_id, amount_cents from plugin_licences order by email")).rows, [
       { user_id: user.id, amount_cents: 0 }, { user_id: old.id, amount_cents: 0 }

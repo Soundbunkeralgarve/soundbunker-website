@@ -209,7 +209,7 @@ export async function createCheckout({ productId, email, userId, choice, code, r
   return { url: session.url };
 }
 
-// The free product (SB ARMOURY) goes through Stripe too, at €0, with SB COMPLETE and every paid plug-in offered as add-ons
+// The free product (Armoury) goes through Stripe too, at €0, with SoundBunker Complete and every paid plug-in offered as add-ons
 // in the checkout itself. Whatever the buyer adds comes on the same licence key. The 3-Pack is left out: Stripe can't
 // ask which three.
 async function freeCheckout(p, { email, userId, referral }, db, stripeCall) {
@@ -219,7 +219,7 @@ async function freeCheckout(p, { email, userId, referral }, db, stripeCall) {
   await ensureStripeProduct(p, stripeCall);
   for (const b of addons.filter((x) => x.includes.length > 1)) await ensureStripeProduct(b, stripeCall, rows);
   const prices = await stripePrices(addons, stripeCall, rows);
-  // Producer codes work here too, on the add-on they belong to (normally SB COMPLETE). A sync failure must not stop the checkout.
+  // Producer codes work here too, on the add-on they belong to (normally SoundBunker Complete). A sync failure must not stop the checkout.
   for (const x of addons) await syncProducerPromos(db, x, stripeCall).catch((e) => console.error('Producer code sync failed', e));
   const singles = addons.filter((x) => x.includes.length === 1);
   const each = singles.length ? Math.min(...singles.map((x) => x.price_cents)) : 0;
@@ -284,7 +284,7 @@ async function stripePrices(products, stripeCall, rows = []) {
 // merch or anything else sold on the same Stripe account.
 const stripeProduct = (id) => `sb_plugin_${id}`;
 
-// The full bundle (SB COMPLETE) is named and pictured as the best offer, so it stands out among the free checkout's add-ons.
+// The full bundle (SoundBunker Complete) is named and pictured as the best offer, so it stands out among the free checkout's add-ons.
 async function ensureStripeProduct(p, stripeCall, rows = []) {
   const details = { name: `${p.name} licence`, description: `${p.tagline || p.name}. macOS and Windows, ${p.seats} computers. Licence keys e-mailed instantly. VAT included.` };
   const singles = rows.filter((x) => !x.free && x.includes.length === 1 && p.includes.includes(x.id));
@@ -473,7 +473,7 @@ async function fulfilFreeCheckout(checkout, db, { send, invoice, stripeCall }) {
   const code = checkout.payment_status === 'no_payment_required' ? await producerCodeUsed(checkout, stripeCall) : '';
   if (!(checkout.payment_status === 'paid' || code)) throw new Error('Not a paid plug-in checkout');
   if (checkout.currency !== 'eur' || checkout.amount_subtotal !== bought.reduce((sum, b) => sum + b.price_cents * qty[b.id], 0)) throw new Error('Plug-in payment does not match the price');
-  const p = bought.sort((a, b) => b.includes.length - a.includes.length)[0];   // SB COMPLETE if they took it
+  const p = bought.sort((a, b) => b.includes.length - a.includes.length)[0];   // SoundBunker Complete if they took it
   const includes = [...new Set([free.id, ...p.includes, ...bought.flatMap((b) => b.includes)])];
   // Two of a plug-in: the one key works on twice as many computers.
   const seats = Math.min(10, p.seats * Math.max(...bought.map((b) => qty[b.id])));
@@ -575,7 +575,7 @@ function describe(licence, products, activations) {
     seats: licence.seats, email: licence.email, created_at: licence.created_at, source: licence.source, note: licence.note,
     plugins: licence.includes.map((id) => products.find((p) => p.id === id)).filter(Boolean)
       .map((p) => ({ id: p.id, name: p.name, mac_download: dl(p, 'mac'), windows_download: dl(p, 'windows') })),
-    // A bundle with its own installer (SB COMPLETE) installs everything in one go.
+    // A bundle with its own installer (SoundBunker Complete) installs everything in one go.
     install_all: product?.includes.length > 1 && (product.mac_download || product.windows_download)
       ? { mac_download: dl(product, 'mac'), windows_download: dl(product, 'windows') } : null,
     computers: [...new Map(activations.filter((a) => a.licence_id === licence.id && !a.deactivated_at)
