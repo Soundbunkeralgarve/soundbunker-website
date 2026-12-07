@@ -3,7 +3,11 @@ import {requireUser} from './lib/supabase-auth.js';
 import {json,parseJson,safeText} from './lib/http.js';
 import {callDropbox,listDropboxFolder,dropboxEntryLink,uploadClientFile} from './lib/dropbox.js';
 import {checked,roomAccess,ensureConnectFolder,splitProposal,signalBody,iceConfiguration,roomPath,categories,roles,uuid,hash,fileName,randomUUID,saveDropboxDocument} from './lib/sb-connect.js';
+import {initializeLyrics,updateLyrics} from './lib/sb-connect-lyrics.js';
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
+async function sourcesFor(ctx,id){return checked(ctx.admin.from('sb_connect_sources').select('*').eq('room_id',id).order('channel'));}
+const recordOf=value=>Array.isArray(value)?value[0]:value;
+const publicRoom=room=>{const {lyrics_state,...rest}=room;return rest;};
 async function membersFor(ctx,id){
  const members=await checked(ctx.admin.from('sb_connect_members').select('*').eq('room_id',id).order('joined_at'));
  const profiles=members.length?await checked(ctx.admin.from('profiles').select('id,full_name').in('id',members.map(m=>m.user_id))):[];
@@ -30,13 +34,13 @@ export default async function handler(req,res){
    const memberships=await checked(ctx.admin.from('sb_connect_members').select('room_id,role').eq('user_id',ctx.user.id));
    const ids=memberships.map(m=>m.room_id);
    const rooms=ids.length?await checked(ctx.admin.from('sb_connect_rooms').select('id,title,host_user_id,host_epoch,owner_user_id,created_at,closed').in('id',ids).eq('closed',false).order('created_at',{ascending:false}).limit(100)):[];
-   return json(res,{rooms,user:{id:ctx.user.id,name:ctx.profile?.full_name||ctx.user.email,admin:ctx.profile?.role==='admin'},version:'0.1.0-beta.1'});
+   return json(res,{rooms,user:{id:ctx.user.id,name:ctx.profile?.full_name||ctx.user.email,admin:ctx.profile?.role==='admin'},version:'0.2.0-beta.1'});
   }
   if(action==='create'){
    if(ctx.profile?.role!=='admin')return json(res,{error:'SoundBunker creates the session room. Ask Lofty for an invitation.'},403);
    const title=safeText(input.title,120);if(!title)return json(res,{error:'Name your project.'},400);
    const id=randomUUID(),path=await ensureConnectFolder(id);
-   const room=await checked(ctx.admin.rpc('sb_connect_create_room',{p_room:id,p_owner:ctx.user.id,p_title:title,p_path:path}));
+   const room=recordOf(await checked(ctx.admin.rpc('sb_connect_create_room',{p_room:id,p_owner:ctx.user.id,p_title:title,p_path:path})));
    return json(res,{room},201);
   }
   if(action==='join'){
@@ -45,20 +49,21 @@ export default async function handler(req,res){
    if(result.error)return json(res,{error:'This invitation is expired, used or the room is full.'},409);
    return json(res,{room_id:result.data});
   }
-  const requireClient=['poll','signal','host'].includes(action);
+  const requireClient=['poll','signal','host','source_create','take'].includes(action);
   const {room,member}=await roomAccess(ctx,input.room_id,{clientId:requireClient?input.client_id:undefined,requireClient});
   const canManage=room.owner_user_id===ctx.user.id;
   if(action==='enter'){
    if(!uuid.test(String(input.client_id||'')))return json(res,{error:'Restart SB Connect to join this room.'},400);
    await checked(ctx.admin.from('sb_connect_members').update({client_id:input.client_id,last_seen_at:new Date().toISOString()}).eq('room_id',room.id).eq('user_id',ctx.user.id));
    await checked(ctx.admin.from('sb_connect_signals').delete().eq('room_id',room.id).lt('created_at',new Date(Date.now()-120000).toISOString()));
-   return json(res,{room,members:await membersFor(ctx,room.id),...iceConfiguration(),...(await splitData(ctx,room))});
+   const hydrated=await initializeLyrics(ctx,room);await checked(ctx.admin.from('sb_connect_sources').update({client_id:input.client_id}).eq('room_id',room.id).eq('user_id',ctx.user.id));
+   return json(res,{room:hydrated,sources:await sourcesFor(ctx,room.id),members:await membersFor(ctx,room.id),...iceConfiguration(),...(await splitData(ctx,room))});
   }
   if(action==='poll'){
    const cursor=Number(input.after||0);if(!Number.isSafeInteger(cursor)||cursor<0)return json(res,{error:'Invalid connection cursor'},400);
    await checked(ctx.admin.from('sb_connect_members').update({last_seen_at:new Date().toISOString()}).eq('room_id',room.id).eq('user_id',ctx.user.id).eq('client_id',input.client_id));
    const signals=await checked(ctx.admin.from('sb_connect_signals').select('id,sender_id,sender_client,body').eq('room_id',room.id).eq('recipient_id',ctx.user.id).eq('recipient_client',input.client_id).gt('id',cursor).gte('created_at',new Date(Date.now()-120000).toISOString()).order('id').limit(200));
-   return json(res,{room,members:await membersFor(ctx,room.id),signals,cursor:signals.at(-1)?.id||cursor,...(await splitData(ctx,room))});
+   return json(res,{room:publicRoom(room),sources:await sourcesFor(ctx,room.id),members:await membersFor(ctx,room.id),signals,cursor:signals.at(-1)?.id||cursor,...(await splitData(ctx,room))});
   }
   if(action==='signal'){
    if(!uuid.test(String(input.recipient_id||''))||!uuid.test(String(input.recipient_client||'')))return json(res,{error:'Choose a connected participant.'},400);
@@ -72,13 +77,38 @@ export default async function handler(req,res){
   }
   if(action==='leave'){
    if(!uuid.test(String(input.client_id||'')))return json(res,{error:'Invalid device'},400);
-   await checked(ctx.admin.from('sb_connect_members').update({last_seen_at:null,client_id:null}).eq('room_id',room.id).eq('user_id',ctx.user.id).eq('client_id',input.client_id));return json(res,{ok:true});
+   await checked(ctx.admin.from('sb_connect_members').update({last_seen_at:null,client_id:null}).eq('room_id',room.id).eq('user_id',ctx.user.id).eq('client_id',input.client_id));if(room.host_user_id===ctx.user.id&&member.client_id===input.client_id)await checked(ctx.admin.from('sb_connect_rooms').update({recording:false,recording_started_at:null}).eq('id',room.id).eq('host_epoch',room.host_epoch));return json(res,{ok:true});
+  }
+  if(action==='voice_channel'){
+   if(!['studio','writers','ideas'].includes(input.channel))return json(res,{error:'Choose Studio, Writing room or Ideas room.'},400);
+   await checked(ctx.admin.from('sb_connect_members').update({voice_channel:input.channel}).eq('room_id',room.id).eq('user_id',ctx.user.id));return json(res,{ok:true});
+  }
+  if(action==='source_create'){
+   const name=safeText(input.name,80);if(!name)return json(res,{error:'Give this source a name.'},400);
+   const result=await ctx.admin.rpc('sb_connect_create_source',{p_room:room.id,p_user:ctx.user.id,p_client:input.client_id,p_name:name,p_kind:input.kind||'performance'});
+   if(result.error)return json(res,{error:result.error.message},409);const channels=input.channels===1?1:2;const source=await checked(ctx.admin.from('sb_connect_sources').update({channels}).eq('id',recordOf(result.data).id).select('*').single());return json(res,{source},201);
+  }
+  if(action==='source_update'||action==='source_delete'){
+   const source=await checked(ctx.admin.from('sb_connect_sources').select('*').eq('room_id',room.id).eq('id',input.source_id).maybeSingle());
+   if(!source||(!canManage&&source.user_id!==ctx.user.id&&room.host_user_id!==ctx.user.id))return json(res,{error:'Only the source owner or engineer can change this channel.'},403);
+   if(action==='source_delete'){await checked(ctx.admin.from('sb_connect_sources').delete().eq('id',source.id));return json(res,{ok:true});}
+   const name=safeText(input.name,80);if(!name)return json(res,{error:'Name your channel.'},400);
+   await checked(ctx.admin.from('sb_connect_sources').update({name}).eq('id',source.id));return json(res,{ok:true});
+  }
+  if(action==='take'){
+   if(room.host_user_id!==ctx.user.id)return json(res,{error:'Only the current engineer can start the session take.'},403);
+   await checked(ctx.admin.from('sb_connect_rooms').update({recording:input.active===true,recording_started_at:input.active===true?new Date().toISOString():null}).eq('id',room.id).eq('host_epoch',room.host_epoch));return json(res,{ok:true});
+  }
+  if(action==='lyrics_state'){const hydrated=await initializeLyrics(ctx,room);return json(res,{lyrics_state:hydrated.lyrics_state,lyrics_version:hydrated.lyrics_version});}
+  if(action==='lyrics_update'){
+   if(!canManage&&!member.can_edit_lyrics)return json(res,{error:'The room owner has disabled lyric editing.'},403);
+   return json(res,await updateLyrics(ctx,room.id,input.update));
   }
   if(action==='invite'){
    if(!canManage)return json(res,{error:'Ask the engineer to invite another collaborator.'},403);
    const role=roles.includes(input.role)?input.role:'producer',code=randomBytes(16).toString('hex').toUpperCase();
    await checked(ctx.admin.from('sb_connect_invites').insert({room_id:room.id,code_hash:hash(code),role,created_by:ctx.user.id}));
-   return json(res,{code,role,expires_in_days:7});
+   return json(res,{code,role,url:'https://www.soundbunker.pt/connect/join#invite='+code,expires_in_days:7});
   }
   if(action==='permissions'){
    if(!canManage)return json(res,{error:'Only the room owner can change permissions.'},403);
@@ -98,7 +128,7 @@ export default async function handler(req,res){
   }
   if(action==='host'){
    const result=await ctx.admin.rpc('sb_connect_switch_host',{p_room:room.id,p_actor:ctx.user.id,p_target:input.target_user_id,p_epoch:Number(input.epoch)});
-   if(result.error)return json(res,{error:'The host could not be changed. Refresh the room and try again.'},409);return json(res,{room:result.data});
+   if(result.error)return json(res,{error:'The host could not be changed. Refresh the room and try again.'},409);return json(res,{room:recordOf(result.data)});
   }
   if(action==='channel'){
    if(!canManage)return json(res,{error:'Only the engineer can assign incoming channels.'},403);
@@ -107,6 +137,7 @@ export default async function handler(req,res){
    const saved=await ctx.admin.from('sb_connect_members').update({channel}).eq('room_id',room.id).eq('user_id',input.user_id).select('user_id').maybeSingle();
    if(saved.error)return json(res,{error:'That channel is already assigned to someone else.'},409);if(!saved.data)return json(res,{error:'Participant not found'},404);return json(res,{ok:true});
   }
+  if(action==='lyrics'&&room.lyrics_state)return json(res,{error:'Use the updated app for live lyric editing.'},409);
   if(action==='lyrics'||action==='notes'){
    if(!canManage&&!member['can_edit_'+action])return json(res,{error:'The room owner has limited editing for your account.'},403);
    const field=action,version=Number(input.version),text=safeText(input.text,30000);
@@ -141,11 +172,11 @@ export default async function handler(req,res){
   if(action==='splits_save'){
    const proposal=splitProposal(input,await membersFor(ctx,room.id));
    const result=await ctx.admin.rpc('sb_connect_save_splits',{p_room:room.id,p_actor:ctx.user.id,p_version:Number(input.version),p_title:proposal.title,p_contributors:proposal.contributors,p_hash:proposal.content_hash});
-   if(result.error)return json(res,{error:'The proposal changed or its totals are invalid. Reload and check both totals.'},409);return json(res,{sheet:result.data});
+   if(result.error)return json(res,{error:'The proposal changed or its totals are invalid. Reload and check both totals.'},409);return json(res,{sheet:recordOf(result.data)});
   }
   if(action==='splits_approve'){
    const result=await ctx.admin.rpc('sb_connect_approve_split',{p_room:room.id,p_actor:ctx.user.id,p_version:Number(input.version),p_hash:safeText(input.content_hash,64),p_name:safeText(input.legal_name,150)});
-   if(result.error)return json(res,{error:'The proposal changed or you are not a named contributor. Read the latest sheet before approving.'},409);return json(res,{approval:result.data});
+   if(result.error)return json(res,{error:'The proposal changed or you are not a named contributor. Read the latest sheet before approving.'},409);return json(res,{approval:recordOf(result.data)});
   }
   if(action==='splits_pdf'){
    if(!canManage&&!member.can_upload)return json(res,{error:'Ask the room owner to save the PDF to Dropbox.'},403);

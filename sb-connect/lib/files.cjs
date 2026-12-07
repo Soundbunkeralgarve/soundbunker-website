@@ -1,5 +1,5 @@
 const fs=require('node:fs');const path=require('node:path');const {randomUUID}=require('node:crypto');
-const {ORIGIN,uuid,filename,below,dropboxUrl}=require('./policy.cjs');const {WavRecorder}=require('./wav.cjs');
+const {ORIGIN,uuid,filename,below,dropboxUrl}=require('./policy.cjs');const {MultitrackRecorder}=require('./multitrack.cjs');const {WavRecorder}=require('./wav.cjs');
 function projectFiles({dialog,window,documents,account,sendEvent}){
  let root=path.join(documents,'SB Connect'),recording=null;const chosen=new Map();
  function roomDir(roomId,category){if(!uuid.test(String(roomId))||!['Samples','Stems','Projects','Notes','Mixes','Masters','Takes'].includes(category))throw Error('Choose a valid project folder');const folder=path.join(root,roomId,category);fs.mkdirSync(folder,{recursive:true,mode:0o700});const realRoot=fs.realpathSync(root),realFolder=fs.realpathSync(folder);if(!below(realRoot,realFolder))throw Error('Project folder must remain inside your selected root.');return realFolder;}
@@ -28,6 +28,7 @@ function projectFiles({dialog,window,documents,account,sendEvent}){
  function recordStart({room_id,sampleRate,channels,label}){if(recording)throw Error('Stop the current take first.');const folder=roomDir(room_id,'Takes');const file=path.join(folder,new Date().toISOString().replace(/[:.]/g,'-')+'_'+filename((String(label||'Take').slice(0,80)))+'.wav');recording={room_id,file,start:Date.now(),wav:new WavRecorder(file,{sampleRate,channels})};return {started_at:recording.start,name:path.basename(file)};}
  function recordBlock(data){if(!recording)return;try{recording.wav.append(new Float32Array(data));}catch(error){const saved=recordStop();sendEvent({type:'recording-error',message:error.message,saved});}}
  function recordStop(){if(!recording)return null;const take=recording;recording=null;const format=take.wav.stop();return {...register(take.file),...format,started_at:take.start,room_id:take.room_id};}
- return {pick,folder,upload,download,recordStart,recordBlock,recordStop,roomDir,root:()=>root,dispose:()=>{if(recording)recordStop();}};
+ const multi=new MultitrackRecorder({folder:roomDir,register});
+ return {multi,pick,folder,upload,download,recordStart,recordBlock,recordStop,roomDir,root:()=>root,dispose:()=>{multi.stop();if(recording)recordStop();}};
 }
 module.exports={projectFiles};

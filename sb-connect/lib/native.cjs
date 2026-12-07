@@ -17,7 +17,7 @@ function nativeController({platform=process.platform,sendEvent,bridge,now=Date.n
   if(Number.isInteger(output)&&output!==-2){midiOut=new midi.Output();if(output===-1&&(platform==='darwin'||platform==='linux'))midiOut.openVirtualPort('SB Connect Remote MIDI');else if(output>=0&&output<midiOut.getPortCount())midiOut.openPort(output);else throw Error('Choose a MIDI output that exists on this computer.');}
   return {receiving:acceptMidi};
  }
- function incomingMidi({peerId,bytes}){if(!hostReady()||!acceptMidi||!validMidi(bytes)||!context.members.some(m=>m.user_id===peerId&&(m.can_send_midi||m.user_id===context.room.owner_user_id)&&m.client_id&&m.last_seen_at&&now()-Date.parse(m.last_seen_at)<15000))return false;if(midiOut)midiOut.sendMessage(bytes);else bridge.midi(bytes);return true;}
+ function incomingMidi({peerId,bytes}){if(!hostReady()||!acceptMidi||!validMidi(bytes)||!context.members.some(m=>m.user_id===peerId&&(m.can_send_midi||m.user_id===context.room.owner_user_id)&&(m.voice_channel||'studio')==='studio'&&m.client_id&&m.last_seen_at&&now()-Date.parse(m.last_seen_at)<15000))return false;if(midiOut)midiOut.sendMessage(bytes);else bridge.midi(bytes);return true;}
  const timer=setInterval(()=>{if(acceptMidi&&!hostReady())reset();},1000);timer.unref();
  function dispose(){clearInterval(timer);reset();try{midiIn?.destroy();midiOut?.destroy();}catch{}}
  return {update,reset,ports,chooseMidi,incomingMidi,panic,dispose,status:()=>({controlAvailable:false,midiAvailable:Boolean(midi),midiReceiving:acceptMidi,hostReady:hostReady()})};

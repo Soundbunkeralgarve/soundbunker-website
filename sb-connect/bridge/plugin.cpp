@@ -7,6 +7,7 @@
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include "pluginterfaces/vst/vsttypes.h"
 using namespace Steinberg;using namespace Steinberg::Vst;
+#include "studio_plugins.hpp"
 namespace {
 const FUID audioId(0x5342434E,0x41554431,0x82BC10A1,0x91E1FF01);
 const FUID midiId(0x5342434E,0x4D494431,0x82BC10A1,0x91E1FF02);
@@ -16,12 +17,12 @@ public:
  explicit Bridge(bool midiMode):midiOnly(midiMode){}
  static FUnknown* createAudio(void*){return static_cast<IAudioProcessor*>(new Bridge(false));}
  static FUnknown* createMidi(void*){return static_cast<IAudioProcessor*>(new Bridge(true));}
- tresult PLUGIN_API initialize(FUnknown* context) override {const auto result=SingleComponentEffect::initialize(context);if(result!=kResultOk)return result;if(!midiOnly)addAudioInput(STR16("Input"),SpeakerArr::kStereo);addAudioOutput(STR16("Output"),SpeakerArr::kStereo);if(midiOnly)addEventOutput(STR16("Remote MIDI"),16);if(!midiOnly)parameters.addParameter(STR16("Remote channel"),nullptr,7,0,ParameterInfo::kCanAutomate,1);return kResultOk;}
+ tresult PLUGIN_API initialize(FUnknown* context) override {const auto result=SingleComponentEffect::initialize(context);if(result!=kResultOk)return result;if(!midiOnly)addAudioInput(STR16("Input"),SpeakerArr::kStereo);addAudioOutput(STR16("Output"),SpeakerArr::kStereo);if(midiOnly)addEventOutput(STR16("Remote MIDI"),16);if(!midiOnly)parameters.addParameter(new RangeParameter(STR16("Remote channel"),1,nullptr,1,8,1,7,ParameterInfo::kCanAutomate));return kResultOk;}
  tresult PLUGIN_API canProcessSampleSize(int32 size) override{return size==kSample32||size==kSample64?kResultTrue:kResultFalse;}
  tresult PLUGIN_API setActive(TBool active) override {if(active){receiver.start(midiOnly?49190:49169+channel.load());}else{receiver.stop();resampler.reset();}return kResultOk;}
  tresult PLUGIN_API terminate() override{receiver.stop();return SingleComponentEffect::terminate();}
  tresult PLUGIN_API setProcessing(TBool processing) override{if(!processing){receiver.audio.clear();resampler.reset();}return kResultOk;}
- uint32 PLUGIN_API getTailSamples() override{return kNoTail;}
+ uint32 PLUGIN_API getTailSamples() override{return midiOnly?kNoTail:kInfiniteTail;}
  tresult PLUGIN_API getState(IBStream* state) override{IBStreamer writer(state,kLittleEndian);return writer.writeInt32(channel.load())?kResultOk:kResultFalse;}
  tresult PLUGIN_API setState(IBStream* state) override{IBStreamer reader(state,kLittleEndian);int32 value=1;if(!reader.readInt32(value))return kResultFalse;channel.store(std::clamp(value,1,8));setParamNormalized(1,(channel.load()-1)/7.0);return kResultOk;}
  tresult PLUGIN_API process(ProcessData& data) override {
@@ -43,4 +44,6 @@ public:
 BEGIN_FACTORY("SoundBunker Algarve","https://www.soundbunker.pt","bookings@soundbunker.pt",PFactoryInfo::kUnicode)
 DEF_CLASS2(INLINE_UID_FROM_FUID(audioId),PClassInfo::kManyInstances,kVstAudioEffectClass,"SB Connect Audio Bridge",0,"Fx|Tools","0.1.0",kVstVersionString,Bridge::createAudio)
 DEF_CLASS2(INLINE_UID_FROM_FUID(midiId),PClassInfo::kManyInstances,kVstAudioEffectClass,"SB Connect MIDI Bridge",0,"Instrument|Tools","0.1.0",kVstVersionString,Bridge::createMidi)
+DEF_CLASS2(INLINE_UID_FROM_FUID(sessionId),PClassInfo::kManyInstances,kVstAudioEffectClass,"SoundBunker Connect Session",0,"Instrument|Tools","0.2.0",kVstVersionString,SessionBridge::create)
+DEF_CLASS2(INLINE_UID_FROM_FUID(sendId),PClassInfo::kManyInstances,kVstAudioEffectClass,"SoundBunker Connect Send",0,"Fx|Tools","0.2.0",kVstVersionString,StudioSend::create)
 END_FACTORY

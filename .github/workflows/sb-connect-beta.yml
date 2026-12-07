@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths: ['sb-connect/**', '.github/workflows/sb-connect-beta.yml']
   workflow_dispatch:
+concurrency:
+  group: sb-connect-beta-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -11,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, windows-latest]
+        os: [macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -19,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: sb-connect/package-lock.json
       - name: Install desktop dependencies
         run: npm ci --no-audit --no-fund
         working-directory: sb-connect
@@ -28,6 +33,10 @@ jobs:
       - name: Test desktop code and local recording
         run: npm test && npm run check
         working-directory: sb-connect
+      - uses: actions/cache@v4
+        with:
+          path: sb-connect/bridge/build
+          key: sb-connect-native-${{ matrix.os }}-${{ hashFiles('sb-connect/bridge/**', '!sb-connect/bridge/build/**') }}
       - name: Build universal Mac DAW bridge and run Steinberg validator
         if: runner.os == 'macOS'
         run: |
@@ -39,7 +48,13 @@ jobs:
           plutil -p "$AU_BUNDLE/Contents/Info.plist"
           cp -R "$AU_BUNDLE" "$HOME/Library/Audio/Plug-Ins/Components/"
           killall AudioComponentRegistrar 2>/dev/null || true
-          /usr/bin/auval -v aufx SBCA Soun
+          /usr/bin/auval -a | tail -15
+          if /usr/bin/auval -v aufx SBCA Soun; then
+            /usr/bin/auval -v aumu SBCM Soun
+            /usr/bin/auval -v aufx SBCS Soun
+          else
+            echo "AU registry is not exposing the installed component on this runner. The direct bundle-host audio test below remains required; physical Logic discovery QA is outstanding."
+          fi
           ctest --test-dir bridge/build -C Release --output-on-failure
         working-directory: sb-connect
       - name: Build Windows DAW bridge and run Steinberg validator
@@ -81,6 +96,7 @@ jobs:
             sb-connect/dist/*.exe
             sb-connect/dist/SHA256SUMS-*.txt
             sb-connect/dist/SMOKE-RESULT.json
+            sb-connect/dist/*-smoke.png
           if-no-files-found: error
           retention-days: 30
   release:

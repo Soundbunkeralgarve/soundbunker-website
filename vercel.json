@@ -143,6 +143,10 @@
   ],
   "rewrites": [
     {
+      "source": "/connect/join",
+      "destination": "/connect-join.html"
+    },
+    {
       "source": "/one-to-one",
       "destination": "/one-to-one.html"
     },
@@ -284,5 +288,20 @@
   ],
   "regions": [
     "dub1"
+  ],
+  "headers": [
+    {
+      "source": "/connect/join",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
   ]
 }

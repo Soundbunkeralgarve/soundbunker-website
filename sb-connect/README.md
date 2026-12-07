@@ -1,73 +1,61 @@
-# SB Connect
+# SoundBunker Connect — studio beta
 
-SoundBunker desktop beta for writing, producing and recording in a shared remote project room. The SB website hosts authenticated signaling and project access. Live media is sent directly between approved participants using encrypted WebRTC. Dropbox stores shared files, clean takes, notes snapshots and split-sheet PDFs. Supabase stores private room membership, permissions, connection messages and version-specific split approvals.
+A remote creative room for one engineer and up to five collaborators. It runs alongside a DAW on Mac or Windows. This is a testing build, not a finished commercial release.
 
-## Engineering workflow
+## Join without routing jargon
 
-1. Sign in using a verified SoundBunker client account. Lofty creates a room and supplies single-use invitation codes.
-2. The room owner chooses who hosts the DAW. Owner permissions remain with Lofty when the engineer changes.
-3. Each performer selects their performance input, uses headphones and enables the performance feed. Talkback and the studio/DAW feed are separate.
-4. Lofty assigns incoming channels. Enable “Feed to DAW bridge” for the feeds that should enter the DAW.
-5. Each performer clicks Record clean take. A local 24-bit WAV is retained and can upload automatically to Dropbox / Takes. Clean takes are aligned in the final edit; internet guide feeds are not sample-synchronous remote performances.
+The host creates a project, presses Invite, and copies a private join link. The guest opens the link, installs the app if needed, signs into a verified SoundBunker account and joins. Each link is single-use and lasts seven days. The desktop app accepts either a link or a code; its `sbconnect://join/…` protocol opens the invitation directly.
 
-## DAW compatibility
+People can move freely between Studio, Writing room and Ideas room within the invited project. Conversations and camera tracks are sent only to the current space. Lyrics and Dropbox files remain shared across the project. Joining a room never grants mouse, keyboard, clipboard, shell or personal-file access.
 
-The standalone writing room, live feeds, video, local WAV recording, shared lyrics and Dropbox exchange can run alongside any DAW on supported Mac/Windows systems. This does not convert native project formats or automatically synchronize two DAW timelines.
+The private beta currently lets SoundBunker administrators create rooms. Public host registration, paid host entitlements and subscription checkout are not enabled.
 
-| DAW | Incoming live audio | Remote MIDI |
-| --- | --- | --- |
-| Cubase | Included VST3 Audio Bridge | Native virtual MIDI on Mac; VST3 MIDI Bridge where host routing supports it |
-| Logic Pro | Included AUv2 Audio Bridge | Native `SB Connect Remote MIDI` port |
-| Other VST3 hosts | Included VST3 Audio Bridge, subject to host QA | Native device or MIDI Bridge where supported |
-| Other Audio Unit hosts | Included AUv2 Audio Bridge, subject to host QA | Native MIDI device where supported |
-| DAWs without VST3/AU support | Selected standalone audio output via a configured virtual device or interface, or import clean WAVs/stems | Supported physical or virtual MIDI route |
+## The actual audio path
 
-Pro Tools uses AAX. An AAX plugin is not included in this beta; use the standalone route or clean take import. DAW screen sharing is view-only. A remote performance cannot directly operate the DAW's user interface.
+Performance and backing audio use **uncompressed 24-bit / 48 kHz PCM over encrypted WebRTC data channels**. They do not pass through the voice Opus codec. Talkback uses a separate voice stream. Microphone performance capture requests echo cancellation, automatic gain control and noise suppression off. The physical interface and OS settings determine the original capture quality; storing a 24-bit file cannot create detail from a lower-resolution source.
 
-## Installing the included DAW bridge
+Each named source has its own meter, monitor level and record-arm control. Monitor levels and speech ducking do not alter the PCM sent to the DAW or the recorded waveform. Clipping and packet gaps are shown. Lossless silence packets reduce idle bandwidth without changing samples. A mono PCM source needs about 1.15 Mbps before protocol overhead; stereo needs about 2.30 Mbps. The engineer needs more upstream bandwidth when forwarding sources and video to several people.
 
-The app resources include `SBConnectBridge.vst3` and, on Mac, `SBConnectAudio.component`. In the first beta, copy it manually into your DAW's user VST3 folder and rescan plugins:
+Studio performers send their source once to the engineer. The engineer forwards it to other Studio participants without returning a performer’s own signal. Writing/Ideas performance audio stays in its own space. The backing-and-click cue is separate and can be heard while people work in other spaces.
 
-- Mac VST3 (Cubase): `~/Library/Audio/Plug-Ins/VST3/`
-- Mac Audio Unit (Logic): `~/Library/Audio/Plug-Ins/Components/`. In Logic, choose **Audio FX → Audio Units → SoundBunker → SB Connect Audio Bridge**, then choose incoming channel 1–8 in the parameter view. MIDI comes from the app’s native virtual MIDI port. To print incoming audio, route the bridge track through a bus into a recording audio track.
-- Windows: a VST3 folder scanned by your DAW, normally `C:\Program Files\Common Files\VST3\` (administrator permission may be needed).
+## Record like a studio
 
-The VST3 bundle exposes two plugins:
+1. Choose a headphone output and name each mic/instrument input. Choose mono input 1, mono input 2 or stereo inputs 1–2. The browser-facing interface driver must expose that device; this beta does not include an ASIO or virtual-audio driver.
+2. In the engineer’s DAW, load **SoundBunker Connect Session** and expose its eight stereo outputs. Route them to separate recording audio tracks. The channel numbers match the app’s inputs; use the app’s names when labeling DAW tracks.
+3. Put **SoundBunker Connect Send** on a dedicated backing-and-click bus. Keep incoming remote return tracks out of that bus so performers do not hear their own delayed signal. The DAW project must be 48 kHz for this PCM session.
+4. Press Send backing + click in the app, play a short section, and check that performers hear the song and click. Performers monitor their own voice/instrument through their interface’s direct monitor.
+5. The engineer records incoming tracks in the DAW. The app’s Record armed button also captures separate named 24-bit WAV tracks on one monitoring clock and saves a take manifest. Talkback is not included in these recording sources.
+6. Performers who enable clean local backups get their own local originals during Studio takes. Takes can upload to Dropbox. If a network gap occurs, keep the local original for the final edit.
 
-- **SB Connect Audio Bridge:** Insert on a dedicated DAW audio/input channel. Choose the remote channel in the DAW's generic parameter editor: 1–8 correspond to loopback UDP ports 49170–49177. Use separate instances for singer, guitar and other sources. The plugin replaces its input with the selected remote guide feed. To print it in Cubase, use an input-channel insert or route its output to a recordable audio track. This routing still needs physical Cubase QA.
-- **SB Connect MIDI Bridge:** Load as an instrument with a MIDI output, then route its output into the desired instrument/MIDI track where your DAW supports it. Port 49190 carries local MIDI. On Mac, the app can instead create the native `SB Connect Remote MIDI` port; select it as the instrument's MIDI input. Host support and Windows routing need QA.
+**Timing limit:** streaming and recording are live, but internet delay remains. The engineer’s monitored live feed arrives later than the backing timeline. This beta does not promise automatic sample-accurate remote overdub compensation. Calibration and physical DAW timing QA are required; align local originals against the backing reference before the final edit. It is not zero-delay cross-country band jamming.
 
-Only localhost UDP is used by the bridge. It does not expose a listening port to other computers or provide operating-system control.
+## Cubase, Logic and other DAWs
 
-For shared DAW audio, select a dedicated audio-interface loopback source carrying the DAW without the call return. Whole-system capture is deliberately not automatic because it can create feedback and delayed voice returns.
+- Cubase and other VST3 hosts: `SBConnectBridge.vst3` contains Session (eight outputs), Send (cue tap), the older single-channel Audio Bridge, and MIDI Bridge. Use Session or single-channel receivers, not both on the same numbered ports.
+- Logic: `SBConnectAudio.component` contains the AUv2 Session, Send and single-channel Audio Bridge. Use the app’s native `SB Connect Remote MIDI` port for instruments. Physical Logic discovery and recording QA remain outstanding.
+- Other Audio Unit hosts: use the AU bridge where the host supports the required multi-output routing.
+- DAWs without VST3/AU support: choose an individual standalone output per source and use an already configured virtual device or interface, or import clean WAV/stem files. No AAX plugin or system audio driver is included. Native project files are not converted between DAWs.
 
-## Permissions and private data
+DAW connection → Install DAW bridges copies only the bundled SB bridge files into the current user’s plugin folders. Rescan plugins in the DAW. Mac: `~/Library/Audio/Plug-Ins/VST3/` and `~/Library/Audio/Plug-Ins/Components/`. Windows: `%LOCALAPPDATA%/Programs/Common/VST3/`; add this folder in hosts that do not scan it automatically. App → DAW bridge uses localhost UDP only: incoming audio 49170–49177, backing cue 49180, MIDI 49190.
 
-The app exposes no remote mouse, keyboard, clipboard, shell, arbitrary file read or filesystem browsing function. File uploads require a local file picker; downloads are confined to the selected SB project root. Other collaborators receive only scoped temporary Dropbox download links after server membership and download-permission checks.
+## Talk and write while the music develops
 
-MIDI defaults off for invited collaborators. The room owner can enable audio, MIDI, lyric editing, note editing, uploads and downloads independently, remove members, approve engineering handovers and close a room. Remote keyboard or mouse control is not implemented in this beta; safe arbitrary GUI control would require an isolated studio workspace, since native DAW dialogs can reach other projects and files.
+Talkback is latched on/off. Mute during takes is on by default for Studio talk; the engineer can hold the talk button to give direction. Writing-room conversations can continue during a Studio take. Optional music ducking changes monitoring only. Use headphones to prevent acoustic feedback.
 
-Split sheets store independent composition and master percentages. Both totals must equal 100%. A new proposal invalidates current-version approval status while retaining earlier approval records. Exported PDFs clearly show incomplete approvals. This is an account-approval record, not an automatic royalty distribution service.
+Lyrics use Yjs updates and merge concurrent edits. Changes appear live over the session connection and persist through the private server endpoint. A local text backup is retained. Notes, Dropbox folders and versioned composition/master split proposals stay with the project. Each split version needs its own contributor approvals; PDF records do not trigger royalty payments.
 
-## Server setup
+## Connection setup
 
-Apply `SUPABASE_SB_CONNECT.sql` once to the SoundBunker project. It revokes direct anonymous/authenticated table and RPC access; server endpoints verify the account and room membership.
+Apply `SUPABASE_SB_CONNECT.sql`, then `SUPABASE_SB_CONNECT_STUDIO.sql`. Private endpoints verify account identity, membership and permissions. Existing SoundBunker Supabase/Dropbox server credentials are used.
 
-Use the existing SoundBunker Supabase and Dropbox refresh credentials. Optional server environment variables for a TURN relay:
+A production TURN relay must be configured before reliable global sessions are advertised. Environment variables: `SB_CONNECT_TURN_URLS`, `SB_CONNECT_TURN_USERNAME`, `SB_CONNECT_TURN_CREDENTIAL`. No relay has been provisioned in this build. Direct connections work only where the network permits them.
 
-- `SB_CONNECT_TURN_URLS`: comma-separated `turn:` / `turns:` relay URLs.
-- `SB_CONNECT_TURN_USERNAME`, `SB_CONNECT_TURN_CREDENTIAL`: provider-issued credentials.
+## Build and checks
 
-No relay credentials are embedded in the app. Without a relay, direct peer connections work only where the network permits them. Configure a production TURN service before advertising reliable global sessions.
+Desktop: `npm ci`, `npm test`, `npm run check`, `npm run smoke`, `npm run dist`.
 
-The signaling service uses authenticated polling and an independent `client_id` for each joined app instance. Rejoining on another device invalidates the older device's signaling lease. Screen sharing and approved MIDI are reset on an engineer change. The app drops a session after repeated server-authorization failures.
+Native: `cmake -S bridge -B bridge/build`, build, then `ctest`. Steinberg VST3 SDK is pinned to `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96` (MIT); Apple AudioUnitSDK to `bd98b31feff57a15989fcfab4cd86dc63382b1ac` (Apache 2.0). Their license texts and the Yjs MIT license are bundled.
 
-## Build and verification
+Tests cover exact 24-bit PCM-to-WAV samples, independent named track files, timing gaps, concurrent lyric edits, room source permissions, routing audiences and real WebRTC PCM delivery. Steinberg’s validator runs during native builds. The Mac test loads the real AU bundle and verifies its audio output; system Audio Unit registry discovery can be unavailable on CI, so actual Logic scanning still needs a hardware test.
 
-`npm ci`, `npm test`, `npm run check`, `npm run smoke`, `npm run dist`.
-
-The Logic AU adapter uses Apple AudioUnitSDK pinned to `bd98b31feff57a15989fcfab4cd86dc63382b1ac`, with its Apache 2.0 license included. Mac CI runs `auval` and checks actual stereo PCM delivery through the Audio Unit.
-
-The bridge uses the MIT-licensed Steinberg VST3 SDK pinned to `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96` and runs the Steinberg validator during the build. Its license is included under `resources/`.
-
-The GitHub workflow builds Mac ARM/Intel and Windows installers, includes the matching bridge, checks startup, tests real WebRTC audio/data between independent local peer connections and publishes a clearly labeled unsigned prerelease only after both platforms pass. Physical multi-person WAN, DAW, interface and MIDI QA remains required; no App Store or paid public launch is implied.
+Before selling: physical Mac/Windows interface, MIDI and DAW tests; WAN reliability and timing calibration; signed/notarized installers and updates; production relay with usage monitoring; host entitlement/billing and tenant-specific Dropbox consent; support and recovery tests. Do not advertise paid public availability from the beta build.

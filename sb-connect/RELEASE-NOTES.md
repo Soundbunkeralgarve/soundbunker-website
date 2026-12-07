@@ -1,11 +1,11 @@
-SB Connect 0.1.0-beta.1 is an early testing build for SoundBunker remote writing, production and recording sessions.
+SoundBunker Connect 0.2.0-beta.1 — private studio testing build
 
-Included: Mac and Windows app; up to six invited collaborators; either computer can host the DAW with room-owner approval; camera and talkback; separate performance feeds; an eight-channel VST3 audio bridge and MIDI bridge; clean local 24-bit WAV takes; shared scrolling lyrics and notes; private Dropbox project files; composition/master split proposals, version-specific contributor approvals and PDF records.
+New branding and a simpler creative workspace. Join links open the app or a guided download/sign-in page. Invited people can move between Studio, Writing and Ideas spaces, see who is there and join each other.
 
-Computer protection: this beta has no remote mouse, keyboard, clipboard, shell or personal-file access. Shared DAW screens are view-only. A cropped screen does not provide safe DAW-only computer control. That feature remains disabled pending an isolated-workspace design.
+Audio: uncompressed 24-bit / 48 kHz PCM performance transport, named sources, per-source meters and monitor controls, recording arms and separate WAV files. Studio performers send once to the engineer. Performance audio has no voice codec, AGC or noise suppression applied by the app. Talkback is separate, can stay open, and is isolated during Studio takes by default. A local clean-backup option and packet-gap/clipping indicators help recover problematic sessions.
 
-Testing limits: installers are unsigned testing packages, not App Store releases. Automated packet, WAV, ownership and permission checks and a real two-peer WebRTC audio/data smoke test must pass before these installers are published. Physical Mac/Windows audio-interface, MIDI-keyboard and Cubase recording tests are still required. Wide-area simultaneous playing is affected by internet delay; local WAV takes are retained for final alignment. A TURN relay must be configured for reliable access through restrictive networks. The live guide feed uses stereo Opus, while the clean local recording is the final-quality WAV.
+DAW: eight-output Session and backing/click Send bridges for VST3 and AUv2, with a guided installer and routing instructions. Actual Cubase/Logic interface, timing and discovery QA are still required. No AAX plugin or virtual audio driver is included. Native DAW projects are not converted.
 
-No existing bookings, royalty payouts or projects are changed by installing the app.
+Creative work: live collaborative lyrics that merge simultaneous edits, scrolling lyrics, notes, Dropbox files and versioned composition/master split sheets.
 
-Logic: includes a native AUv2 Audio Bridge plus the Mac virtual MIDI port. Cubase and other compatible hosts: VST3 Audio/MIDI Bridge. Other DAWs can use configured standalone audio routing or import clean WAV/stem files; native project formats are not converted. No AAX plugin is included.
+Limits: internet delay remains; automatic sample-accurate remote overdub compensation is not implemented. Direct peer connections need a configured TURN relay for reliable restrictive-network access. The original interface determines capture resolution. Test installers are not yet a signed/notarized commercial release. Public host subscriptions and billing are not enabled. No remote PC mouse/keyboard access exists.

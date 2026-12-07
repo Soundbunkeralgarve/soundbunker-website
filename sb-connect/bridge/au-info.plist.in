@@ -1,19 +1,92 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
- <key>CFBundleExecutable</key><string>SBConnectAudio</string>
- <key>CFBundleIdentifier</key><string>pt.soundbunker.connect.audio-unit</string>
- <key>CFBundleName</key><string>SB Connect Audio Bridge</string>
- <key>CFBundlePackageType</key><string>BNDL</string>
- <key>CFBundleVersion</key><string>0.1.0</string>
- <key>CFBundleShortVersionString</key><string>0.1.0</string>
- <key>AudioComponents</key><array><dict>
-  <key>factoryFunction</key><string>SBConnectAUFactory</string>
-  <key>description</key><string>SB Connect incoming remote audio channel</string>
-  <key>manufacturer</key><string>Soun</string>
-  <key>name</key><string>SoundBunker: SB Connect Audio Bridge</string>
-  <key>subtype</key><string>SBCA</string>
-  <key>type</key><string>aufx</string>
-  <key>version</key><integer>256</integer>
- </dict></array>
-</dict></plist>
+<plist version="1.0">
+<dict>
+	<key>AudioComponents</key>
+	<array>
+		<dict>
+			<key>description</key>
+			<string>SB Connect Audio Bridge</string>
+			<key>factoryFunction</key>
+			<string>SBConnectAUFactory</string>
+			<key>manufacturer</key>
+			<string>Soun</string>
+			<key>name</key>
+			<string>SoundBunker: SB Connect Audio Bridge</string>
+			<key>resourceUsage</key>
+			<dict>
+				<key>network.client</key>
+				<true/>
+			</dict>
+			<key>subtype</key>
+			<string>SBCA</string>
+			<key>type</key>
+			<string>aufx</string>
+			<key>version</key>
+			<integer>512</integer>
+		</dict>
+		<dict>
+			<key>description</key>
+			<string>SoundBunker Connect Session</string>
+			<key>factoryFunction</key>
+			<string>SBConnectSessionAUFactory</string>
+			<key>manufacturer</key>
+			<string>Soun</string>
+			<key>name</key>
+			<string>SoundBunker: SoundBunker Connect Session</string>
+			<key>resourceUsage</key>
+			<dict>
+				<key>network.client</key>
+				<true/>
+			</dict>
+			<key>subtype</key>
+			<string>SBCM</string>
+			<key>type</key>
+			<string>aumu</string>
+			<key>version</key>
+			<integer>512</integer>
+		</dict>
+		<dict>
+			<key>description</key>
+			<string>SoundBunker Connect Send</string>
+			<key>factoryFunction</key>
+			<string>SBConnectSendAUFactory</string>
+			<key>manufacturer</key>
+			<string>Soun</string>
+			<key>name</key>
+			<string>SoundBunker: SoundBunker Connect Send</string>
+			<key>resourceUsage</key>
+			<dict>
+				<key>network.client</key>
+				<true/>
+			</dict>
+			<key>subtype</key>
+			<string>SBCS</string>
+			<key>type</key>
+			<string>aufx</string>
+			<key>version</key>
+			<integer>512</integer>
+		</dict>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>SBConnectAudio</string>
+	<key>CFBundleIdentifier</key>
+	<string>pt.soundbunker.connect.audio-unit</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>SB Connect Audio Bridge</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>0.1.0</string>
+</dict>
+</plist>

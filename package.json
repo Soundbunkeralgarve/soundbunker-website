@@ -18,9 +18,11 @@
     "@vercel/functions": "^3.10.5",
     "passkit-generator": "3.6.1",
     "pdf-lib": "^1.17.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10"
+    "@electric-sql/pglite": "0.5.10",
+    "esbuild": "0.28.2"
   }
 }

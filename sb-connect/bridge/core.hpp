@@ -72,6 +72,6 @@ class Resampler{
  Stereo current{},next{};double phase=0;bool ready=false;
 public:
  void reset(){phase=0;ready=false;current={};next={};}
- Stereo sample(Receiver& receiver,double hostRate){if(!ready){if(receiver.audio.available()<1024)return {};if(!receiver.audio.pop(current)||!receiver.audio.pop(next))return {};phase=0;ready=true;}const double ratio=receiver.rate.load()/hostRate;Stereo value{static_cast<float>(current.l+(next.l-current.l)*phase),static_cast<float>(current.r+(next.r-current.r)*phase)};phase+=ratio;while(phase>=1){phase-=1;current=next;if(!receiver.audio.pop(next)){ready=false;break;}}return value;}
+ Stereo sample(Receiver& receiver,double hostRate){if(receiver.audio.available()>8192){receiver.audio.clear();reset();return {};}if(!ready){if(receiver.audio.available()<1024)return {};if(!receiver.audio.pop(current)||!receiver.audio.pop(next))return {};phase=0;ready=true;}const double ratio=receiver.rate.load()/hostRate;Stereo value{static_cast<float>(current.l+(next.l-current.l)*phase),static_cast<float>(current.r+(next.r-current.r)*phase)};phase+=ratio;while(phase>=1){phase-=1;current=next;if(!receiver.audio.pop(next)){ready=false;break;}}return value;}
 };
 }
