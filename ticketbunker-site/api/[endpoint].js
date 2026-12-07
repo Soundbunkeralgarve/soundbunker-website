@@ -9,6 +9,7 @@ import {handleKayakSearch} from './lib/kayak-service.js';
 const UPSTREAM = 'https://www.soundbunker.pt';
 const PUBLIC = new Set(['supabase-config', 'events', 'ticketbunker-ads', 'event-checkout','event-checkout-status', 'event-ticket', 'event-wallet','ticketbunker-password-reset']);
 const METHODS = {
+  'organiser-merch':['GET','POST'],
   'ticketbunker-support':['GET','POST'],
   'organiser-invoices':['GET'],
   'event-postponement':['GET','POST'], 'event-cancellation':['GET','POST'], 'event-checkout':['POST'], 'event-checkout-status':['GET'], 'organiser-listing':['POST'], 'ticketbunker-finance':['GET','POST'],

@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function portalPageFromLocation({search='',hash=''}={}){
- const route={'#page-hub':'hub','#downloads':'hub','#featured-placement':'promotions','#promotions':'promotions','#business-details':'profile','#verification':'verification'}[hash];
+ const route={'#merch':'merch','#page-hub':'hub','#downloads':'hub','#featured-placement':'promotions','#promotions':'promotions','#business-details':'profile','#verification':'verification'}[hash];
  if(route)return route;
  const query=new URLSearchParams(search);
  return query.has('hub')?'hub':query.has('capacity')?'capacity':'overview';
