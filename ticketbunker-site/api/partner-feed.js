@@ -355,9 +355,10 @@ function ticketEvent(row, known, now) {
 }
 // Feeds downloaded from Awin by hand (no key inside), used until AWIN_FEED_URLS is set so
 // approved merchants still show. Same columns as a live feed, parsed the same way.
-const AWIN_SNAPSHOTS = ['awin-1936.csv.gz', 'awin-24761.csv.gz'];
+// File → the day it was downloaded from Awin, shown beside its prices.
+const AWIN_SNAPSHOTS = [['awin-1936.csv.gz', '2026-11-22'], ['awin-24761.csv.gz', '2026-11-25']];
 export async function loadAwinSnapshots(read = name => readFile(new URL('../partner-data/' + name, import.meta.url))) {
-  const settled = await Promise.allSettled(AWIN_SNAPSHOTS.map(async name => parseCsv(gunzipSync(await read(name)).toString('utf8')).map(awinItem).filter(Boolean)));
+  const settled = await Promise.allSettled(AWIN_SNAPSHOTS.map(async ([name, day]) => parseCsv(gunzipSync(await read(name)).toString('utf8')).map(awinItem).filter(Boolean).map(i => ({...i, checkedAt: day}))));
   return settled.flatMap(s => s.status === 'fulfilled' ? s.value : []);
 }
 export async function loadAwin(env = process.env, {fetcher = fetch, snapshots = loadAwinSnapshots} = {}) {
@@ -391,9 +392,11 @@ async function listings() {
       for (const [name, r] of [['skiddle', skiddle], ['viator', viator], ['awin', awin]]) if (r.status === 'rejected') console.error('partner-feed', name, String(r.reason?.message || r.reason).slice(0, 200));
       if (viator.status === 'fulfilled') console.log('partner-feed viator', viator.value.length);
       if (awin.status === 'fulfilled') console.log('partner-feed awin', awin.value.length);
-      const keep = (r, test) => r.value || cached?.items.filter(test) || [];
+      // Freshly read listings carry the time their price was read; kept ones keep their older time.
+      const at = new Date().toISOString(), stamp = list => list?.map(i => i.checkedAt ? i : {...i, checkedAt: at});
+      const keep = (r, test) => stamp(r.value) || cached?.items.filter(test) || [];
       // Expired Viator search prices cannot be renewed by an unsuccessful refresh.
-      const items = [...keep(skiddle, i => i.provider === 'skiddle'), ...(viator.value || []), ...keep(awin, i => i.provider.startsWith('awin-') && i.provider!=='awin-116511'), ...approvedAttractions()].filter(safeListing);
+      const items = [...keep(skiddle, i => i.provider === 'skiddle'), ...(stamp(viator.value) || []), ...keep(awin, i => i.provider.startsWith('awin-') && i.provider!=='awin-116511'), ...approvedAttractions()].filter(safeListing);
       cached = {until: Date.now() + feedCacheDuration([skiddle, viator, awin]), items}; return items;
     })
     .catch(() => { cached = {until: Date.now() + 5 * 6e4, items: cached?.items.filter(i => i.provider !== 'viator') || []}; return cached.items; })

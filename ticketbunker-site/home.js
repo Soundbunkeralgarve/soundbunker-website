@@ -148,17 +148,22 @@ const catLabel=item=>item.kind?eventKind(item.kind):discoveryCategories[item.cat
 // Awin click reference for this page: a city page's slug, otherwise home.
 const pagRef=pathCity?.slug||'home';
 const shareItems=new Map();
+// Partner tickets open our own details page first; the seller's site opens only from the
+// Book button there. A listing with no page of its own still goes straight to the seller.
+const sitePath=item=>{if(!item.external)return '';try{const u=new URL(eventLink(item));return u.pathname.startsWith('/listing/')?u.pathname+u.search:'';}catch{return '';}};
+const ticketHref=(item,spot)=>sitePath(item)||(item.external?withClickRef(item.url,pagRef,spot):item.url);
+const sellerTab=item=>item.external&&!sitePath(item)?` target="_blank" rel="sponsored noopener noreferrer"`:'';
 function card(item,{featured=false,wide=false}={}){
- const href=item.external?withClickRef(item.url,pagRef,'card'):item.url;
+ const href=ticketHref(item,'card'),own=!!sitePath(item);
  shareItems.set(item.key,item);
  const place=[item.venue,item.city].filter(Boolean).join(' · ');
  const direct=item.source==='ticketbunker';
  const badges=`${item.featured||featured?'<span class="badge badge-featured">Featured</span>':''}${direct?'<span class="badge badge-direct">Bunker direct</span>':''}`;
  // One quiet line says who sells the ticket: partners are named, never hidden.
  const via=item.external?`<small class="via">via ${esc(item.seller)} · fees may apply</small>`:item.soldOut?'':'<small class="via via-tb">No booking fee</small>';
- const action=item.soldOut?'':`<span class="get">${item.external?'Get tickets ↗':'Get tickets'}</span>`;
+ const action=item.soldOut?'':`<span class="get">${item.external?(own?'See tickets':'Get tickets ↗'):'Get tickets'}</span>`;
  const body=`<div class="card-media">${image(item)}<span class="card-cat">${esc(catLabel(item))}</span>${badges}</div><div class="card-body"><p class="card-date">${esc(dateLine(item))}</p><h3>${esc(item.title)}</h3><p class="card-place">${esc(place)}</p><div class="card-foot"><div class="price"><strong>${esc(priceLine(item))}</strong>${via}</div>${action}</div></div>`;
- const ext=item.external?` target="_blank" rel="sponsored noopener noreferrer" aria-label="${esc(item.title)}: tickets via ${esc(item.seller)} (opens in a new tab)"`:'';
+ const ext=item.external?`${sellerTab(item)} aria-label="${esc(item.title)}: tickets via ${esc(item.seller)}${own?'':' (opens in a new tab)'}"`:'';
  // Upsell: a stay and the journey for the same city, one tap from the ticket.
  const upCity=item.city?'?city='+encodeURIComponent(item.city)+(item.countryCode?'&country='+encodeURIComponent(item.countryCode):''):'';
  const upsell=item.city?`<div class="card-upsell"><a href="/hotels${upCity}">Stay nearby</a><a href="/travel${upCity}#flights">Get there</a></div>`:'';
@@ -406,8 +411,8 @@ country.addEventListener('change',()=>{const chosen=cityPage(city.value);if(chos
 // current listing; nothing is described as a best-seller or "selling fast".
 const hasArt=i=>!!safeUrl(i.image);
 const bigArt=i=>hasArt(i)&&!i.thumb;
-const linkAttrs=item=>{const href=item.external?withClickRef(item.url,pagRef,'showcase'):item.url;
- return `href="${esc(href)}"${item.external?` target="_blank" rel="sponsored noopener noreferrer" aria-label="${esc(item.title)}: tickets via ${esc(item.seller)} (opens in a new tab)"`:''}`;};
+const linkAttrs=item=>{const href=ticketHref(item,'showcase');
+ return `href="${esc(href)}"${item.external?`${sellerTab(item)} aria-label="${esc(item.title)}: tickets via ${esc(item.seller)}${sitePath(item)?'':' (opens in a new tab)'}"`:''}`;};
 const pictureFirst=list=>[...list.filter(bigArt),...list.filter(i=>!bigArt(i)&&hasArt(i)),...list.filter(i=>!hasArt(i))];
 // Sellers take turns, each leading with its best pictures, so no rail is one seller's block.
 const mixedPictures=list=>[...mixSellers(pictureFirst(list.filter(hasArt))),...mixSellers(list.filter(i=>!hasArt(i)))];
@@ -433,9 +438,9 @@ function heroStack(items){
  box.hidden=!picks.length;if(box.hidden)return;
  const key=picks.map(i=>i.key).join('|');if(box.dataset.key===key)return;box.dataset.key=key;
  const deck=box.querySelector('[data-hs-deck]'),dots=box.querySelector('[data-hs-dots]');
- deck.innerHTML=picks.map((i,n)=>{const href=i.external?withClickRef(i.url,pagRef,'hero'):i.url,ext=i.external?' target="_blank" rel="sponsored noopener noreferrer"':'';
+ deck.innerHTML=picks.map((i,n)=>{const href=ticketHref(i,'hero'),ext=sellerTab(i);
   const price=!i.soldOut&&Number.isInteger(i.priceCents)&&i.priceCents>0?money(i.priceCents,i.currency):'';
-  return `<a class="hs-ticket" data-pos="${n}"${i.external?` data-seller="${esc(i.seller||'')}" data-country="${esc(i.countryCode||'')}"`:""} aria-label="${esc(i.title)}${i.external?': tickets via '+esc(i.seller)+' (opens in a new tab)':': tickets'}" href="${esc(href)}"${ext}><span class="hs-art"><img src="${esc(safeUrl(i.image))}" alt="" ${n?'loading="lazy"':'fetchpriority="high"'}></span><span class="hs-info"><span class="hs-cat">${esc(catLabel(i))}</span><b>${esc(i.title)}</b><small>${esc([dateLine(i),i.city].filter(Boolean).join(' · '))}</small></span><span class="hs-stub"><small>${i.soldOut?'Sold out':i.priceCents===0?'Free':price?'From':''}</small><strong>${esc(price)}</strong><em>Tickets</em></span></a>`;}).join('');
+  return `<a class="hs-ticket" data-pos="${n}"${i.external?` data-seller="${esc(i.seller||'')}" data-country="${esc(i.countryCode||'')}"`:""} aria-label="${esc(i.title)}${i.external?': tickets via '+esc(i.seller)+(sitePath(i)?'':' (opens in a new tab)'):': tickets'}" href="${esc(href)}"${ext}><span class="hs-art"><img src="${esc(safeUrl(i.image))}" alt="" ${n?'loading="lazy"':'fetchpriority="high"'}></span><span class="hs-info"><span class="hs-cat">${esc(catLabel(i))}</span><b>${esc(i.title)}</b><small>${esc([dateLine(i),i.city].filter(Boolean).join(' · '))}</small></span><span class="hs-stub"><small>${i.soldOut?'Sold out':i.priceCents===0?'Free':price?'From':''}</small><strong>${esc(price)}</strong><em>Tickets</em></span></a>`;}).join('');
  dots.hidden=picks.length<2;
  dots.innerHTML=picks.map((_,n)=>`<button type="button" aria-label="Show pick ${n+1}" data-hs="${n}"></button>`).join('');
  heroCleanup?.();

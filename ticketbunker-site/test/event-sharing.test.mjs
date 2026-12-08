@@ -49,3 +49,30 @@ test('Story images export as 1080 by 1920 PNG and carry no ticket credentials',a
   globalThis.document={createElement(){return canvas;}};
   try{const blob=await storyImage(native);assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);assert.equal(blob.type,'image/png');assert.ok(drawn.includes(native.title));assert.doesNotMatch(drawn.join(' '),/SECRET|PRIVATE/);}finally{globalThis.document=original;}
 });
+
+test('a partner listing page shows the seller price as "from", when it was read, and hands over only at Book', () => {
+  const shell = '<head><title>Shell</title></head><header></header><footer></footer>';
+  const item = {id: 'skiddle:1', provider: 'skiddle', seller: 'Skiddle', title: 'Comedy night', city: 'London', countryCode: 'GB', priceCents: 300, currency: 'gbp',
+    url: 'https://www.skiddle.com/whats-on/x/1/?sktag=15993', checkedAt: '2026-12-08T14:36:00.000Z'};
+  const html = partnerPage(shell, item);
+  assert.match(html, /<small>From<\/small> <strong>£3\.00<\/strong>/);
+  assert.match(html, /Price in Skiddle’s listing, checked 8 Dec 2026, 14:36 GMT\. Skiddle confirms the final price and any fees before you pay\./);
+  assert.match(html, /class="btn btn-black partner-book" data-seller="Skiddle" data-country="GB" href="https:\/\/www\.skiddle\.com[^"]+" target="_blank" rel="sponsored noopener noreferrer">Book on Skiddle ↗/);
+  assert.match(html, /You book and pay on Skiddle\./);
+  // A snapshot feed shows the day it was downloaded; a listing with no price never invents one.
+  assert.match(partnerPage(shell, {...item, checkedAt: '2026-11-22'}), /checked 22 Nov 2026\./);
+  const noPrice = partnerPage(shell, {...item, priceCents: null});
+  assert.doesNotMatch(noPrice, /<strong>£/); assert.match(noPrice, /Skiddle shows the current price and any fees before you pay\./);
+});
+
+test('partner cards, showcase tiles and hero picks open the on-site details page, not the seller', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const home = await readFile(new URL('../home.js', import.meta.url), 'utf8');
+  assert.match(home, /const href=ticketHref\(item,'card'\)/);
+  assert.match(home, /const href=ticketHref\(item,'showcase'\)/);
+  assert.match(home, /const href=ticketHref\(i,'hero'\)/);
+  // The seller's site opens straight from a card only when the listing has no page of its own.
+  assert.match(home, /sellerTab=item=>item\.external&&!sitePath\(item\)\?/);
+  const coupon = await readFile(new URL('../coupon-match.js', import.meta.url), 'utf8');
+  assert.match(coupon, /a\.partner-book\[data-coupon\]/);
+});
