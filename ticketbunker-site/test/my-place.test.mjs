@@ -78,3 +78,9 @@ test('nothing the server loads is imported with a ?v= version (the host cannot b
   assert.ok(seen.size > 20, 'the walk found the server files');
   assert.deepEqual(bad, []);
 });
+
+test('the Events tile leads the row and points at the visitor’s own place', async () => {
+  const {eventsTile} = await import('../my-place.js');
+  assert.match(eventsTile({slug: 'algarve', name: 'Algarve', country: 'PT'}), /class="bf4 bf4-events" href="\/algarve#city-hub"[\s\S]*<b>Events<\/b><small>Everything on in Algarve</);
+  assert.match(eventsTile(null), /href="\/#discover"/);
+});
