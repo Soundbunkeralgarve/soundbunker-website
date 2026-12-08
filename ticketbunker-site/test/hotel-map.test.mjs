@@ -59,3 +59,12 @@ test('under each block the visitor gets everything else for the place, and the s
   for (const a of also.match(/<a [^>]+>/g)) assert.match(a, /rel="sponsored noopener noreferrer"/);
   assert.equal(alsoCompare('', {}), '');
 });
+
+test('the hotel block shows the map and, under it, the actual list of places from the same search', () => {
+  const box = {innerHTML: ''}, doc = {getElementById: () => ({}), defaultView: {innerWidth: 390}};
+  assert.equal(showHotelMap(box, {aid: 'tb', lat: 37.09, lng: -8.25, label: 'Algarve', checkin: '2027-01-15', checkout: '2027-01-17', adults: 2, currency: 'eur'}, {doc}), true);
+  const frames = [...box.innerHTML.matchAll(/<iframe class="hm-frame (hm-\w+)"[^>]*src="([^"]+)"/g)].map(m => [m[1], new URL(m[2].replaceAll('&amp;', '&'))]);
+  assert.deepEqual(frames.map(f => [f[0], f[1].searchParams.get('viewmode')]), [['hm-map', 'map'], ['hm-list', 'listview']]);
+  for (const key of ['aid', 'lat', 'lng', 'checkin', 'checkout', 'adults', 'currency']) assert.equal(frames[0][1].searchParams.get(key), frames[1][1].searchParams.get(key), key + ' matches in both');
+  assert.match(box.innerHTML, /Hotels and places to stay near Algarve/);
+});

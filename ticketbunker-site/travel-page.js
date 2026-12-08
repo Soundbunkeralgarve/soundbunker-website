@@ -3,7 +3,7 @@
 // hotels and packages open Trip.com with the dates already in. Nothing is priced that we don't have.
 import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-worldwide';
 import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js?v=20261208';
-import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-on';
+import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-list';
 import {CITY_COORDS} from './city-coords.js?v=20261122';
 import {savedPlace, savedPoint} from './saved-place.js?v=20261208';
 import {allezUrl} from './travel-directory.js?v=20261208-paid2';
