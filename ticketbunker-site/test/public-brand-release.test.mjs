@@ -12,7 +12,7 @@ test('public HTML and generated pages reference one version of each revised desi
     const expression=new RegExp('/'+asset.replaceAll('.','\\.')+'\\?v=([A-Za-z0-9_-]+)','g');
     for(const path of paths)for(const match of read(path).matchAll(expression))versions.set(match[1],path);
     assert.equal(versions.size,1,asset+': '+JSON.stringify([...versions]));
-    const version=asset==='home.js'?'20261208-weekend':'20261130-launch';
+    const version=asset==='home.js'?'20261208-still':'20261130-launch';
     assert.ok(versions.has(version),asset);
   }
 });

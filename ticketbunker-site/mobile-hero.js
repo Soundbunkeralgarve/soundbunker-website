@@ -12,8 +12,8 @@ if (typeof document !== 'undefined' && matchMedia('(max-width:760px)').matches) 
     if (!copy || copy.querySelector('.mh-cover')) return;
     const cover = document.createElement('div');
     cover.className = 'mh-cover';
-    // Curated photos, slowly cross-fading: consistent, high-quality and never a cropped poster.
-    cover.innerHTML = PHOTOS.map((src, i) => `<img alt="" src="${src}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} class="${i ? '' : 'on'}">`).join('');
+    // One curated photo: consistent, high-quality and never a cropped poster.
+    cover.innerHTML = `<img alt="" src="${PHOTOS[0]}" fetchpriority="high" class="on">`;
     copy.prepend(cover);
     const intro = copy.querySelector('.hero-intro-mobile');
     if (intro) cover.append(intro);
@@ -22,11 +22,7 @@ if (typeof document !== 'undefined' && matchMedia('(max-width:760px)').matches) 
     chips.innerHTML = QUICK.map(([label, href, act]) => `<a href="${href}"${act ? ` data-mh="${act}"` : ''}>${label}</a>`).join('');
     (copy.querySelector('.hero-place-note') || copy.querySelector('#destination-search'))?.after(chips);
     chips.querySelector('[data-mh="near"]')?.addEventListener('click', e => { e.preventDefault(); document.getElementById('ds-near')?.click(); });
-    const imgs = [...cover.querySelectorAll('img')];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let at = 0;
-      setInterval(() => { imgs[at].classList.remove('on'); at = (at + 1) % imgs.length; imgs[at].classList.add('on'); }, 5200);
-    }
+    // One still photo: the hero does not move on phones.
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 }
