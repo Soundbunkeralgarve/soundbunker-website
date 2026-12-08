@@ -1,4 +1,4 @@
-import {savedPlace} from './saved-place.js?v=20261208';
+import {savedPlace} from './saved-place.js';
 // Flight search: pick cities, dates and passengers here, then Aviasales opens on live
 // fares with the search filled in. The marker is our Travelpayouts account ID (public,
 // not a secret); it is how Aviasales credits bookings to TicketBunker.
