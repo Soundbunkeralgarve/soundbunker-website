@@ -76,3 +76,20 @@ test('partner cards, showcase tiles and hero picks open the on-site details page
   const coupon = await readFile(new URL('../coupon-match.js', import.meta.url), 'utf8');
   assert.match(coupon, /a\.partner-book\[data-coupon\]/);
 });
+
+test('after a partner booking the visitor is offered the next step on our own pages, for the same place and dates', async () => {
+  const {nextSteps, nextStepHtml, listingDay} = await import('../next-step.js');
+  const item = {seller: 'Skiddle', city: 'Leeds', countryCode: 'GB', venue: 'The Wardrobe', lat: 53.797, lng: -1.535, startsAt: '2027-01-15T19:30:00Z', timezone: 'Europe/London'};
+  assert.equal(listingDay(item), '2027-01-15');
+  const steps = nextSteps(item, '2026-12-08');
+  assert.equal(steps[0].url, '/hotels?lat=53.797&lng=-1.535&near=The+Wardrobe&city=Leeds&country=GB&from=2027-01-15&to=2027-01-17&adults=2');
+  assert.equal(steps[1].url, '/travel?city=Leeds&country=GB&depart=2027-01-15&back=2027-01-17#flights');
+  assert.ok(steps.every(s => s.url.startsWith('/')), 'next steps stay on TicketBunker');
+  // Open-dated or past listings carry no dates; a listing with no place offers nothing.
+  assert.equal(nextSteps({city: 'Lisbon', countryCode: 'PT'}, '2026-12-08')[0].url, '/hotels?city=Lisbon&country=PT');
+  assert.doesNotMatch(nextSteps({...item, startsAt: '2026-01-01T19:00:00Z'}, '2026-12-08')[0].url, /from=/);
+  assert.deepEqual(nextSteps({}), []);
+  const html = nextStepHtml(item, '<b>Skiddle</b>', steps);
+  assert.match(html, /Back from &lt;b&gt;Skiddle&lt;\/b&gt;\? Sort the rest of your trip\./);
+  assert.doesNotMatch(html, /booked|confirmed|paid/i, 'never claims a booking was made');
+});

@@ -27,7 +27,7 @@ import {CITY_PAGES} from './city-places.js?v=20261122';
 import {mountPlaceFinder,mountNearButton,locate} from './place-finder.js?v=20261127-place-search';
 import {nearestCities} from './city-coords.js?v=20261122';
 import {tripOptions,withClickRef} from './trip-partners.js?v=20261126-packages';
-import {weekendSection,weekendOrigin,WEEKEND_ORIGIN_KEY} from './weekend-packages.js?v=20261126-packages';
+import {weekendSection,weekendOrigin,WEEKEND_ORIGIN_KEY} from './weekend-packages.js?v=20261208-onsite';
 const PLACES=[['PT','Algarve'],['PT','Lisbon'],['PT','Porto'],['GB','London'],['GB','Edinburgh'],['GB','Manchester'],['IE','Dublin'],['ES','Madrid'],['ES','Barcelona'],['FR','Paris'],['NL','Amsterdam'],['DE','Berlin']];
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{return {};}})();
 // City pages (/london, /algarve …) open preset to their place.

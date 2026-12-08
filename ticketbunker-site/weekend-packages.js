@@ -1,9 +1,10 @@
 // "Make it a weekend": a city's top dated events, each with the stay, Flight + Hotel,
 // flights and getting-there links already set to that city and the event's dates
-// (check in on the event day, out two nights later). No prices are made up: the only
-// price shown is the ticket price the listing's own seller supplies; hotel, flight and
-// package prices are shown live on the partner's site.
-import {tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js';
+// (check in on the event day, out two nights later). Tickets, hotels, flights and transfers
+// open our own pages, where the visitor compares real prices and leaves only to book.
+// Flight + Hotel has no price source of ours, so that one link opens Trip.com. No prices are
+// made up: the only price on the card is the ticket price the listing's own seller supplies.
+import {tripcomCity, tripcomPackageUrl} from './trip-packages.js';
 import {aviasalesUrl} from './flight-search.js';
 import {viatorTransportProviders} from './travel-directory.js';
 import {withClickRef} from './trip-partners.js';
@@ -77,16 +78,21 @@ export function weekendLinks(item, {slug = '', country = '', city = '', origin =
   const match = tripcomCity(country || item?.countryCode, slug || city || item?.city);
   if (!dates || !match) return null;
   const from = weekendOrigin(origin), trip = {...dates, adults: 2, rooms: 1};
-  const links = [{kind: 'stay', label: 'Stay', via: 'Hotels on Trip.com', url: tripcomHotelsUrl(match, trip), commercial: 'affiliate'}];
+  // Hotels: our own map of places to stay, around the venue when the listing gives its position.
+  const place = Number.isFinite(item?.lat) && Number.isFinite(item?.lng) ? {lat: String(item.lat), lng: String(item.lng), near: item.venue || match.name} : {};
+  const links = [{kind: 'stay', label: 'Stay', via: 'Hotels with live prices', commercial: 'own',
+    url: '/hotels?' + new URLSearchParams({...place, city: match.name, country: match.country, from: dates.from, to: dates.to, adults: '2'})}];
   if (match.airport && match.airport !== from) {
-    links.push({kind: 'package', label: 'Flight + Hotel', via: 'Package on Trip.com', url: tripcomPackageUrl(match, trip, from), commercial: 'affiliate'});
-    const flights = aviasalesUrl({from, to: match.airport, depart: dates.from, back: dates.to, adults: 2});
-    if (flights) links.push({kind: 'flight', label: 'Flights', via: 'Compare on Aviasales', url: flights, commercial: 'affiliate'});
+    links.push({kind: 'package', label: 'Flight + Hotel', via: 'Priced on Trip.com', url: tripcomPackageUrl(match, trip, from), commercial: 'affiliate'});
+    // Flights: our own fare search, already run for these dates.
+    if (aviasalesUrl({from, to: match.airport, depart: dates.from, back: dates.to, adults: 2}))
+      links.push({kind: 'flight', label: 'Flights', via: 'Real fares for these dates', commercial: 'own',
+        url: '/flights?' + new URLSearchParams({from, to: match.airport, depart: dates.from, back: dates.to, adults: '2', go: '1'}) + '#flights'});
   }
   if (!match.airport) links.push({kind: 'train', label: 'Trains & coaches', via: 'Routes to ' + match.name, url: '/travel?' + new URLSearchParams({city: match.name, country: match.country}), commercial: 'own'});
   links.push({kind: 'getthere', label: 'Get there', via: 'Stops, routes & taxis', url: '/get-around?city=' + encodeURIComponent(match.slug), commercial: 'own'});
   const transfer = viatorTransportProviders(match.country, city || item?.city || match.name).find(p => p.id === 'viator-transfers');
-  if (transfer && match.airport) links.push({kind: 'transfer', label: 'Airport transfer', via: 'Private rides on Viator', url: transfer.url, commercial: 'affiliate'});
+  if (transfer && match.airport) links.push({kind: 'transfer', label: 'Airport transfer', via: 'Private rides and prices', url: '/vip-transfers?' + new URLSearchParams({city: match.name, country: match.country}), commercial: 'own'});
   return {dates, match, links: links.map(l => ({...l, url: l.commercial === 'affiliate' ? withClickRef(l.url, page, 'weekend') : l.url}))};
 }
 
@@ -108,16 +114,18 @@ export function weekendCard(item, options = {}) {
   let head;
   if (item) {
     // Same rule as the city list: our listing page when the event has one, else the seller.
-    const ticketUrl = item.id ? '/listing/' + encodeURIComponent(item.id) : item.url;
-    const external = !item.id && /^https?:/i.test(ticketUrl);
+    // Feed listings carry their page id as `id`, `listingId` or in a `feed:` key.
+    const pageId = item.listingId || item.id || (String(item.key || '').startsWith('feed:') ? item.key.slice(5) : '');
+    const ticketUrl = pageId ? '/listing/' + encodeURIComponent(pageId) : item.url;
+    const external = !pageId && /^https?:/i.test(ticketUrl);
     const meta = [timeLabel(item), item.venue].filter(Boolean).join(' · '), price = ticketPrice(item);
     const image = /^https:\/\//.test(item.image || '') ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">` : '';
     head = `<div class="wk-event">${image}<div><span class="wk-day">${options.suggested ? 'Any day' : esc(dayLabel(w.dates.from))}</span><h3>${esc(item.title)}</h3><p>${esc(meta)}${price ? `<span class="wk-price">${esc(price)}</span>` : ''}</p>
-<a class="wk-tickets" href="${esc(external ? withClickRef(ticketUrl, options.page, 'weekend') : ticketUrl)}"${external ? ' target="_blank" rel="sponsored noopener noreferrer"' : ''}>${item.seller && external ? 'Book via ' + esc(item.seller) : 'See tickets'} ↗</a></div></div>`;
+<a class="wk-tickets" href="${esc(external ? withClickRef(ticketUrl, options.page, 'weekend') : ticketUrl)}"${external ? ' target="_blank" rel="sponsored noopener noreferrer"' : ''}>${item.seller && external ? 'Book via ' + esc(item.seller) + ' ↗' : 'See tickets'}</a></div></div>`;
   } else head = `<div class="wk-event"><div><span class="wk-day">Weekend</span><h3>A weekend in ${esc(options.city || w.match.name)}</h3><p>Hotels, flights and packages for the dates below. Events land here as they go on sale.</p></div></div>`;
   return `<article class="wk-card${item ? '' : ' wk-city'}">
 ${head}
-<p class="wk-dates"><b>${options.suggested ? 'Suggested dates:' : 'Your weekend:'}</b> ${range}${options.suggested ? ' · change them on the partner’s site' : ''}</p>
+<p class="wk-dates"><b>${options.suggested ? 'Suggested dates:' : 'Your weekend:'}</b> ${range}${options.suggested ? ' · change them on the next page' : ''}</p>
 <nav class="wk-links" aria-label="${esc('Book the rest of the weekend' + (item ? ' for ' + item.title : ''))}">${w.links.map(l => `<a class="wk-link wk-${l.kind}" href="${esc(l.url)}"${rel(l)} data-weekend-kind="${l.kind}"><span aria-hidden="true">${ICON[l.kind]}</span><b>${esc(l.label)}</b><small>${esc(l.via)}</small></a>`).join('')}</nav>
 </article>`;
 }
@@ -129,7 +137,7 @@ export function weekendSection({slug, name, country = '', items = [], origin = '
   const cards = weekendPicks(items, now).map(p => weekendCard(p.item, {slug, country, city: name, origin: from, page, dates: p.dates, suggested: p.suggested})).filter(Boolean);
   if (!cards.length) return '';
   const fly = match.airport ? `<label class="wk-origin">Flying from <select data-weekend-origin>${WEEKEND_ORIGINS.map(([code, label]) => `<option value="${code}"${code === from ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>` : '';
-  return `<div class="section-head"><div><span class="label">Event + stay + travel</span><h2 id="weekend-h">Make it a weekend in ${esc(name)}.</h2><p>Pick something on, then book the hotel, a Flight + Hotel package or flights for the same dates in one tap.</p></div>${fly}</div>
+  return `<div class="section-head"><div><span class="label">Event + stay + travel</span><h2 id="weekend-h">Make it a weekend in ${esc(name)}.</h2><p>Pick something on, then compare hotels, flights and transfers for the same dates without leaving TicketBunker.</p></div>${fly}</div>
 <div class="wk-grid">${cards.join('')}</div>
-<p class="wk-note">Hotel, flight and package prices are shown live on the partner’s site, and you book with them. TicketBunker may earn a commission from partner bookings.</p>`;
+<p class="wk-note">Tickets, hotels, flights and transfers open here on TicketBunker with real prices; you leave only to book and pay with the provider you pick. Flight + Hotel packages are priced on Trip.com. TicketBunker may earn a commission from partner bookings.</p>`;
 }

@@ -180,5 +180,7 @@ if (typeof document !== 'undefined') {
       showQuotes(form, status, {from: flightPlace(f.from.value).code, to: flightPlace(f.to.value).code, depart: f.depart.value, back: f.oneway.checked ? '' : f.back.value, adults: f.adults.value, currency, url});
     });
     f.oneway.addEventListener('change', syncReturn);
+    // A link with go=1 and both cities (from a weekend card) shows the fares straight away.
+    if (q.get('go') === '1' && preFrom && pre) form.requestSubmit();
   }
 }

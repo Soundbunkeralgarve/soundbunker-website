@@ -1,5 +1,6 @@
 import {CITY_PAGES} from './city-places.js';
 import {tripcomStayProviders} from './trip-packages.js';
+import {STAY22_AID, hotelMapOn} from './hotel-map.js';
 
 // Public supplier searches and explicitly approved affiliate links. Each entry keeps
 // its commercial status; a search link never promises a quote or vehicle availability.
@@ -17,6 +18,17 @@ export function tripDestination(country = '', city = '') {
 }
 
 const entry = (id, name, url, description) => ({id, name, url, description, commercial: 'direct'});
+const paid = (id, name, url, description) => ({id, name, url, description, commercial: 'affiliate'});
+// Stay22 "Allez" tracked link to a named booking site (checked 8 Dec 2026 for Booking.com
+// hotels, Expedia hotels and Expedia car hire). Empty when the affiliate ID is not set.
+export function allezUrl(provider, params = {}, campaign = 'directory', aid = STAY22_AID) {
+  if (!hotelMapOn(aid) || !['booking', 'expedia'].includes(provider)) return '';
+  const q = new URLSearchParams({aid});
+  for (const [k, v] of Object.entries(params)) if (v !== '' && v != null) q.set(k, String(v));
+  if (!q.get('address')) return '';
+  q.set('campaign', campaign);
+  return `https://www.stay22.com/allez/${provider}?` + q;
+}
 // Dates, guests and rooms the visitor chose on our site, checked before they go into a
 // provider's search. Anything unusable is dropped so the provider asks for it instead.
 const isoDay = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) ? String(v) : '';
@@ -66,28 +78,19 @@ export function directoryProviders(kind, country = '', city = '', trip = {}) {
   const d = tripDestination(country, city), t = tripDates(trip);
   switch (kind) {
     case 'stay': {
-      const url = new URL('https://www.expedia.co.uk/Hotel-Search');
-      if (d.search) url.searchParams.set('destination', d.search);
-      if (t.from) url.searchParams.set('startDate', t.from);
-      if (t.to) url.searchParams.set('endDate', t.to);
-      if (t.adults) { url.searchParams.set('rooms', String(t.rooms)); for (const n of perRoom(t.adults, t.rooms)) url.searchParams.append('adults', String(n)); }
-      const booking = new URL('https://www.booking.com/searchresults.en-gb.html');
-      if (d.search) booking.searchParams.set('ss', d.search);
-      if (t.from) booking.searchParams.set('checkin', t.from);
-      if (t.to) booking.searchParams.set('checkout', t.to);
-      if (t.adults) { booking.searchParams.set('group_adults', String(t.adults)); booking.searchParams.set('no_rooms', String(t.rooms)); booking.searchParams.set('group_children', '0'); }
       const ready = t.from && t.to;
-      // Trip.com is the approved, tracked hotel partner; Expedia and Booking.com stay as
-      // plain public searches so visitors can compare.
+      // Trip.com is our direct hotel partner. Expedia and Booking.com are reached through
+      // Stay22's tracked links, so every hotel link here earns; nothing is a plain link.
+      const stay = {address: d.search, checkin: t.from, checkout: t.to, adults: t.adults || ''};
       return [
         ...tripcomStayProviders(d.country, d.city, trip),
-        entry('expedia-hotels', 'Search hotels on Expedia', url.href, ready
-          ? 'Opens Expedia with your city, dates and rooms filled in: see live prices, then book there.'
+        paid('expedia-hotels', 'Search hotels on Expedia', allezUrl('expedia', stay, 'dir-hotels'), ready
+          ? 'Opens Expedia with your city and dates filled in: see live prices, then book there.'
           : 'Choose your dates, guests, location and cancellation terms on Expedia.'),
-        entry('booking-hotels', 'Search stays on Booking.com', booking.href, ready
+        paid('booking-hotels', 'Search stays on Booking.com', allezUrl('booking', stay, 'dir-hotels'), ready
           ? 'Opens Booking.com with the same search, so you can compare hotel and apartment prices.'
           : 'Compare hotels, apartments and guest houses; choose your dates on Booking.com.')
-      ];
+      ].filter(e => e.url);
     }
     case 'travel': return [
       // Trip.com (approved affiliate) sells UK and European rail tickets, so its link is tracked.
@@ -98,15 +101,11 @@ export function directoryProviders(kind, country = '', city = '', trip = {}) {
       entry('omio-direct', 'Search Omio', 'https://www.omio.com/', 'Check train, coach and other travel options for your journey.')
     ];
     case 'car': {
-      if (!d.city) return [entry('expedia-cars', 'Search car hire on Expedia', 'https://www.expedia.co.uk/Cars',
-        'Choose pickup location and times, driver details and cover; check deposits, excess and fuel policy.')];
-      const url = new URL('https://www.expedia.co.uk/carsearch');
-      url.searchParams.set('locn', d.search);
-      if (t.from) { url.searchParams.set('d1', t.from); url.searchParams.set('time1', ampm(t.pickup || '10:00')); }
-      if (t.to) { url.searchParams.set('d2', t.to); url.searchParams.set('time2', ampm(t.dropoff || '10:00')); }
-      return [entry('expedia-cars', 'Search car hire on Expedia', url.href, t.from && t.to
-        ? 'Opens Expedia with your pickup place, dates and times filled in: compare cars and prices, then book there.'
-        : 'Choose pickup location and times, driver details and cover; check deposits, excess and fuel policy.')];
+      // Car hire on Expedia through Stay22's tracked link (pickup place and dates carried over).
+      const url = allezUrl('expedia', {category: 'car', address: d.search || 'London, United Kingdom', checkin: t.from, checkout: t.to}, 'dir-cars');
+      return url ? [paid('expedia-cars', 'Search car hire on Expedia', url, d.city && t.from && t.to
+        ? 'Opens Expedia with your pickup place and dates filled in: compare cars and prices, then book there.'
+        : 'Choose pickup location and times, driver details and cover; check deposits, excess and fuel policy.')] : [];
     }
     case 'eat': {
       const maps = new URL('https://www.google.com/maps/search/');
