@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {CITY_PAGES} from '../city-places.js';
 import {offerItem, offerKind, loadOffers} from '../api/partner-offers.js';
 import {offerCity, couponCard, dealSearchContext} from '../deals.js';
+import {houseBanner} from '../house-ads.js';
 
 const raw = (c = {}) => ({promotionId: 123, type: 'voucher', advertiser: {id: 7, name: 'Pizza Place', joined: true}, title: '20% off pizza in Manchester',
   description: 'Dine in or takeaway', terms: 'Min spend £20', startDate: '2026-11-01T00:00:00.000', endDate: '2026-12-31T00:00:00.000',
@@ -63,7 +64,7 @@ test('deal page restores, filters and retains a linked city even when no local o
   let rows=[{id:'man',title:'Pizza in Manchester',kind:'food',advertiser:'Pizza',url:'https://example.com/'},
     {id:'lon',title:'Pizza in London',kind:'food',advertiser:'Pizza',url:'https://example.com/'}];
   const source=readFileSync(new URL('../deals.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export /g,'');
-  vm.runInNewContext(source, {CITY_PAGES,esc:v=>String(v || ''),URLSearchParams,Intl,Option:function(text,value){this.text=text;this.value=value;},location,history,
+  vm.runInNewContext(source, {houseBanner,CITY_PAGES,esc:v=>String(v || ''),URLSearchParams,Intl,Option:function(text,value){this.text=text;this.value=value;},location,history,
     navigator:{language:'en-GB'},document:{querySelector:s=>({'[data-deals-form]':form,'[data-deals-grid]':grid,'[data-deals-status]':status,'[data-deals-kinds]':kinds}[s])},
     fetch:async()=>({ok:true,json:async()=>({ready:true,offers:rows})})});
   await new Promise(setImmediate);
@@ -100,7 +101,7 @@ test('cross-border offers display their actual destination and survive the Londo
   async function draw(search){
     const select=()=>({value:'',replaceChildren(...options){this.value=options[0]?.value||'';},addEventListener(){}});
     const country=select(),city=select(),grid={innerHTML:'',addEventListener(){}},status={textContent:''},kinds={innerHTML:'',addEventListener(){}};
-    vm.runInNewContext(source,{CITY_PAGES,esc:v=>String(v||''),URLSearchParams,Intl,Option:function(text,value){this.value=value;},
+    vm.runInNewContext(source,{houseBanner,CITY_PAGES,esc:v=>String(v||''),URLSearchParams,Intl,Option:function(text,value){this.value=value;},
       location:{pathname:'/deals',search},history:{replaceState(){}},navigator:{language:'en-GB'},
       document:{querySelector:s=>({'[data-deals-form]':{elements:{country,city}},'[data-deals-grid]':grid,'[data-deals-status]':status,'[data-deals-kinds]':kinds}[s])},
       fetch:async()=>({ok:true,json:async()=>({ready:true,offers:[offer]})})});

@@ -1,0 +1,44 @@
+/* Event merch promo on the organisers' sales page and pricing page. */
+.merch-promo{background:#07070b;color:#f4f6f8;padding:84px 0 0;scroll-margin-top:90px;overflow:hidden}
+.merch-promo-top{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.merch-promo-tag{display:inline-block;font:800 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#04140d;background:#00e0a6;border-radius:999px;padding:9px 15px}
+.merch-promo h2{font:900 clamp(64px,7.4vw,112px)/.86 var(--display);text-transform:uppercase;letter-spacing:-.02em;color:#fff;margin:22px 0 24px}
+.merch-promo h2 em{font-style:normal;color:#00e0a6}
+.merch-promo-lead{font-size:17px;line-height:1.65;color:#dfe5e8;max-width:520px;margin:0 0 26px}
+.merch-promo-list{list-style:none;padding:0;margin:0 0 30px;max-width:540px}
+.merch-promo-list li{position:relative;padding:11px 0 11px 28px;font-size:14px;line-height:1.55;color:#dfe5e8;border-top:1px solid #24242f}
+.merch-promo-list li:before{content:'✓';position:absolute;left:0;color:#00e0a6;font-weight:800}
+.merch-promo-list strong{color:#fff}
+.merch-promo .setup-cta{text-decoration:none}
+.merch-promo-status{font-size:12px;line-height:1.7;color:#a7adb6;max-width:500px;margin:16px 0 0}
+.merch-promo-shot{position:relative;margin:0;border-radius:8px;overflow:hidden;aspect-ratio:4/5;background:#101018}
+.merch-promo-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.merch-promo-logo{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:27%;aspect-ratio:4/3;border:2px dashed #00e0a6;border-radius:6px;background:#00e0a612;color:#00e0a6;display:flex;align-items:center;justify-content:center;text-align:center;font:900 clamp(17px,2.1vw,30px)/.92 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.merch-promo-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;font-size:11px;color:#dfe5e8;background:linear-gradient(0deg,#07070bee,#07070b00)}
+.merch-promo-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:64px;border-top:1px solid #24242f}
+.merch-promo-stats>div{padding:30px 26px 34px 0}
+.merch-promo-stats>div+div{border-left:1px solid #24242f;padding-left:26px}
+.merch-promo-stats strong{display:block;font:900 clamp(46px,5vw,72px)/.9 var(--display);color:#00e0a6;letter-spacing:-.01em;white-space:nowrap}
+.merch-promo-stats span{display:block;font-size:13px;line-height:1.55;color:#dfe5e8;margin-top:12px;max-width:230px}
+.merch-promo-range{position:relative;margin:0;height:340px}
+.merch-promo-range img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%}
+.merch-promo-range:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#07070b 0%,#07070bd9 34%,#07070b00 66%)}
+.merch-promo-range figcaption{position:absolute;z-index:1;left:0;right:0;top:50%;transform:translateY(-50%)}
+.merch-promo-range b{display:block;font:900 clamp(40px,4.6vw,64px)/.9 var(--display);text-transform:uppercase;color:#fff}
+.merch-promo-range small{display:block;font-size:14px;color:#dfe5e8;margin-top:12px}
+@media(max-width:1000px){.merch-promo-top{gap:30px}.merch-promo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.merch-promo-stats>div:nth-child(3){border-left:0;padding-left:0}.merch-promo-stats>div:nth-child(n+3){border-top:1px solid #24242f}}
+@media(max-width:650px){.merch-promo{padding-top:46px}.merch-promo-top{grid-template-columns:1fr;gap:30px}.merch-promo h2{font-size:clamp(58px,17vw,84px);margin:18px 0 18px}.merch-promo-lead{font-size:15px}.merch-promo-list li{font-size:13px}.merch-promo-shot{aspect-ratio:1/1}.merch-promo-shot img{object-position:50% 58%}.merch-promo-logo{width:30%;top:50%;font-size:22px}.merch-promo-stats{margin-top:38px}.merch-promo-stats>div{padding:22px 14px 24px 0}.merch-promo-stats>div+div{padding-left:14px}.merch-promo-stats strong{font-size:44px}.merch-promo-stats span{font-size:12px}.merch-promo-range{height:250px}.merch-promo-range img{object-position:88% 50%}.merch-promo-range:after{background:linear-gradient(90deg,#07070b 0%,#07070be6 42%,#07070b33 100%)}.merch-promo-range b{font-size:38px}.merch-promo-range small{font-size:12px;max-width:210px;line-height:1.5}}
+/* Pricing page panel */
+.merch-price-panel{position:relative;overflow:hidden}
+.merch-price-panel .merch-promo-tag{margin-bottom:12px}
+.merch-price-panel ul{margin:12px 0 18px;padding-left:20px;line-height:1.8}
+/* Organiser portal overview panel */
+.portal-merch-panel{position:relative;isolation:isolate;overflow:hidden;padding:0!important;background:#07070b!important;border:1px solid #00e0a6!important;color:#f4f6f8!important;min-height:250px;display:flex;align-items:center}
+.portal-merch-panel>img{position:absolute;inset:0 0 0 42%;width:58%;height:100%;object-fit:cover;object-position:70% 50%;z-index:-2}
+.portal-merch-panel:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07070b 40%,#07070bd9 56%,#07070b00 88%)}
+.portal-merch-copy{padding:28px 30px;max-width:600px}
+.portal-merch-tag{display:inline-block;font-weight:800;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#04140d;background:#00e0a6;border-radius:999px;padding:7px 12px}
+.portal-merch-panel h2{font:900 clamp(34px,4vw,52px)/.92 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:#fff!important;margin:14px 0 10px}
+.portal-merch-panel p{color:#dfe5e8!important;font-size:13px;line-height:1.65;margin:0 0 10px;max-width:500px}
+.portal-merch-panel .portal-merch-note{color:#a7adb6!important;font-size:12px;margin-bottom:16px}
+@media(max-width:700px){.portal-merch-panel>img{inset:0;width:100%;opacity:.3}.portal-merch-panel:after{background:linear-gradient(180deg,#07070b99,#07070bf2)}.portal-merch-copy{padding:22px 18px}}

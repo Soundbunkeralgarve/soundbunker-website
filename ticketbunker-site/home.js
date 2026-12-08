@@ -10,6 +10,7 @@ import {renderGygBox} from './gyg-box.js?v=20261121c';
 import {renderPartnerDirectory} from './partner-directory.js?v=20261123';
 import {saveNightToMyTrip,mountMyTrip,tourLink} from './night-planner.js?v=20261126-packages';
 import {openShare,eventLink} from './event-share.js?v=20261124-adventures';
+import {withHouseCards,houseBanner} from './house-ads.js?v=20261208';
 import {PARTY_TYPES,partyType,tripHref,eventTripState} from './home-trip-context.js?v=20261123-trip-flow';
 import {debounce,feedSearchUrl,createLatestLoader} from './live-search.js?v=20261123-live-search';
 import {activityProviderSearch} from './activity-search.js?v=20261124-adventures';
@@ -391,7 +392,7 @@ function renderHub(all,now){
  $('#city-filters').innerHTML=[['','All',list.length],...cats.map(k=>[k,discoveryCategories[k],counts[k]])].map(([k,l,n])=>`<button type="button" class="${k===hubCat?'active':''}" aria-pressed="${k===hubCat}" data-hub="${k}">${esc(l)} <small>${n}</small></button>`).join('');
  $('#city-filters').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{hubCat=b.dataset.hub;hubLimit=HUB_STEP;render();});
  const near=CITY_PAGES.filter(([slug,,c])=>c===pathCity.country&&slug!==pathCity.slug).slice(0,8);
- $('#city-grid').innerHTML=shown.length?shown.slice(0,hubLimit).map(i=>card(i)).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
+ $('#city-grid').innerHTML=shown.length?withHouseCards(shown.slice(0,hubLimit).map(i=>card(i)),{offset:1}).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
  if(location.hash==='#city-hub'&&!hubJumped&&shown.length){hubJumped=true;requestAnimationFrame(()=>box.scrollIntoView({block:'start'}));}
  $('#city-more').hidden=shown.length<=hubLimit;
  $('#city-more').textContent='Show more ('+(shown.length-hubLimit)+' left)';
@@ -516,7 +517,7 @@ function render(){
   const pending=feedLoading||!feedDone;
   $('#event-count').textContent=pending?(list.length?`${open} matches · updating…`:'Searching…'):list.length?`${open} on sale`:feedError?'Search unavailable':'No live listings yet';
   $('#results-grid').setAttribute('aria-busy',String(pending));
-  $('#results-grid').innerHTML=list.slice(0,limit).map(i=>card(i)).join('');
+  $('#results-grid').innerHTML=withHouseCards(list.slice(0,limit).map(i=>card(i))).join('');
   $('#results-more').hidden=list.length<=limit;
   const widen=[state.q&&[{q:''},'Any event name'],state.city&&state.country&&[{city:''},'All of '+countryName(state.country)],state.when!=='any'&&[{when:'any'},'Any date'],state.category&&[{category:''},'Everything'],[{country:'',city:''},'Everywhere']].filter(Boolean);
   $('#event-status').innerHTML=(loadError?'<p class="catalogue-status">Live listings are temporarily unavailable. <button type="button" id="retry-events">Try again</button></p>':'')+(pending?'<p class="catalogue-status">Searching current partner listings…</p>':feedError?'<p class="catalogue-status">Partner search is temporarily unavailable. <button type="button" id="retry-search">Try again</button></p>':list.length?'':`<div class="listing-empty"><h3>${esc(['Nothing listed',where&&'in '+where,whenLabel(),'yet.'].filter(Boolean).join(' '))}</h3><p>Try a wider search; we won’t change your place without asking.</p><div class="empty-actions">${widen.map(([v,l])=>`<button type="button" class="btn-quiet" data-widen='${esc(JSON.stringify(v))}'>${esc(l)}</button>`).join('')}</div></div>`);
@@ -558,8 +559,8 @@ function render(){
   if(real.length&&!folded)mountRail(section,real.map((i,n)=>card(i,{wide:n===0})));
  }
  // Adverts go only into slots that follow a rail on show, so two never sit together.
- const fillPromos=()=>{const ads=sponsoredAds(fillPromos).map(sponsoredHtml);let adAt=0;
-  host.querySelectorAll('[data-promo]').forEach(slot=>{const before=slot.previousElementSibling;slot.innerHTML=before&&!before.hidden?ads[adAt++]||'':'';});};
+ const fillPromos=()=>{const ads=sponsoredAds(fillPromos).map(sponsoredHtml);let adAt=0,houseAt=0;
+  host.querySelectorAll('[data-promo]').forEach(slot=>{const before=slot.previousElementSibling;slot.innerHTML=before&&!before.hidden?ads[adAt++]||(houseAt<2?houseBanner(houseAt++):''):'';});};
  fillPromos();
  const foldedRails=homeRails.filter(([k])=>document.getElementById('rail-'+k).classList.contains('rail-folded'));
  $('#rails-more').hidden=!foldedRails.length&&!moreRails;
