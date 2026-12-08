@@ -9,7 +9,7 @@ if(price&&qty){
   const p=Number(price.value)*100,n=Number(qty.value),plan=plans[planForCapacity(n)];
   const gross=p*n,fee=plan.eur,keep=gross-fee;
   $('#calc-price-out').textContent=eur(p);$('#calc-qty-out').textContent=n.toLocaleString('en-GB');
-  $('#calc-buyer').textContent=eur(p);$('#calc-keep').textContent=eur(keep);$('#calc-tb').textContent=eur(fee);$('#calc-plan').textContent=plan.label;
+  $('#calc-buyer').textContent=eur(p);$('#calc-keep').textContent=eur(keep);$('#calc-gross').textContent=eur(gross);$('#calc-sold').textContent=n.toLocaleString('en-GB');$('#calc-tb').textContent=eur(fee);$('#calc-plan').textContent=plan.label;
   const pct=v=>Math.max(0,v/gross*100).toFixed(2)+'%';
   $('#bar-keep').style.width=pct(keep);$('#bar-tb').style.width=pct(fee);
   $('#calc-keep').title=Math.round(keep/gross*1000)/10+'% of ticket sales';
