@@ -49,7 +49,17 @@ const CSS = `.mp{background:#0b0b12;border-bottom:1px solid #1f1f2b;color:#c3c8c
 .mp-in{display:flex;align-items:center;gap:6px 16px;padding:7px 0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.mp-in::-webkit-scrollbar{display:none}
 .mp-where{color:#f4f6f8;font-weight:800}.mp-where em{font-style:normal;color:#00e0a6}
 .mp-link,.mp-esim{background:none;border:0;padding:0;color:#c3c8cf;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mp-link:hover,.mp-esim:hover{color:#00e0a6}
-.mp-esim{margin-left:auto}.mp-msg{color:#ff4f9a}@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-esim{margin-left:0}}`;
+.mp-esim{margin-left:auto}.mp-msg{color:#ff4f9a}@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-esim{margin-left:0}}
+/* The Events / Flights / Hotels tiles sit right under this line, as one compact row. */
+.shop-home .big-four.bf-top{padding:10px 0 12px!important}.bf-top .bf4{min-height:0!important;height:104px!important;aspect-ratio:auto!important}
+.bf-top .bf4 small,.bf-top .bf4-tag{display:none!important}.bf-top .bf4 b{font-size:26px!important}
+@media(min-width:761px){.bf-top .bf4-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bf-top .bf4 b{font-size:22px!important}}`;
+
+// An Events tile for the visitor's place, to lead the row of travel tiles.
+export function eventsTile(place) {
+  const href = place ? '/' + place.slug + '#city-hub' : '/#discover';
+  return `<a class="bf4 bf4-events" href="${esc(href)}"><img loading="lazy" src="/assets/hero/live.jpg" alt=""><span class="bf4-tag">What’s on</span><b>Events</b><small>${place ? 'Everything on in ' + esc(place.name) : 'Gigs, shows and days out'}</small></a>`;
+}
 
 export function barHtml(place, {source = 'chosen'} = {}) {
   // One quiet line: where we are showing, and a way to change it. Everything else on the page
@@ -75,6 +85,12 @@ if (typeof document !== 'undefined') {
     let bar = document.querySelector('.mp');
     if (!bar) { bar = document.createElement('div'); bar.className = 'mp'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Your place'); document.querySelector('header')?.after(bar); }
     bar.innerHTML = barHtml(place, {source});
+    // Easy to navigate: the Events, Flights, Hotels, Holidays, Trains and Food tiles go straight under this line, above the hero.
+    const tiles = document.getElementById('big-four');
+    if (tiles && !tiles.classList.contains('bf-top')) {
+      tiles.classList.add('bf-top'); bar.after(tiles);
+      tiles.querySelector('.bf4-grid')?.insertAdjacentHTML('afterbegin', eventsTile(place));
+    }
     const msg = bar.querySelector('.mp-msg'), say = t => { msg.textContent = t; msg.hidden = !t; };
     bar.querySelector('[data-mp-exact]').onclick = () => {
       if (!navigator.geolocation) return say('This browser cannot share your location. Choose a place instead.');

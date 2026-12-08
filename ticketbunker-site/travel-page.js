@@ -3,7 +3,7 @@
 // hotels and packages open Trip.com with the dates already in. Nothing is priced that we don't have.
 import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-worldwide';
 import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js?v=20261208';
-import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-on';
+import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-opts';
 import {CITY_COORDS} from './city-coords.js?v=20261122';
 import {savedPlace, savedPoint} from './saved-place.js?v=20261208';
 import {allezUrl} from './travel-directory.js?v=20261208-paid2';
@@ -88,7 +88,7 @@ export function placeOptions(place, skip = '') {
 export function alsoCompare(slug, trip) {
   const m = slug && tripcomCity('', slug), place = slug && placeBySlug(slug);
   if (!place) return '';
-  const stay = {address: place.name + ', ' + place.country, checkin: trip.from, checkout: trip.to, adults: trip.adults};
+  const stay = {address: place.name + ', ' + place.country, checkin: trip.from, checkout: trip.to, adults: trip.adults, ...(trip.children ? {children: trip.children} : {})};
   const links = [m && ['Trip.com', tripcomHotelsUrl(m, trip)], ['Booking.com', allezUrl('booking', stay, 'hotels-also')], ['Expedia', allezUrl('expedia', stay, 'hotels-also')]].filter(l => l && l[1]);
   return links.length ? `<p class="tp-also">Compare the same stay on ${links.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="sponsored noopener noreferrer">${esc(name)} ↗</a>`).join('')}</p>` : '';
 }
@@ -128,7 +128,7 @@ function searchBox(kind, dates) {
   const guests = `<label>Guests<select name="adults">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
   const d = `<label>${kind === 'trains' ? 'Travel date' : 'Check-in'}<input name="from" type="date" value="${dates.depart}" min="${today()}"></label>${kind === 'trains' ? '' : `<label>Check-out<input name="to" type="date" value="${dates.back}"></label>`}`;
   const fields = {
-    hotels: `<label class="tp-wide">Where to?<input name="city" list="tp-cities" placeholder="Any city, e.g. Lisbon" autocomplete="off" required></label><datalist id="tp-cities">${cityOptions()}</datalist>${d}${guests}`,
+    hotels: `<label class="tp-wide">Where to?<input name="city" list="tp-cities" placeholder="Any city, e.g. Lisbon" autocomplete="off" required></label><datalist id="tp-cities">${cityOptions()}</datalist>${d}${guests.replace('>Guests<', '>Adults<')}<label>Children<select name="children">${[0, 1, 2, 3, 4].map(n => `<option>${n}</option>`).join('')}</select></label><label>Rooms<select name="rooms">${[1, 2, 3, 4].map(n => `<option>${n}</option>`).join('')}</select></label>`,
     packages: `<label>Flying from<select name="origin">${ORIGINS.map(c => `<option value="${c}">${esc(nameOf(c))}</option>`).join('')}</select></label><label class="tp-wide">Going to<input name="city" list="tp-cities" placeholder="e.g. Barcelona" autocomplete="off" required></label><datalist id="tp-cities">${cityOptions(true)}</datalist>${d}${guests}`,
     trains: `<label class="tp-wide">From<input name="a" placeholder="e.g. London" autocomplete="off" required></label><label class="tp-wide">To<input name="b" placeholder="e.g. Manchester" autocomplete="off" required></label>${d}<label>Region<select name="zone"><option value="uk">UK trains</option><option value="europe">Europe trains</option></select></label>`
   }[kind];
@@ -215,7 +215,7 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
 <div class="tp-grid"></div></div>`;
   const form = root.querySelector('[data-tp-search]'), grid = root.querySelector('.tp-grid'), mapBox = root.querySelector('[data-hotel-map]');
   wireSearch(root);
-  const stay = () => { const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2, currency: visitorCurrency()};
+  const stay = () => { const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2, children: Number(f.children?.value) || 0, rooms: Number(f.rooms?.value) || 1, currency: visitorCurrency()};
     if (!t.to) t.to = plusDays(t.from || today(), 2); return t; };
   const draw = () => { grid.innerHTML = HOTEL_CITIES.map(s => hotelCard(s, stay(), {onSite})).join(''); };
   form.addEventListener('change', draw); form.addEventListener('input', draw);
@@ -227,12 +227,13 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   form.querySelector('.tp-search-row').insertAdjacentHTML('beforeend', '<button type="button" class="hm-near" data-near-me>◎ Hotels near me</button>');
   form.insertAdjacentHTML('beforeend', '<p class="hm-msg" role="status" hidden></p>');
   const msg = form.querySelector('.hm-msg'), say = text => { msg.textContent = text; msg.hidden = !text; };
+  let shown = null;
   const show = (place, campaign, {jump = true} = {}) => {
-    const t = stay();
-    if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, currency: t.currency, campaign})) return say('Type a town or city to search.');
+    const t = stay(); shown = {place, campaign};
+    if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, children: t.children, rooms: t.rooms, currency: t.currency, campaign})) return say('Type a town or city to search.');
     // Under the map: the same stay on other booking sites, then everything else in that place.
     const slug = place.slug || (place.address ? '' : savedPlace()?.slug) || '';
-    withMoreCss(); mapBox.insertAdjacentHTML('beforeend', alsoCompare(slug, {from: t.from, to: t.to, adults: t.adults, currency: t.currency}) + placeOptions(placeBySlug(slug), 'hotels'));
+    withMoreCss(); mapBox.insertAdjacentHTML('beforeend', alsoCompare(slug, {from: t.from, to: t.to, adults: t.adults, children: t.children, rooms: t.rooms, currency: t.currency}) + placeOptions(placeBySlug(slug), 'hotels'));
     say('');
     if (jump === 'now') {
       // Land on the search and local results, once the page has settled and only if the visitor has not scrolled.
@@ -241,6 +242,8 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
       if (document.readyState === 'complete') setTimeout(land, 150); else addEventListener('load', () => setTimeout(land, 150), {once: true});
     } else if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
+  // Changing the dates, guests or rooms updates the map and the list for the place already showing.
+  form.addEventListener('change', e => { if (shown && e.target.name !== 'city') show(shown.place, shown.campaign, {jump: false}); });
   const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13, slug} : null; };
   form.addEventListener('submit', e => {
     e.preventDefault(); e.stopPropagation();
