@@ -1,6 +1,9 @@
 // Phones: the hero becomes an app-style cover — a full-bleed photo of the top pick with the
 // headline over it, a floating search card, and one swipe row of quick choices.
 const PHOTOS = ['/assets/hero/festival.jpg', '/assets/hero/live.jpg', '/assets/hero/club.jpg', '/assets/hero/boat.jpg'];
+// Hero film clips and their speed, matching the desktop hero (rave scenes run in slow motion).
+export const CLIPS = Object.freeze([['festival', 0.5], ['club', 0.5], ['live', 1], ['boat', 1], ['family', 1], ['travel', 1]]);
+const SCENE_SECONDS = 6;
 export const QUICK = Object.freeze([
   ['Near me', '#', 'near'], ['Gigs', '/?cat=music'], ['Festivals', '/?cat=festival'], ['Raves', '/?cat=club'], ['Theatre', '/?cat=shows'],
   ['Comedy', '/?cat=comedy'], ['Family', '/?cat=family'], ['Days out', '/?cat=daysout'], ['Flights', '/flights'], ['Hotels', '/hotels'], ['Deals', '/deals']
@@ -23,9 +26,26 @@ if (typeof document !== 'undefined' && matchMedia('(max-width:760px)').matches) 
     (copy.querySelector('.hero-place-note') || copy.querySelector('#destination-search'))?.after(chips);
     chips.querySelector('[data-mh="near"]')?.addEventListener('click', e => { e.preventDefault(); document.getElementById('ds-near')?.click(); });
     const imgs = [...cover.querySelectorAll('img')];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let at = 0;
-      setInterval(() => { imgs[at].classList.remove('on'); at = (at + 1) % imgs.length; imgs[at].classList.add('on'); }, 5200);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
+    if (!calm) {
+      // The same hero film as the desktop site, one clip after another (the lighter phone files).
+      // The photos stay underneath, so there is always a picture while a clip loads or if it fails.
+      const film = document.createElement('video');
+      film.className = 'mh-film'; film.muted = true; film.playsInline = true; film.preload = 'metadata';
+      film.setAttribute('muted', ''); film.setAttribute('playsinline', ''); film.setAttribute('aria-hidden', 'true');
+      let at = 0, photoTimer = 0;
+      const photos = () => { if (!photoTimer) { let p = 0; photoTimer = setInterval(() => { imgs[p].classList.remove('on'); p = (p + 1) % imgs.length; imgs[p].classList.add('on'); }, 5200); } };
+      const play = i => {
+        at = i % CLIPS.length; const [name, rate] = CLIPS[at];
+        film.classList.remove('on'); film.src = '/assets/hero/' + name + '-m.mp4'; film.defaultPlaybackRate = film.playbackRate = rate;
+        film.play().catch(() => { film.remove(); photos(); });
+      };
+      film.addEventListener('playing', () => { film.playbackRate = CLIPS[at][1]; film.classList.add('on'); });
+      film.addEventListener('timeupdate', () => { if (film.currentTime >= SCENE_SECONDS * CLIPS[at][1]) play(at + 1); });
+      film.addEventListener('ended', () => play(at + 1));
+      film.addEventListener('error', () => { film.remove(); photos(); });
+      document.addEventListener('visibilitychange', () => { if (!film.isConnected) return; document.hidden ? film.pause() : film.play().catch(() => {}); });
+      cover.prepend(film); play(0);
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
