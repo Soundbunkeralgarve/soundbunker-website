@@ -4,6 +4,7 @@ import {handleFlightQuotes} from './lib/flight-quotes.js';
 import {handleFlightDeals} from './lib/flight-deals.js';
 import {handleFoodDeals} from './lib/food-deals.js';
 import {handleKayakSearch} from './lib/kayak-service.js';
+import {handleWhere} from './lib/where.js';
 // The existing SoundBunker ticket service owns authentication, authorisation,
 // event inventory, QR signatures and payments. No service credentials reach this site.
 const UPSTREAM = 'https://www.soundbunker.pt';
@@ -71,6 +72,7 @@ export default async function handler(req, res) {
   if (endpoint === 'flight-deals') return handleFlightDeals(req, res);
   if (endpoint === 'food-deals') return handleFoodDeals(req, res);
   if (endpoint === 'kayak-search') return handleKayakSearch(req, res);
+  if (endpoint === 'where') return handleWhere(req, res);
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   res.setHeader('Content-Type','application/json; charset=utf-8');
   res.setHeader('X-Content-Type-Options','nosniff');

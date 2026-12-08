@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {closestPlace, placeLinks, shouldGoToPlace, barHtml} from '../my-place.js';
+import {whereFrom, handleWhere} from '../api/lib/where.js';
+
+test('the closest place we cover is found for a position, and nowhere is forced on far-away visitors', () => {
+  assert.equal(closestPlace(53.48, -2.24).slug, 'manchester');
+  assert.equal(closestPlace(38.72, -9.14).slug, 'lisbon');
+  assert.equal(closestPlace(40.71, -74.0), null, 'New York is not near any place we cover');
+  assert.equal(closestPlace('', ''), null); assert.equal(closestPlace(200, 0), null);
+});
+
+test('everything for a place is linked on our own pages, around the visitor when their exact position is known', () => {
+  const place = {slug: 'manchester', name: 'Manchester', country: 'GB'};
+  assert.deepEqual(placeLinks(place).map(l => l[0]), ['events', 'hotels', 'transfers', 'flights', 'food', 'around']);
+  assert.ok(placeLinks(place).every(l => l[2].startsWith('/')));
+  assert.equal(placeLinks(place)[1][2], '/hotels?city=Manchester&country=GB');
+  const near = placeLinks(place, {lat: 53.4801, lng: -2.2401});
+  assert.equal(near[1][1], 'Hotels near me');
+  assert.equal(near[1][2], '/hotels?lat=53.48010&lng=-2.24010&near=you&city=Manchester&country=GB');
+});
+
+test('only the plain homepage moves to the visitor’s place, never a search, a shared link or a crawler', () => {
+  assert.equal(shouldGoToPlace({pathname: '/'}), true);
+  assert.equal(shouldGoToPlace({pathname: '/', search: '?choose=1'}), false);
+  assert.equal(shouldGoToPlace({pathname: '/', search: '?q=oasis'}), false);
+  assert.equal(shouldGoToPlace({pathname: '/', hash: '#all-places'}), false);
+  assert.equal(shouldGoToPlace({pathname: '/hotels'}), false);
+  assert.equal(shouldGoToPlace({pathname: '/', agent: 'Mozilla/5.0 (compatible; Googlebot/2.1)'}), false);
+  assert.equal(shouldGoToPlace({pathname: '/', webdriver: true}), false);
+});
+
+test('the bar says whose place it is and offers exact location, another place and trip planning', () => {
+  const html = barHtml({slug: 'leeds', name: '<Leeds>', country: 'GB'}, {source: 'approx'});
+  assert.match(html, /Near you: <em>&lt;Leeds&gt;<\/em>/);
+  assert.match(html, /from your internet connection/);
+  assert.match(html, /Use my exact location/); assert.match(html, /Choose another place/);
+  assert.match(html, /Going somewhere else\? Let us help you plan/);
+  assert.doesNotMatch(barHtml({slug: 'leeds', name: 'Leeds', country: 'GB'}, {source: 'chosen'}), /Near you/);
+  assert.match(barHtml(null), /Where are you\?/);
+});
+
+test('the rough position comes only from the network headers, rounded, and is never cached', () => {
+  assert.deepEqual(whereFrom({'x-vercel-ip-latitude': '53.48123', 'x-vercel-ip-longitude': '-2.24567', 'x-vercel-ip-country': 'GB', 'x-forwarded-for': '1.2.3.4'}), {lat: 53.48, lng: -2.25, country: 'GB'});
+  assert.deepEqual(whereFrom({}), {}); assert.deepEqual(whereFrom({'x-vercel-ip-latitude': 'abc', 'x-vercel-ip-longitude': '1'}), {});
+  const res = {h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }};
+  handleWhere({method: 'GET', headers: {}}, res);
+  assert.equal(res.h['Cache-Control'], 'private, no-store'); assert.deepEqual(res.body, {});
+});
