@@ -78,11 +78,18 @@ export function lowerBackInches(productId,env=process.env){
  }
  return 0;
 }
+// Products in the standard range offer the same short list of colours and sizes to every
+// organiser. TB_MERCH_COLOURS / TB_MERCH_SIZES (comma-separated) replace the lists.
+export const STANDARD_COLOURS=Object.freeze(['Black','White','Navy','Athletic Heather','Sport Grey']);
+export const STANDARD_SIZES=Object.freeze(['S','M','L','XL','2XL']);
+const listed=(value,fallback)=>{const v=String(value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);return v.length?v:fallback;};
 export function catalogueProduct(catalogue,templates,env=process.env){
+ const standard=merchRange(env).some(r=>r.id===Number(catalogue.product.id));
+ const colours=listed(env.TB_MERCH_COLOURS,STANDARD_COLOURS),sizes=listed(env.TB_MERCH_SIZES,STANDARD_SIZES);
  const files=new Map((templates.printfiles||[]).map(x=>[x.printfile_id,x]));
  const mapping=new Map((templates.variant_printfiles||[]).map(x=>[x.variant_id,x.placements]));
  const lower=lowerBackInches(catalogue.product.id,env);
- const variants=(catalogue.variants||[]).filter(v=>v.in_stock===true).flatMap(v=>{
+ const variants=(catalogue.variants||[]).filter(v=>v.in_stock===true&&(!standard||(colours.includes(v.color)&&sizes.includes(v.size)))).sort((a,b)=>standard?colours.indexOf(a.color)-colours.indexOf(b.color)||sizes.indexOf(a.size)-sizes.indexOf(b.size):0).flatMap(v=>{
   const areas={};for(const side of PLACEMENTS){const file=files.get(mapping.get(v.id)?.[side]);if(file&&file.fill_mode==='fit'&&file.width>0&&file.height>0&&file.dpi>=150){
    areas[side]={width:file.width,height:file.height,dpi:file.dpi,printfileId:file.printfile_id};
    const inset=side==='back'?Math.round(lower*file.dpi):0;if(inset>0&&inset<file.height*.6)areas[side].topInset=inset;
