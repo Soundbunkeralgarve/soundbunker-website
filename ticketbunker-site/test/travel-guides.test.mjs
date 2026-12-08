@@ -12,9 +12,9 @@ const expediaOf = list=>list.find(p=>p.id==='expedia-hotels');
 test('hotel destinations infer countries, preserve accents and encode input as data',()=>{
   assert.equal(tripDestination('','Málaga').country,'ES');
   const u=new URL(expediaOf(directoryProviders('stay','PT','Lisbon & Sintra')).url);
-  assert.equal(u.searchParams.get('destination'),'Lisbon & Sintra, Portugal');
+  assert.equal(u.searchParams.get('address'),'Lisbon & Sintra, Portugal');
   assert.equal(tripDestination('xx','London\n').city,'London');
-  assert.equal(new URL(expediaOf(directoryProviders('stay','','London')).url).searchParams.get('destination'),'London, United Kingdom');
+  assert.equal(new URL(expediaOf(directoryProviders('stay','','London')).url).searchParams.get('address'),'London, United Kingdom');
 });
 test('shared travel searches work on native engines without Intl.DisplayNames',async()=>{
   const original=Intl.DisplayNames;
@@ -22,7 +22,7 @@ test('shared travel searches work on native engines without Intl.DisplayNames',a
     Intl.DisplayNames=undefined;
     const {tripDestination:destination,directoryProviders:providers}=await import('../travel-directory.js?without-display-names');
     assert.equal(destination('','London').search,'London, GB');
-    assert.equal(new URL(providers('stay','PT','Lisbon').find(p=>p.id==='expedia-hotels').url).searchParams.get('destination'),'Lisbon, PT');
+    assert.equal(new URL(providers('stay','PT','Lisbon').find(p=>p.id==='expedia-hotels').url).searchParams.get('address'),'Lisbon, PT');
   }finally{Intl.DisplayNames=original;}
 });
 test('dining adapts to countries without inventing a nationwide discount',()=>{
@@ -84,19 +84,22 @@ test('all destination guides are linked from the directory and discoverable in t
 });
 test('hotel and car searches open the provider on the chosen dates, guests and rooms',()=>{
   const trip={from:'2026-12-11',to:'2026-12-13',adults:'5',rooms:'2'};
-  const [expedia,booking]=directoryProviders('stay','PT','Lisbon',trip).filter(p=>p.commercial==='direct').map(p=>new URL(p.url));
-  assert.equal(expedia.searchParams.get('startDate'),'2026-12-11');assert.equal(expedia.searchParams.get('endDate'),'2026-12-13');
-  assert.equal(expedia.searchParams.get('rooms'),'2');assert.deepEqual(expedia.searchParams.getAll('adults'),['3','2'],'one adults value per room');
-  assert.equal(booking.hostname,'www.booking.com');assert.equal(booking.searchParams.get('ss'),'Lisbon, Portugal');
-  assert.equal(booking.searchParams.get('checkin'),'2026-12-11');assert.equal(booking.searchParams.get('group_adults'),'5');assert.equal(booking.searchParams.get('no_rooms'),'2');
-  const car=new URL(directoryProviders('car','PT','Lisbon',{from:'2026-12-11',to:'2026-12-14',pickup:'18:30',dropoff:'09:00'})[0].url);
-  assert.equal(car.pathname,'/carsearch');assert.equal(car.searchParams.get('d1'),'2026-12-11');assert.equal(car.searchParams.get('time1'),'0630PM');assert.equal(car.searchParams.get('time2'),'0900AM');
+  // Expedia and Booking.com are reached through Stay22's tracked links, so they earn too.
+  const [expedia,booking]=directoryProviders('stay','PT','Lisbon',trip).filter(p=>/stay22/.test(p.url)).map(p=>new URL(p.url));
+  assert.equal(expedia.origin+expedia.pathname,'https://www.stay22.com/allez/expedia');assert.equal(expedia.searchParams.get('aid'),'theticketbunker');
+  assert.equal(expedia.searchParams.get('checkin'),'2026-12-11');assert.equal(expedia.searchParams.get('checkout'),'2026-12-13');assert.equal(expedia.searchParams.get('adults'),'5');
+  assert.equal(booking.pathname,'/allez/booking');assert.equal(booking.searchParams.get('address'),'Lisbon, Portugal');
+  assert.equal(booking.searchParams.get('checkin'),'2026-12-11');assert.equal(booking.searchParams.get('adults'),'5');
+  assert.ok(directoryProviders('stay','PT','Lisbon',trip).every(p=>p.commercial==='affiliate'),'every hotel link earns');
+  const carEntry=directoryProviders('car','PT','Lisbon',{from:'2026-12-11',to:'2026-12-14',pickup:'18:30',dropoff:'09:00'})[0],car=new URL(carEntry.url);
+  assert.equal(carEntry.commercial,'affiliate');assert.equal(car.pathname,'/allez/expedia');assert.equal(car.searchParams.get('category'),'car');
+  assert.equal(car.searchParams.get('address'),'Lisbon, Portugal');assert.equal(car.searchParams.get('checkin'),'2026-12-11');assert.equal(car.searchParams.get('checkout'),'2026-12-14');
   // Bad input never reaches the provider.
   const bad=new URL(expediaOf(directoryProviders('stay','GB','London',{from:'2026-12-13',to:'2026-12-11',adults:'99',rooms:'x'})).url);
-  assert.equal(bad.searchParams.get('endDate'),null);assert.equal(bad.searchParams.get('adults'),null);
+  assert.equal(bad.searchParams.get('checkout'),null);assert.equal(bad.searchParams.get('adults'),null);
   assert.deepEqual(tripDates({from:'2026-12-11',to:'2026-12-13',adults:1,rooms:4}),{from:'2026-12-11',to:'2026-12-13',nights:2,adults:1,rooms:1,pickup:'',dropoff:''});
   assert.equal(tripSummary('stay',trip),'Fri 11 Dec → Sun 13 Dec · 2 nights · 5 adults · 2 rooms');
   assert.deepEqual(nextWeekend(new Date('2026-11-25T10:00:00Z')),{from:'2026-11-27',to:'2026-11-29'});
-  assert.equal(new URL(expediaOf(tripOptions('GB','London',{trip}).find(o=>o.kind==='stay').partners).url).searchParams.get('startDate'),'2026-12-11');
+  assert.equal(new URL(expediaOf(tripOptions('GB','London',{trip}).find(o=>o.kind==='stay').partners).url).searchParams.get('checkin'),'2026-12-11');
   for(const page of ['hotels','car-hire'])assert.match(read(page+'.html'),/name="from" type="date"[\s\S]*name="to" type="date"/);
 });
