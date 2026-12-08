@@ -12,7 +12,8 @@ export function createShopHandler({database=eventsDatabase,supplier=printful,str
  return async function handler(req,res){
   if(!['GET','POST'].includes(req.method))return json(res,{error:'Method not allowed'},405);
   try{
-   const db=database();
+   // Looked up only when needed, so the shop answers "nothing on sale" even before set-up.
+   let made;const db=new Proxy({},{get:(_,k)=>{made||=database();const v=made[k];return typeof v==='function'?v.bind(made):v;}});
    if(req.method==='GET'){
     if(req.query?.orders!==undefined){
      const user=await currentUser(req);if(!user)return json(res,{error:'Sign in to see your orders.'},401);

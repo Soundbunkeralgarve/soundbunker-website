@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {json,parseJson} from './lib/http.js';
 import {requireUser} from './lib/supabase-auth.js';
 import {ticketBunkerAdmin} from './lib/ticketbunker-commercial.js';
-import {MERCH_BUCKET,approvalStatus,merchError,printful,externalId} from './lib/ticketbunker-merch.js';
+import {MERCH_BUCKET,approvalStatus,merchError,printful,externalId,merchRange} from './lib/ticketbunker-merch.js';
 import {enqueue} from './lib/ticketbunker-merch-orders.js';
 import {ticketBunkerStripe} from './lib/ticketbunker-stripe.js';
 const uuid=x=>/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(String(x||''));
@@ -26,6 +26,11 @@ export function createAdminHandler({authenticate=requireUser,isAdmin=ticketBunke
     return json(res,{queue,orders,failedJobs:jobs});
    }
    const b=await parseJson(req);
+   // Proves the saved Printful token reaches the Ticket Bunker shop. Reads only; writes nothing.
+   if(b.action==='checkStore'){
+    try{const store=await supplier('/stores/19200103');return json(res,{ok:Number(store.id)===19200103,storeName:String(store.name||'').slice(0,80),storeType:String(store.type||'').slice(0,40),range:merchRange().map(r=>r.label)});}
+    catch(e){return json(res,{ok:false,reason:e.merch?e.message:'Printful could not be reached.',printfulStatus:e.supplierStatus||null});}
+   }
    if(b.action==='decide'){
     if(!uuid(b.artworkId)||!['approve','reject'].includes(b.decision))throw merchError('Choose approve or reject.');
     const reason=why(b.reason),to=b.decision==='approve'?'approved':'rejected';

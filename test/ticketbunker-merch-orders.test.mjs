@@ -231,6 +231,15 @@ test('team tools need admin access, a reason, and leave an audit trail',async()=
  assert.equal((await post({action:'refund',orderId:w.order().id,amountCents:500,reason:'Damaged item',clientKey:'ffffffff-ffff-4fff-8fff-ffffffffffff'})).refundStatus,'succeeded');
  assert.equal((await post({action:'pauseProduct',productId:P,reason:'Rights complaint received'})).saleState,'paused');assert.deepEqual((await storefront(w.db,E,ENV)).products,[]);
 });
+test('the shop answers before any set-up, and the team can check the Printful token without writing anything',async()=>{
+ let res=response();await createShopHandler({database:()=>{throw Error('Events database not configured');},env:{}})({method:'GET',query:{event:E},headers:{}},res);
+ assert.equal(res.statusCode,200);assert.deepEqual(res.body,{checkoutEnabled:false,products:[],countries:[]});
+ const calls=[];const admin=supplier=>createAdminHandler({authenticate:async()=>({user:{id:'a',email:'a@b.c',email_confirmed_at:'y'},admin:fakeDb()}),isAdmin:async()=>true,supplier});
+ res=response();await admin(async(p,o={})=>{calls.push((o.method||'GET')+' '+p);return {id:19200103,name:'Ticket Bunker',type:'native'};})({method:'POST',headers:{},body:{action:'checkStore'}},res);
+ assert.equal(res.body.ok,true);assert.equal(res.body.storeName,'Ticket Bunker');assert.deepEqual(calls,['GET /stores/19200103']);
+ res=response();await admin(async()=>{throw merchError('Printful is temporarily unavailable. Please try again.',503,{supplierStatus:403});})({method:'POST',headers:{},body:{action:'checkStore'}},res);
+ assert.deepEqual([res.body.ok,res.body.printfulStatus],[false,403]);
+});
 test('buyer emails are plain, name the items and never promise a date we do not have',()=>{
  const order={id:'o1',name:'Alex Buyer',total_cents:3492,currency:'eur',latest_delivery_date:'2026-12-20',items:[{quantity:1,title:'Event tee',colour:'White',size:'M'}]};
  assert.match(buyerEmail('accepted',order).text,/1 × Event tee \(White, M\)[\s\S]*20 December 2026/);
