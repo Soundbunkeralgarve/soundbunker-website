@@ -21,7 +21,7 @@ export function createSyncHandler({database=eventsDatabase,supplier=printful,sen
    }
    if(req.method!=='GET')return json(res,{error:'Method not allowed'},405);
    if(!same(String(req.headers.authorization||'').replace(/^Bearer /,''),env.CRON_SECRET||''))return json(res,{error:'Not authorised'},401);
-   if(!env.TB_MERCH_PRINTFUL_TOKEN)return json(res,{status:'disabled'});
+   if(!env.TB_MERCH_PRINTFUL_TOKEN&&env.TB_MERCH_SHARE_ACCOUNT_TOKEN!=='true')return json(res,{status:'disabled'});
    const db=database();
    const checked=await reconcile(db);
    const worked=await processJobs(db,{supplier,sendEmail,loadFx,origin:ticketBunkerOrigin,env});

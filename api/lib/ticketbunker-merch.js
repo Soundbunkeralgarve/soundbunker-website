@@ -34,9 +34,13 @@ export const merchSalesEnabled=(env=process.env)=>merchFeeEnabled(env)&&env.TB_M
 /* ---------- Printful ---------- */
 const storeChecks=new Map();
 function credentials(env){
- const token=env.TB_MERCH_PRINTFUL_TOKEN,store=env.TB_MERCH_PRINTFUL_STORE_ID;
- // Only the dedicated store, and never the token used by the Crude City or SoundBunker shops.
- if(!token||String(store)!==String(TICKET_BUNKER_STORE_ID)||token===env.PRINTFUL_TOKEN)throw merchError('Merch fulfilment is being configured. Your drafts are safe.',503);
+ // Owner decision 8 Dec 2026: Ticket Bunker is a separate shop inside the same SoundBunker
+ // Printful account. With TB_MERCH_SHARE_ACCOUNT_TOKEN=true the account's existing token is
+ // used, but every call is still addressed to the Ticket Bunker store and nothing is written
+ // until Printful confirms that token can reach it. A token limited to another shop fails that check.
+ const shared=env.TB_MERCH_SHARE_ACCOUNT_TOKEN==='true',own=env.TB_MERCH_PRINTFUL_TOKEN;
+ const token=own||(shared?env.PRINTFUL_TOKEN:''),store=env.TB_MERCH_PRINTFUL_STORE_ID;
+ if(!token||String(store)!==String(TICKET_BUNKER_STORE_ID)||(!shared&&token===env.PRINTFUL_TOKEN))throw merchError('Merch fulfilment is being configured. Your drafts are safe.',503);
  return {token,store:String(store)};
 }
 async function call(path,{method='GET',body,fetcher=fetch,env=process.env}={}){

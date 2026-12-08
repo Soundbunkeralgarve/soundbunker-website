@@ -96,7 +96,8 @@ Both deployments are needed: the shared API (repository root, project `soundbunk
 
 | Setting | What it is |
 | --- | --- |
-| `TB_MERCH_PRINTFUL_TOKEN` | Token limited to the Ticket Bunker store. Does not exist yet. |
+| `TB_MERCH_SHARE_ACCOUNT_TOKEN` | `true` to use the SoundBunker Printful account's existing token (`PRINTFUL_TOKEN`) for the separate Ticket Bunker store. Owner's choice, 8 Dec 2026. Works only if that token covers the whole account; calls are still sent to store 19200103 and checked first. |
+| `TB_MERCH_PRINTFUL_TOKEN` | Optional alternative: a token limited to the Ticket Bunker store. Used instead of the shared one when set. |
 | `TB_MERCH_PRINTFUL_STORE_ID` | `19200103` (any other value is refused) |
 | `TB_MERCH_RANGE` | `tee:ID,hoodie:ID,cap:ID` once each blank is checked with Printful |
 | `TB_MERCH_LOWER_BACK` | `hoodieID:inches`, e.g. `146:4.5` |

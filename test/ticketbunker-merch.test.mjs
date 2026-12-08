@@ -119,6 +119,16 @@ test('nothing is written to Printful until the token is proven to belong to stor
  for(const env of [{...STORE,TB_MERCH_PRINTFUL_STORE_ID:'555'},{...STORE,PRINTFUL_TOKEN:'dedicated'}])await assert.rejects(printful('/products/1',{env,fetcher:()=>{called=true;}}),/being configured/);
  assert.equal(called,false);
 });
+test('the shared account token is used only when switched on, and still only for the Ticket Bunker store',async()=>{
+ forgetStoreChecks();let called=false;
+ await assert.rejects(printful('/products/1',{env:{PRINTFUL_TOKEN:'account',TB_MERCH_PRINTFUL_STORE_ID:'19200103'},fetcher:()=>{called=true;}}),/being configured/);assert.equal(called,false);
+ const env={PRINTFUL_TOKEN:'account',PRINTFUL_STORE_ID:'555',TB_MERCH_PRINTFUL_STORE_ID:'19200103',TB_MERCH_SHARE_ACCOUNT_TOKEN:'true'},seen=[];
+ await printful('/orders',{method:'POST',body:{},env,fetcher:async(u,o)=>{seen.push([o.method,u.replace('https://api.printful.com',''),o.headers['X-PF-Store-Id'],o.headers.authorization]);return reply({id:19200103});}});
+ assert.deepEqual(seen,[['GET','/stores/19200103','19200103','Bearer account'],['POST','/orders','19200103','Bearer account']]);
+ // A token that can only see another shop cannot be used.
+ forgetStoreChecks();let wrote=false;
+ await assert.rejects(printful('/orders',{method:'POST',body:{},env,fetcher:async(u,o)=>{if(o.method==='POST')wrote=true;return {ok:false,status:403};}}));assert.equal(wrote,false);
+});
 test('a write with no answer is marked uncertain so the caller looks before retrying',async()=>{
  forgetStoreChecks();let n=0;
  const error=await printful('/orders',{method:'POST',body:{},env:STORE,fetcher:async()=>{if(n++===0)return reply({id:19200103});throw Error('timeout');}}).catch(e=>e);
