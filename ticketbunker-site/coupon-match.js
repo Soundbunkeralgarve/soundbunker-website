@@ -47,8 +47,9 @@ if (typeof document !== 'undefined') {
     if (!offer) return;
     article.dataset.coupon = offer.id;
     article.querySelector('.card-media, .hs-art')?.insertAdjacentHTML('beforeend', '<span class="coupon-badge">Coupon code</span>');
+    if (article.matches?.('a.partner-book')) article.insertAdjacentHTML('afterend', '<span class="partner-coupon">You have a coupon code for this seller. We show it when you tap Book.</span>');
   };
-  const scan = () => document.querySelectorAll('.listing-card[data-seller]:not([data-coupon-checked]), .hs-ticket[data-seller]:not([data-coupon-checked])').forEach(tag);
+  const scan = () => document.querySelectorAll('.listing-card[data-seller]:not([data-coupon-checked]), .hs-ticket[data-seller]:not([data-coupon-checked]), a.partner-book[data-seller]:not([data-coupon-checked])').forEach(tag);
   new MutationObserver(scan).observe(document.body, {childList: true, subtree: true});
   scan();
 
@@ -85,7 +86,9 @@ if (typeof document !== 'undefined') {
 
   // "Get tickets" on a card with a coupon: show the code first, at most once per offer per visit.
   document.addEventListener('click', async e => {
-    const link = e.target.closest('.listing-card[data-coupon] a.tcard, a.hs-ticket[data-coupon]');
+    const link = e.target.closest('.listing-card[data-coupon] a.tcard, a.hs-ticket[data-coupon], a.partner-book[data-coupon]');
+    // A card that opens our own details page keeps its badge; the code shows at the Book button there.
+    if (link?.origin && typeof location !== 'undefined' && link.origin === location.origin) return;
     if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
     const article = link.closest('.listing-card') || link, seen = 'tb-coupon-seen-' + article.dataset.coupon;
     try { if (sessionStorage.getItem(seen)) return; sessionStorage.setItem(seen, '1'); } catch { /* still show it */ }

@@ -102,3 +102,11 @@ test('city pages render the weekend cards before JavaScript and the homepage car
   for (const city of CITY_PAGES) assert.match(cityHtml(shell, city, []), /id="weekend" aria-labelledby="weekend-h"><div class="wrap" data-weekend><div class="section-head">[\s\S]*www\.trip\.com\/hotels\/list\?city=\d+/, city[0]);
   assert.match(read('home.js'), /renderWeekend\(/);
 });
+
+test('Trip.com links carry pounds or euros only when the page knows the visitor currency', () => {
+  const m = tripcomCity('', 'barcelona'), trip = {from: '2027-01-15', to: '2027-01-18', adults: 2};
+  assert.doesNotMatch(tripcomHotelsUrl(m, trip), /curr=/);
+  assert.match(tripcomHotelsUrl(m, {...trip, currency: 'gbp'}), /locale=en-GB&curr=GBP&Allianceid=/);
+  assert.match(tripcomPackageUrl(m, {...trip, currency: 'eur'}, 'LON'), /locale=en-GB&curr=EUR&Allianceid=/);
+  assert.doesNotMatch(tripcomHotelsUrl(m, {...trip, currency: 'usd<'}), /curr=/);
+});

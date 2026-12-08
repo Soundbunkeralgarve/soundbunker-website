@@ -2,7 +2,9 @@
 // Fares are real recently found prices (Travelpayouts) and food deals are live Viator products;
 // hotels and packages open Trip.com with the dates already in. Nothing is priced that we don't have.
 import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-worldwide';
-import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js';
+import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js?v=20261208';
+import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-on';
+import {CITY_COORDS} from './city-coords.js?v=20261122';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // IATA city code → our city photo (assets/city-photos/pdf/<slug>.jpg).
@@ -20,6 +22,10 @@ export const ORIGINS = Object.freeze(['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA', 
 const ZONE_ORIGIN = {'Europe/London': 'LON', 'Europe/Dublin': 'DUB', 'Europe/Lisbon': 'LIS', 'Europe/Madrid': 'MAD', 'Europe/Paris': 'PAR', 'Europe/Amsterdam': 'AMS'};
 const day = iso => new Intl.DateTimeFormat('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}).format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 const money = (n, cur) => new Intl.NumberFormat('en-GB', {style: 'currency', currency: String(cur || 'gbp').toUpperCase(), maximumFractionDigits: 0}).format(n);
+// Pounds for visitors in the UK, euros for the rest of Europe; elsewhere Trip.com decides.
+export const visitorCurrency = (zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })()) =>
+  ['Europe/London', 'Europe/Belfast', 'Europe/Jersey', 'Europe/Guernsey', 'Europe/Isle_of_Man'].includes(zone) ? 'gbp' : /^(Europe|Atlantic\/(Madeira|Azores|Canary))\//.test(zone + '/') ? 'eur' : '';
+const nights = n => n + (n === 1 ? ' night' : ' nights');
 const track = url => { for (const [k, v] of Object.entries(TRIPCOM)) url.searchParams.set(k, v); return url.href; };
 
 // Trip.com flight results for a route and dates (checked 26 Nov 2026: opens the filled search).
@@ -43,10 +49,10 @@ export function flightCard(d, from) {
 export function packageCard(d, from) {
   const slug = CODE_SLUG[d.city], m = slug && tripcomCity('', slug);
   if (!m) return '';
-  const trip = {from: d.departAt.slice(0, 10), to: (d.returnAt || '').slice(0, 10), adults: 2};
+  const trip = {from: d.departAt.slice(0, 10), to: (d.returnAt || '').slice(0, 10), adults: 2, currency: d.currency};
   if (!trip.to) return '';
   return `<article class="tp-card">${photo(d.city)}<div class="tp-body"><span class="tp-tag">Flight + Hotel · ${esc(day(trip.from))} – ${esc(day(trip.to))}</span>
-<h3>${esc(nameOf(d.city))}</h3><p>Fly from ${esc(nameOf(from))} and stay ${Math.round((Date.parse(trip.to) - Date.parse(trip.from)) / 864e5)} nights.</p>
+<h3>${esc(nameOf(d.city))}</h3><p>Fly from ${esc(nameOf(from))} and stay ${nights(Math.round((Date.parse(trip.to) - Date.parse(trip.from)) / 864e5))}.</p>
 <div class="tp-price"><b>${esc(money(d.price, d.currency))}</b><small>flights from, return per adult · hotel priced on Trip.com</small></div>
 <div class="tp-actions"><a class="tp-go" href="${esc(tripcomPackageUrl(m, trip, from))}" target="_blank" rel="sponsored noopener">Flight + Hotel on Trip.com ↗</a>
 <a class="tp-alt" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">Hotel only</a></div></div></article>`;
@@ -55,13 +61,13 @@ export function packageCard(d, from) {
 export const HOTEL_CITIES = Object.freeze(['london', 'manchester', 'edinburgh', 'glasgow', 'liverpool', 'birmingham', 'dublin', 'lisbon', 'porto', 'algarve', 'madeira',
   'barcelona', 'madrid', 'seville', 'malaga', 'ibiza', 'mallorca', 'paris', 'amsterdam', 'brussels', 'berlin', 'rome', 'milan', 'prague', 'budapest', 'vienna',
   'copenhagen', 'athens']);
-export function hotelCard(slug, trip) {
+export function hotelCard(slug, trip, {onSite = false} = {}) {
   const m = tripcomCity('', slug);
   if (!m) return '';
   const name = m.name.replace(/\b\w/g, c => c.toUpperCase());
   return `<article class="tp-card tp-hotel"><img src="/assets/city-photos/pdf/${slug}.jpg" alt="" loading="lazy"><div class="tp-body"><span class="tp-tag">Hotels · ${esc(day(trip.from))} – ${esc(day(trip.to))} · ${trip.adults} adult${trip.adults > 1 ? 's' : ''}</span>
 <h3>${esc(name)}</h3><p>Hotels, apartments and stays across ${esc(name)}, with live prices for your dates.</p>
-<div class="tp-actions"><a class="tp-go" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">See hotels on Trip.com ↗</a>
+<div class="tp-actions">${onSite ? `<button type="button" class="tp-go" data-map-city="${esc(slug)}">See hotels &amp; prices</button><a class="tp-alt" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">Trip.com ↗</a>` : `<a class="tp-go" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">See hotels on Trip.com ↗</a>`}
 ${m.airport && m.airport !== 'LON' ? `<a class="tp-alt" href="${esc(tripcomPackageUrl(m, trip, 'LON'))}" target="_blank" rel="sponsored noopener">Add flights</a>` : ''}</div></div></article>`;
 }
 
@@ -96,7 +102,7 @@ function wireSearch(root) {
     const form = e.target.closest('[data-tp-search]'); if (!form) return;
     e.preventDefault();
     const f = form.elements, kind = form.dataset.tpSearch;
-    const trip = {from: f.from.value || today(), to: f.to?.value || '', adults: Number(f.adults?.value) || 2};
+    const trip = {from: f.from.value || today(), to: f.to?.value || '', adults: Number(f.adults?.value) || 2, currency: visitorCurrency()};
     if (trip.to && trip.to <= trip.from) trip.to = plusDays(trip.from, 2);
     if (!trip.to) trip.to = plusDays(trip.from, 2);
     if (kind === 'trains') {
@@ -162,21 +168,49 @@ ${kind === 'packages' ? searchBox('packages', initialFlightDates({})) : ''}<div 
 }
 
 function mountHotels(root) {
-  const dates = initialFlightDates({});
-  const trip = {from: dates.depart, to: dates.back, adults: 2};
+  const dates = initialFlightDates({}), onSite = hotelMapOn();
   root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">Hotels by city</span><h2>Where are you <em>staying?</em></h2></div>
-<p>Pick your dates once and every city below opens Trip.com with live hotel prices for that stay.</p></div>
-${searchBox('hotels', dates)}<span class="tp-sub">Or pick a popular city: prices for the dates above</span>
+<p>${onSite ? 'Search any town or city and compare places to stay with live prices, right here. You only leave to book and pay with the provider you pick.' : 'Pick your dates once and every city below opens Trip.com with live hotel prices for that stay.'}</p></div>
+${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or pick a popular city: prices for the dates above</span>
 <div class="tp-grid"></div></div>`;
-  const form = root.querySelector('[data-tp-search]'), grid = root.querySelector('.tp-grid');
+  const form = root.querySelector('[data-tp-search]'), grid = root.querySelector('.tp-grid'), mapBox = root.querySelector('[data-hotel-map]');
   wireSearch(root);
-  const draw = () => {
-    const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2};
-    if (!t.to) { const d = new Date(Date.parse(t.from) + 2 * 864e5); t.to = d.toISOString().slice(0, 10); }
-    grid.innerHTML = HOTEL_CITIES.map(s => hotelCard(s, t)).join('');
-  };
+  const stay = () => { const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2, currency: visitorCurrency()};
+    if (!t.to) t.to = plusDays(t.from || today(), 2); return t; };
+  const draw = () => { grid.innerHTML = HOTEL_CITIES.map(s => hotelCard(s, stay(), {onSite})).join(''); };
   form.addEventListener('change', draw); form.addEventListener('input', draw);
   draw();
+  if (!onSite) return;
+  // Results on our own page: the search and the city cards draw the live map instead of leaving.
+  form.querySelector('.tp-go').textContent = 'Search hotels';
+  form.querySelector('.tp-search-note').textContent = 'Results show here with live prices. You book and pay with the provider you choose.';
+  form.querySelector('.tp-search-row').insertAdjacentHTML('beforeend', '<button type="button" class="hm-near" data-near-me>◎ Hotels near me</button>');
+  form.insertAdjacentHTML('beforeend', '<p class="hm-msg" role="status" hidden></p>');
+  const msg = form.querySelector('.hm-msg'), say = text => { msg.textContent = text; msg.hidden = !text; };
+  const show = (place, campaign) => {
+    const t = stay();
+    if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, currency: t.currency, campaign})) return say('Type a town or city to search.');
+    say(''); mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13} : null; };
+  form.addEventListener('submit', e => {
+    e.preventDefault(); e.stopPropagation();
+    const typed = form.elements.city.value.trim(), slug = slugFor(typed);
+    show((slug && cityPlace(slug)) || {address: typed, label: typed, zoom: 13}, 'hotels-search');
+  });
+  root.addEventListener('click', e => {
+    const city = e.target.closest('[data-map-city]');
+    if (city) { const place = cityPlace(city.dataset.mapCity); if (place) { form.elements.city.value = place.label; show(place, 'hotels-city'); } return; }
+    if (!e.target.closest('[data-near-me]')) return;
+    if (!navigator.geolocation) return say('This browser cannot share your location. Type a town or city instead.');
+    say('Finding where you are…');
+    navigator.geolocation.getCurrentPosition(p => show({lat: p.coords.latitude, lng: p.coords.longitude, label: 'you', zoom: 14}, 'hotels-near-me'),
+      () => say('We could not get your location. Type a town or city instead.'), {timeout: 10000, maximumAge: 300000});
+  });
+  // Arriving from an event or city page: /hotels?city=Leeds, or ?lat=&lng=&near=<venue>.
+  const q = new URLSearchParams(location.search), lat = q.get('lat'), lng = q.get('lng'), city = (q.get('city') || '').trim();
+  if (lat && lng) show({lat, lng, label: (q.get('near') || '').slice(0, 80) || 'your event', zoom: 15}, 'hotels-venue');
+  else if (city) { form.elements.city.value = city; const slug = slugFor(city); show((slug && cityPlace(slug)) || {address: [city, q.get('country') || ''].filter(Boolean).join(', '), label: city, zoom: 13}, 'hotels-link'); }
 }
 
 // The cities api/lib/food-deals.js can search (Viator destinations).
