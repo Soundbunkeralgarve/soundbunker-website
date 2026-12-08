@@ -27,7 +27,9 @@ export function stayMapSrc({aid = STAY22_AID, lat, lng, address = '', checkin = 
   if (cur === 'GBP' || cur === 'EUR') p.set('currency', cur);
   p.set('campaign', String(campaign).toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 40) || 'hotels');
   p.set('zoom', String(whole(zoom, 3, 18, 13)));
-  for (const [k, v] of Object.entries({ljs: 'en', mapstyle: 'dark', maincolor: '00e0a6', viewmode: view || (wide ? 'all' : 'map'), listviewexpand: String(view ? false : !!wide), scroll: 'disabled'})) p.set(k, v);
+  for (const [k, v] of Object.entries({ljs: 'en', mapstyle: 'dark', maincolor: '00e0a6', viewmode: view || (wide ? 'all' : 'map'), scroll: 'disabled'})) p.set(k, v);
+  // Only ever sent as true: listviewexpand=false makes Stay22's list view come up empty (seen live, 8 Dec 2026).
+  if (!view && wide) p.set('listviewexpand', 'true');
   return 'https://www.stay22.com/embed/gm?' + p;
 }
 
@@ -52,7 +54,7 @@ export function showHotelMap(box, {label = '', ...search} = {}, {doc = document,
   const stay = search.checkin && search.checkout ? `${search.checkin} to ${search.checkout} · ` : '';
   const place = esc(label || 'your search');
   box.innerHTML = `<div class="hm"><div class="hm-head"><h3>Places to stay near <em>${place}</em></h3><p>${esc(stay)}${esc(String(whole(search.adults, 1, 30, 2)))} adults${whole(search.children, 1, 8, 0) ? ' · ' + whole(search.children, 1, 8, 0) + (whole(search.children, 1, 8, 0) === 1 ? ' child' : ' children') : ''} · ${whole(search.rooms, 1, 8, 1)} ${whole(search.rooms, 1, 8, 1) === 1 ? 'room' : 'rooms'}</p></div>
-<iframe class="hm-frame hm-map" title="Map of places to stay near ${place}, with current prices" src="${esc(src)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="geolocation 'none'"></iframe>
+<iframe class="hm-frame hm-map" title="Map of places to stay near ${place}, with current prices" src="${esc(src)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="geolocation 'none'"></iframe>
 <h4 class="hm-list-h">Hotels and places to stay near ${place}</h4>
 <iframe class="hm-frame hm-list" title="List of hotels and places to stay near ${place}, with photos, ratings and current prices" src="${esc(list)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="geolocation 'none'"></iframe>
 <p class="hm-note">Set your dates, guests and rooms above first: the prices below are for exactly those. Then open a place to finish the booking and pay with that provider (Booking.com, Expedia, Vrbo or the one named). They confirm the final price before you pay. TicketBunker may earn commission. Map and list by Stay22.</p></div>`;
