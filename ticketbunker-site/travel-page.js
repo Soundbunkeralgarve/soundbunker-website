@@ -192,7 +192,7 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   const show = (place, campaign, {jump = true} = {}) => {
     const t = stay();
     if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, currency: t.currency, campaign})) return say('Type a town or city to search.');
-    say(''); if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
+    say(''); if (jump === 'now') form.scrollIntoView({block: 'start'}); else if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
   const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13} : null; };
   form.addEventListener('submit', e => {
@@ -224,7 +224,7 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
     const mine = savedPlace(), at = savedPoint(), c = mine && CITY_COORDS[mine.slug];
     if (mine && c) {
       form.elements.city.value = mine.name;
-      show(at ? {lat: at.lat, lng: at.lng, label: 'you', zoom: 14} : {lat: c[0], lng: c[1], label: mine.name, zoom: 13}, 'hotels-my-place', {jump: false});
+      show(at ? {lat: at.lat, lng: at.lng, label: 'you', zoom: 14} : {lat: c[0], lng: c[1], label: mine.name, zoom: 13}, 'hotels-my-place', {jump: location.hash ? false : 'now'});
     }
   }
 }
