@@ -6,6 +6,8 @@ import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUr
 import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-on';
 import {CITY_COORDS} from './city-coords.js?v=20261122';
 import {savedPlace, savedPoint} from './saved-place.js?v=20261208';
+import {allezUrl} from './travel-directory.js?v=20261208-paid2';
+import {CITY_PAGES} from './city-places.js?v=20261122';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // IATA city code → our city photo (assets/city-photos/pdf/<slug>.jpg).
@@ -58,6 +60,41 @@ export function packageCard(d, from) {
 <div class="tp-actions"><a class="tp-go" href="${esc(tripcomPackageUrl(m, trip, from))}" target="_blank" rel="sponsored noopener">Flight + Hotel on Trip.com ↗</a>
 <a class="tp-alt" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">Hotel only</a></div></div></article>`;
 }
+
+// Everything else for a place, listed under each block so nobody has to hunt for it.
+const MORE_CSS = `.tp-more{margin:26px 0 6px}.tp-more-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.tp-more-row a{display:block;padding:14px 16px;border-radius:16px;background:#101018;border:1px solid #2c2c3a;color:#f4f6f8;text-decoration:none}
+.tp-more-row a:hover{border-color:#00e0a6}.tp-more-row b{display:block;font:800 19px/1.1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
+.tp-more-row small{display:block;margin-top:4px;color:#a7adb6;font:500 13px 'DM Sans',Arial,sans-serif}.tp-also{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0;color:#a7adb6;font:600 14px 'DM Sans',Arial,sans-serif}
+.tp-also a{border-radius:999px;border:1px solid #2c2c3a;color:#f4f6f8;padding:9px 14px;text-decoration:none;font-weight:700}.tp-also a:hover{border-color:#00e0a6;color:#00e0a6}
+@media(max-width:560px){.tp-more-row{grid-template-columns:1fr 1fr}.tp-more-row a{padding:12px}}`;
+const placeBySlug = slug => { const row = CITY_PAGES.find(([s]) => s === slug); return row ? {slug: row[0], name: row[1].replace(/^the /, ''), country: row[2]} : null; };
+export function placeOptions(place, skip = '') {
+  if (!place) return '';
+  const where = new URLSearchParams({city: place.name, country: place.country});
+  const links = [
+    ['events', 'Events', 'Everything on', '/' + place.slug + '#city-hub'],
+    ['hotels', 'Hotels', 'Live prices on the map', '/hotels?' + where],
+    ['flights', 'Flights', 'Real fares from here', '/flights?' + new URLSearchParams({from: place.name}) + '#flights'],
+    ['transfers', 'Taxis, limos & transfers', 'Private rides, helicopters, boats', '/vip-transfers?' + where],
+    ['food', 'Food & drink', 'Tours, tastings and tables', '/restaurants?' + where],
+    ['cars', 'Car hire', 'Compare cars and prices', '/car-hire?' + where],
+    ['trains', 'Trains', 'UK and Europe rail', '/trains'],
+    ['around', 'Get around', 'Stops, routes and taxis', '/get-around?' + new URLSearchParams({city: place.slug})]
+  ].filter(l => l[0] !== skip);
+  return `<nav class="tp-more" aria-label="Everything else in ${esc(place.name)}"><span class="tp-sub">Everything else in ${esc(place.name)}</span><div class="tp-more-row">${links.map(([kind, label, note, url]) => `<a href="${esc(url)}" data-more="${kind}"><b>${esc(label)}</b><small>${esc(note)}</small></a>`).join('')}</div></nav>`;
+}
+// Other places to book the same stay, all tracked: Trip.com, Booking.com and Expedia.
+export function alsoCompare(slug, trip) {
+  const m = slug && tripcomCity('', slug), place = slug && placeBySlug(slug);
+  if (!place) return '';
+  const stay = {address: place.name + ', ' + place.country, checkin: trip.from, checkout: trip.to, adults: trip.adults};
+  const links = [m && ['Trip.com', tripcomHotelsUrl(m, trip)], ['Booking.com', allezUrl('booking', stay, 'hotels-also')], ['Expedia', allezUrl('expedia', stay, 'hotels-also')]].filter(l => l && l[1]);
+  return links.length ? `<p class="tp-also">Compare the same stay on ${links.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="sponsored noopener noreferrer">${esc(name)} ↗</a>`).join('')}</p>` : '';
+}
+// Adds the list for the visitor's own place to the end of a block (flights, city breaks, food, trains).
+const addMore = (root, skip) => { const html = placeOptions(savedPlace(), skip); if (!html) return; withMoreCss(); root.querySelector('.tp-more')?.remove(); root.querySelector('.wrap')?.insertAdjacentHTML('beforeend', html); };
+const withMoreCss = () => { if (typeof document !== 'undefined' && !document.getElementById('tp-more-css')) { const s = document.createElement('style'); s.id = 'tp-more-css'; s.textContent = MORE_CSS; document.head.append(s); } };
 
 export const HOTEL_CITIES = Object.freeze(['london', 'manchester', 'edinburgh', 'glasgow', 'liverpool', 'birmingham', 'dublin', 'lisbon', 'porto', 'algarve', 'madeira',
   'barcelona', 'madrid', 'seville', 'malaga', 'ibiza', 'mallorca', 'paris', 'amsterdam', 'brussels', 'berlin', 'rome', 'milan', 'prague', 'budapest', 'vienna',
@@ -144,6 +181,7 @@ async function mountDeals(root, kind) {
 <span class="tp-sub">Flying from</span>${chips(ORIGINS.map(c => [c, nameOf(c)]), from, 'data-from')}
 ${kind === 'flights' ? chips([['all', 'All deals'], ['direct', 'Direct only'], ['cheap', 'Under ' + (['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA'].includes(from) ? '£' : '€') + '60']], filter, 'data-filter') : ''}
 ${kind === 'packages' ? searchBox('packages', initialFlightDates({})) : ''}<div class="tp-grid" aria-live="polite"><div class="tp-loading">Checking recent fares from ${esc(nameOf(from))}…</div></div></div>`;
+    addMore(root, kind === 'flights' ? 'flights' : '');
     const grid = root.querySelector('.tp-grid');
     const currency = ['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA'].includes(from) ? 'gbp' : 'eur';
     try {
@@ -192,9 +230,17 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   const show = (place, campaign, {jump = true} = {}) => {
     const t = stay();
     if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, currency: t.currency, campaign})) return say('Type a town or city to search.');
-    say(''); if (jump === 'now') form.scrollIntoView({block: 'start'}); else if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
+    // Under the map: the same stay on other booking sites, then everything else in that place.
+    const slug = place.slug || (place.address ? '' : savedPlace()?.slug) || '';
+    withMoreCss(); mapBox.insertAdjacentHTML('beforeend', alsoCompare(slug, {from: t.from, to: t.to, adults: t.adults, currency: t.currency}) + placeOptions(placeBySlug(slug), 'hotels'));
+    say('');
+    if (jump === 'now') {
+      // Land on the search and local results, once the page has settled and only if the visitor has not scrolled.
+      const land = () => { if (scrollY < 80) form.scrollIntoView({block: 'start'}); };
+      if (document.readyState === 'complete') setTimeout(land, 150); else addEventListener('load', () => setTimeout(land, 150), {once: true});
+    } else if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
-  const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13} : null; };
+  const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13, slug} : null; };
   form.addEventListener('submit', e => {
     e.preventDefault(); e.stopPropagation();
     const typed = form.elements.city.value.trim(), slug = slugFor(typed);
@@ -224,7 +270,7 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
     const mine = savedPlace(), at = savedPoint(), c = mine && CITY_COORDS[mine.slug];
     if (mine && c) {
       form.elements.city.value = mine.name;
-      show(at ? {lat: at.lat, lng: at.lng, label: 'you', zoom: 14} : {lat: c[0], lng: c[1], label: mine.name, zoom: 13}, 'hotels-my-place', {jump: location.hash ? false : 'now'});
+      show(at ? {lat: at.lat, lng: at.lng, label: 'you', zoom: 14, slug: mine.slug} : {lat: c[0], lng: c[1], label: mine.name, zoom: 13, slug: mine.slug}, 'hotels-my-place', {jump: location.hash ? false : 'now'});
     }
   }
 }
@@ -238,6 +284,7 @@ async function mountFood(root) {
     root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">Food &amp; drink deals</span><h2>Eat and drink in <em>${esc(city)}</em></h2></div>
 <p>Food tours, tastings, tapas nights, dinner cruises and cooking classes, with real prices and reviews. Booked on Viator.</p></div>
 ${chips(FOOD_CITIES.map(c => [c, c]), city, 'data-city')}<div class="tp-grid"><div class="tp-loading">Finding food &amp; drink in ${esc(city)}…</div></div></div>`;
+    addMore(root, 'food');
     const grid = root.querySelector('.tp-grid');
     try {
       const r = await fetch('/api/food-deals?city=' + encodeURIComponent(city)), j = await r.json();
@@ -254,6 +301,7 @@ function mountTrains(root) {
 <p>UK and European rail on Trip.com: e-tickets, advance fares and railcards. Search your journey, or start from a popular route.</p></div>
 ${searchBox('trains', initialFlightDates({}))}<span class="tp-sub">Popular routes</span><div class="tp-grid">${RAIL_ROUTES.map(railCard).join('')}</div></div>`;
   wireSearch(root);
+  addMore(root, 'trains');
 }
 
 if (typeof document !== 'undefined') {
