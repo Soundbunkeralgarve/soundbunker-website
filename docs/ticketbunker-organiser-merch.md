@@ -10,20 +10,60 @@ https://www.printful.com/dashboard/product-templates/published/19200103
 
 Existing Crude City and SOUNDBUNKER EU stores were visible. Do not reuse their store tokens or write organiser products/orders to either store. No products were published, purchases placed, billing method changed or API token generated during setup.
 
-## What this change implements
+## What is built (8 December 2026)
 
-- An Event Merch section inside the existing organiser portal, available at `/organiser#merch`; existing authentication is reused.
-- Product drafts belonging to an organiser and their own event, in the organiser's existing EUR/GBP account currency.
-- Live Printful catalogue lookup for an explicitly approved product allowlist. Actual in-stock size/colour combinations and each variant's front/back DTG printfile are checked. Missing stock or placement evidence excludes that option.
-- Front only, back only or two-sided designs. Both sides must be supported by every selected variant. Cover-mode and non-DTG templates are excluded from this first release.
-- Private immutable original uploads through scoped signed upload URLs, up to 25 MB; no artwork payload is sent through the website gateway. Server-side decoding limits images to 40 megapixels and rejects unsupported/corrupt/multi-page files.
-- Orientation correction and sRGB PNG conversion without resampling the print original. Actual physical print size determines effective resolution; the same centred-fit coordinates feed preflight and Printful mockups.
-- Automatic technical rejection for inadequate resolution and empty/fully transparent files. A separate visual check examines print suitability and contrast against the selected garment colours. The organiser confirms reproduction rights; a visual model cannot verify ownership.
-- Review outcomes: approved, needs review, or rejected with reasons. Missing/unavailable visual review, ambiguous results and malformed responses cannot auto-approve. Existing approvals are tied to the exact product revision and original image hash. Changes require new uploads and checks.
-- Asynchronous Printful product previews for compatible variants, with a minimum 10-second polling interval. The image is a supplier preview, not a generic AI mockup. Previews are temporary and do not publish products.
-- Saved range, reopening drafts and review status. Product sales and service-fee collection remain disabled in this implementation.
+Nothing below is switched on. Fee collection and customer sales each sit behind their own switch, both off by default, and the database tables have not been created in production.
 
-The API and UI deliberately distinguish **artwork approved** from **available for sale**. There is no checkout endpoint, order worker, payout or pretend sales switch in this change.
+**Standard range.** Every organiser chooses from the same three products: T-shirt, hoodie, cap (`TB_MERCH_RANGE`). The cap is listed but cannot be designed yet: caps are embroidered, and only direct-to-garment front/back printing is supported so far.
+
+**Creator** (`/organiser#merch`, `api/organiser-merch.js`)
+- Before anything is written to Printful, the token is proven to belong to store 19200103. Any other store ID, or the token used by the Crude City / SoundBunker shops, is refused.
+- Artwork rights: four separate statements must each be ticked and a full name typed on every save. The wording version, name, user and time are stored with the product.
+- Product names are checked for adult wording, phone numbers and links.
+- A new name or price keeps approved artwork. Only a change of product, sizes, colours or print sides needs new artwork (`revision`); every save bumps `version` so two windows cannot overwrite each other. A retried first save cannot create two drafts.
+- Uploading again always replaces a stuck or failed file. Approved artwork needs an explicit "replace".
+- One check runs at a time per file; a check that died is taken over after three minutes.
+- Each check records the hash of the uploaded file, the hash of the print-ready PNG, the review model and the review policy version.
+- The reviewer sees the artwork on each garment colour. A refusal, cut-off or unreadable answer goes to a person.
+- "Could not check automatically" can be run again by the organiser. A rejected design can be sent to the team once with a note. Team decisions need a reason. Every automatic and human decision is kept in `tb_merch_reviews`.
+- Print files: one transparent canvas per print area with the art already in position, so Printful has nothing to place. Hoodie backs can be set lower (`TB_MERCH_LOWER_BACK`, e.g. `146:4.5`), because the hood covers the top of the back print and Printful does not keep a requested position reliably.
+- Previews cover every group of sizes with a different print area and are copied into our own private storage (Printful's links expire). Preview and upload requests are capped per hour.
+
+**Fee** (`tb_merch_entitlements`)
+- One row per organiser and event, enforced by the database. Pressing pay twice reopens the same payment page.
+- The fee screen shows the exact tax split from the organiser's approved invoice tax rule (for mainland Portugal: €49.00 = €39.84 + €9.16 IVA at 23%). With no approved rule (UK organisers today) the fee cannot be paid.
+
+**Costs and profit**
+- "Check costs and profit" asks Printful for the real cost of one item per price band (sizes that cost more are shown separately), delivered in the organiser's country.
+- `profit = price + delivery paid by buyer − VAT − Printful bill − card fee`. Ticket Bunker takes 0%.
+- A product cannot go on sale without a paid fee, a preview and a cost check where no size loses money.
+
+**Shop and checkout** (`/merch?event=…`, `api/merch.js`)
+- Buyers pick colour, size and quantity, enter an address and get at most two delivery choices priced by Printful for that address: Standard and Fast. Fast is recommended and pre-selected, each shows "should arrive / may not arrive before the event", and a banner says so plainly.
+- The server re-prices at checkout. If the total differs from what the buyer saw, nothing is charged and the new price is shown.
+- The order row keeps an unchangeable record: Printful variant, artwork hashes, design revision, exact print file, address, quote.
+- A link appears on the event page only when the organiser has products on sale.
+
+**Payment, supplier and delivery** (`api/lib/ticketbunker-merch-orders.js`, `api/merch-sync.js`)
+- Only the signed Stripe event, checked against the saved order (session, amount, currency, reference), marks an order paid. Replays change nothing.
+- Work queue `tb_merch_jobs` with leases (`FOR UPDATE SKIP LOCKED`) and one job per dedupe key.
+- Printful reference = order ID without hyphens (32 characters), fixed for life. After any uncertain answer the order is looked up by that reference before anything is created.
+- Printful order is created as a draft, then confirmed only if: still paid, not refunded or disputed, not held, items match, Printful's price still leaves no loss, and `TB_MERCH_FUNDING_CONFIRMED=true`. Otherwise the order is held and the team is emailed.
+- Printful webhooks are treated as a nudge: the store is checked, repeats are dropped, and the order is re-read from Printful. Every open order is also re-read at least hourly.
+- Buyer emails, once each: confirmed, part sent, sent, problem, later than expected, delivered, refunded. "Delivered" is only sent on courier evidence, never on Printful's "fulfilled".
+- My orders (signed-in buyers), organiser earnings (no buyer details), and team tools in the control room: review designs, pause a product, hold or release an order, refund, create a reprint draft.
+
+### Money rules
+All amounts are whole cents or pence. Printful's decimal text is read digit by digit, never as a float. Estimates round against the organiser (supplier costs, currency conversion and the card fee estimate round up). VAT inside a price rounds half up. The ledger (`tb_merch_ledger`) records what was actually charged and billed. Printful bills in euros; for a pound-priced event costs are converted at the ECB reference rate, with a 2% cushion on estimates only and no cushion in the ledger.
+
+### How Printful is paid
+Printful does not take the buyer's money and does not pay out profit. The buyer pays Ticket Bunker through Stripe. Separately, Printful charges the Ticket Bunker store's own wallet or saved card for printing, delivery and its tax when an order is confirmed. That store has no billing method yet. Until one is added and `TB_MERCH_FUNDING_CONFIRMED=true` is set, every paid order stops as an unconfirmed draft and alerts the team.
+
+### Not built
+- **Ticket + merch bundle in one payment.** Ticket payments are checked and settled by database functions that are not in this repository (`tb_reserve_paid_ticket_checkout`, `tb_record_ticket_payment`), and they require the charge to equal the ticket total exactly. A bundle needs those changed so the merch part is not paid out as ticket revenue. Today the event page links to the merch shop as a second purchase.
+- **Paying organisers their merch profit.** Earnings are reported; no transfer is made.
+- **Invoice for the merch fee.** Listing-fee invoices are queued inside the database; the merch fee needs the same hook and a `merch_service` tax rule.
+- **Caps** (embroidery) and any product that is not front/back direct-to-garment.
 
 ## Shotgun comparison, verified 7 December 2026
 
@@ -49,44 +89,31 @@ Sources:
 
 ## Configuration and installation
 
-The website's shared organiser service lives in the repository root `/api`. The Ticket Bunker deployment in `ticketbunker-site/` proxies this authenticated endpoint to `www.soundbunker.pt/api/organiser-merch`; both deploys are required.
+Both deployments are needed: the shared API (repository root, project `soundbunker-website-fgmk`) and the site (`ticketbunker-site/`, project `the-ticket-bunker`), which proxies `organiser-merch`, `merch` and `merch-admin`.
 
-1. Apply `docs/ticketbunker-merch-schema.sql` to the existing SoundBunker/Ticket Bunker Supabase project `mshjykmopgvvupmymgxb`. The schema was inspected before writing the migration; neither merch table existed. The migration is additive, enables RLS, revokes browser access and creates a private Storage bucket. It has not been applied to production by this change.
-2. Obtain a token scoped to the new Printful store. Creating persistent API access in the browser requires action-time user confirmation. Do not ask the user to paste a token into ordinary chat or commit it to source control.
-3. Configure server-only `TB_MERCH_PRINTFUL_TOKEN` and `TB_MERCH_PRINTFUL_STORE_ID=19200103`. Set `TB_MERCH_PRODUCT_IDS` only after verifying the exact blank product and print method with the live supplier. There is no guessed/default product inventory.
-4. Configure `TB_MERCH_REVIEW_MODEL` to an actually available vision model in the existing Anthropic account. The existing server-only `ANTHROPIC_API_KEY` is used. Without a configured model, technically valid artwork is held for review.
-5. Test the portal with a real authorised organiser and product allowlist in a preview deployment. The test suite uses real image decoding and a local PostgreSQL engine; it does not establish a successful live Printful call or browser acceptance.
+1. Database: inspect the live schema, then apply `docs/ticketbunker-merch-schema.sql` to project `mshjykmopgvvupmymgxb`. Nine tables, one function, one private bucket. Not applied.
+2. Settings on the shared API project (all server-only; the owner adds secret values himself):
 
-## Remaining work before collecting the fee or opening customer sales
+| Setting | What it is |
+| --- | --- |
+| `TB_MERCH_PRINTFUL_TOKEN` | Token limited to the Ticket Bunker store. Does not exist yet. |
+| `TB_MERCH_PRINTFUL_STORE_ID` | `19200103` (any other value is refused) |
+| `TB_MERCH_RANGE` | `tee:ID,hoodie:ID,cap:ID` once each blank is checked with Printful |
+| `TB_MERCH_LOWER_BACK` | `hoodieID:inches`, e.g. `146:4.5` |
+| `TB_MERCH_REVIEW_MODEL`, `ANTHROPIC_API_KEY` | Vision model for the design check. Without it designs wait for a person. |
+| `TB_MERCH_OUTPUT_VAT_BPS` | VAT charged to buyers per country, e.g. `{"PT":2300,"GB":2000}`. Also the list of countries delivered to. Needs the accountant's answer. |
+| `TB_MERCH_CARD_FEE` | Card fee estimate `bps,fixed cents,fixed pence`, e.g. `150,25,20` |
+| `TB_MERCH_PRODUCTION_DAYS` | Printing days added to delivery estimates (default 5) |
+| `TB_MERCH_WEBHOOK_KEY` | 32+ character secret in the Printful webhook address `/api/merch-sync?key=…` |
+| `TB_MERCH_ALERT_EMAIL` | Where held or failed orders are reported |
+| `TB_MERCH_FUNDING_CONFIRMED` | `true` only once the Printful store has a working billing method |
+| `TB_MERCH_FEE_ENABLED` | `true` to let organisers pay the fee |
+| `TB_MERCH_SALES_ENABLED` | `true` to open the shop (needs the fee switch too) |
 
-This list is unfinished implementation work, not a claim that the features exist.
+3. Register the Printful webhook for the store, pointing at `https://www.soundbunker.pt/api/merch-sync?key=…`.
+4. Tests: `node --test test/ticketbunker-merch.test.mjs test/ticketbunker-merch-orders.test.mjs ticketbunker-site/test/gateway.test.mjs`. They use real image decoding, a local PostgreSQL engine for the schema and an in-memory database for the flows. They do not prove a live Printful, Stripe or email call.
 
-### Price, fee and payment
-
-- Collect the flat service fee once per organiser/event/currency, using a unique entitlement record and idempotent Stripe payment. Adding products must never create another fee. Show applicable VAT/IVA treatment in the actual final fee checkout; the total must remain the owner's agreed 49 EUR / 39 GBP unless explicitly changed.
-- Reconcile the current Ticket Bunker Stripe account and Connect flow. Do not change ticket billing or mix merch money with studio/Crude City funds.
-- Record the contracting seller, invoice/tax responsibilities and the chosen fulfilment funding mechanism. Printful does not collect the buyer's payment or split profit to organisers: the customer pays through our payment processor, and Printful separately charges its wallet/saved billing method for product, shipping and tax. Document how the central store is funded before confirming fulfilment and how organiser profit is released after actual costs/refunds. Never promise that a new card sale instantly funds the Printful wallet.
-- Get server-side `/orders/estimate-costs` and shipping quotes for the exact destination, variant, quantity and both print sides. Include additional back-print costs, supplier tax, shipping, output tax, card fees and any FX. Block unavailable/expired/incomplete quotes and negative-profit combinations. Do not assume input VAT is recoverable.
-- Profit arithmetic is `retail collected + shipping collected - output tax - total supplier bill - payment processing cost`; the once-per-event service fee is reported separately. The implemented helper rejects missing costs and has no percentage deduction.
-
-### Storefront and order lifecycle
-
-- Add merch cards to event pages, standalone merch checkout and optional ticket/merch bundles. Keep delivery details and shipping totals visible before payment. Buyers choose only supported colour/size pairs.
-- Snapshot supplier variant ID, immutable artwork hash/revision, front/back files and exact position for each purchased item. The same geometry must be used for the displayed preview and fulfilled order. Hoodies need a verified lower-back preset so artwork does not disappear beneath the hood; don't add them to the allowlist until this is reviewed.
-- Persist Printful-generated mockup images to owned storage before publishing. Temporary supplier URLs are only appropriate for this draft preview. Generate/check all variant template groups, not just the first compatible group used by the current preview action.
-- Verify signed Stripe payment events against saved order, seller account, currency and total before any supplier order is created. A return URL or browser-supplied paid flag is never proof of payment. Keep ticket and physical goods state/refunds separate even in a bundle.
-- Use a persistent idempotent outbox with leases and `FOR UPDATE SKIP LOCKED` for supplier handoff. A Printful `external_id` must be deterministic and at most 32 characters: a UUID with hyphens removed is suitable. After an uncertain create response, look up `/orders/@external_id` before retrying. Persist the returned supplier order ID before confirming. Do not generate a new external ID on a retry.
-- Send to Printful as a draft first. Confirm only after paid status, precise cost bound, fulfilment funding, expected artwork and destination all pass. Never duplicate a confirmation or purchase automatically when cost has changed beyond the customer's approved total.
-- Persist partial shipments and item-to-shipment mappings. Printful's `fulfilled` means shipped, not delivered; delivery requires actual carrier evidence.
-- Build customer My Orders tracking and organiser reporting: sold units, sales, production/shipping/tax/card costs, refunds, net profit, available/pending/paid amounts, event service fee and supplier exceptions. Purchaser addresses must never leak across organiser accounts.
-- Verify refund, cancellation and reprint behaviour separately for physical goods and tickets. Supplier reimbursement does not itself refund the buyer. Confirm the current applicable return rights; do not assume standard event merchandise loses consumer return rights merely because it was printed on demand.
-
-### Automatic delivery checks
-
-- Process supplier shipment/hold/failure events quickly, then reconcile all open orders hourly in case webhooks are missed. Verify webhook store/order identities and retrieve canonical order state before applying changes; an unsigned incoming payload must not mark goods delivered or authorise a refund.
-- Alert for paid orders with no supplier handoff, supplier holds/failures, missing tracking, no carrier movement and delivery estimates being exceeded. Use actual supplier/carrier dates; no invented delivery promises.
-- Trigger deduplicated buyer updates for accepted, shipped, partial shipment, delay/problem and confirmed delivery. Update organisers on exceptions requiring action. Keep retryable notification records with provider idempotency keys and an escalation trail.
-- Show a dated revised estimate when confirmed, otherwise say the issue is being investigated. Continue checking until carrier-confirmed delivery, resolved replacement/refund or an explicitly recorded closure. Avoid sending the same delay email each hour.
+Not yet checked against the live Printful API (no token): product IDs, stock-by-region field names, delivery rate IDs, whether Printful reports delivery at all, and the hoodie back position on a real preview.
 
 ## Required live acceptance evidence
 

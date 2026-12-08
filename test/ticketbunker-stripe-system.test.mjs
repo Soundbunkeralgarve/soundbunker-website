@@ -86,6 +86,8 @@ async function webhookFixture({recipient=false,payoutStatus='paid',payoutFails=f
  './lib/organiser-activation.js':{activateVerifiedOrganiser:async(d,id,ready)=>{calls.push({activate:id,ready});return ready}},
  './lib/ticketbunker-vip.js':{fulfilVipCheckout:async()=>{calls.push({vip:'checkout'})},refreshVipSubscription:async()=>false},
  './lib/ticketbunker-ads.js':{fulfilAdCheckout:async()=>{calls.push({ad:'checkout'})}},
+ './lib/ticketbunker-merch-orders.js':{fulfilMerchFee:async()=>calls.push('merch-fee'),fulfilMerchOrder:async()=>calls.push('merch-order'),refreshMerchCharge:async()=>calls.push('merch-refresh')},
+ './lib/ticketbunker-merch.js':{merchFeeEnabled:()=>false},
  './lib/ticketbunker-postponements.js':{fulfilPostponementCheckout:async()=>calls.push('postpone')},
  './lib/ticketbunker-cancellations.js':{fulfilCancellationCheckout:async()=>calls.push('cancel'),queueCancelledPaidOrder:async()=>false},
  './lib/ticketbunker-stripe.js':{ticketBunkerStripe:async(path,options)=>{calls.push({path,account:options.account});if(payoutFails)throw Error('Stripe unavailable');return {id:'po_synthetic',status:payoutStatus,livemode:true,arrival_date:2000000000}}},
