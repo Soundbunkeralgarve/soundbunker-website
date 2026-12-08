@@ -5,7 +5,7 @@
 //
 // STAY22_AID is Steve's Stay22 affiliate ID (public: it appears in the map address, it is not
 // a secret). While it is empty the map stays off and the page keeps its Trip.com search.
-export const STAY22_AID = '';
+export const STAY22_AID = 'theticketbunker';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/, AID = /^[A-Za-z0-9_-]{2,40}$/;
 export const hotelMapOn = (aid = STAY22_AID) => AID.test(aid) && aid !== 'demo_affiliate_id';
