@@ -64,11 +64,15 @@ test('a weekend checks in on the event day where it happens and out two nights l
 test('weekend cards link every partner to the same city and dates, sponsored, with no invented prices', () => {
   const w = weekendLinks(event, {slug: 'lisbon', country: 'PT', origin: 'DUB', page: 'lisbon'});
   assert.deepEqual(w.links.map(l => l.kind), ['stay', 'package', 'flight', 'getthere', 'transfer']);
-  assert.equal(new URL(w.links[0].url).searchParams.get('checkIn'), '2027-01-15');
+  // Hotels, flights and transfers open our own pages with the city and dates filled in.
+  assert.equal(w.links[0].url, '/hotels?city=Lisbon&country=PT&from=2027-01-15&to=2027-01-17&adults=2');
+  assert.match(weekendLinks({...event, lat: 38.71, lng: -9.14, venue: 'Casa do Fado'}, {slug: 'lisbon', country: 'PT'}).links[0].url, /^\/hotels\?lat=38\.71&lng=-9\.14&near=Casa\+do\+Fado&city=Lisbon/);
   assert.equal(new URL(w.links[1].url).searchParams.get('dCityCode'), 'DUB');
-  assert.equal(w.links[2].url, 'https://www.aviasales.com/search/DUB1501LIS17012?marker=811245');
+  assert.equal(w.links[2].url, '/flights?from=DUB&to=LIS&depart=2027-01-15&back=2027-01-17&adults=2&go=1#flights');
   assert.equal(w.links[3].url, '/get-around?city=lisbon');
-  assert.equal(new URL(w.links[4].url).hostname, 'www.viator.com');
+  assert.equal(w.links[4].url, '/vip-transfers?city=Lisbon&country=PT');
+  // Only the Flight + Hotel package leaves the site from a card.
+  assert.deepEqual(w.links.filter(l => /^https:/.test(l.url)).map(l => l.kind), ['package']);
   // From the destination's own airport there is nothing to fly: stay and getting around only.
   assert.deepEqual(weekendLinks(event, {slug: 'lisbon', country: 'PT', origin: 'LIS'}).links.map(l => l.kind), ['stay', 'getthere', 'transfer']);
   assert.deepEqual(weekendLinks({...event, city: 'Preston', countryCode: 'GB'}, {slug: 'preston', country: 'GB'}).links.map(l => l.kind), ['stay', 'train', 'getthere']);
@@ -78,10 +82,11 @@ test('weekend cards link every partner to the same city and dates, sponsored, wi
   assert.doesNotMatch(html, /[€£$]\s?\d/, 'no price without a seller price');
   assert.match(weekendCard({...event, priceCents: 2500, currency: 'eur'}, {slug: 'lisbon', country: 'PT'}), /From €25\.00/);
   assert.match(weekendCard({...event, id: 'feed:1'}, {slug: 'lisbon', country: 'PT'}), /href="\/listing\/feed%3A1"/);
+  assert.match(weekendCard({...event, key: 'feed:skiddle:9'}, {slug: 'lisbon', country: 'PT'}), /class="wk-tickets" href="\/listing\/skiddle%3A9">See tickets</);
   // Nothing listed: one city card on next weekend's dates, still fully linked.
   const empty = weekendSection({slug: 'lisbon', name: 'Lisbon', country: 'PT', items: [], now: Date.parse('2026-11-25T10:00:00Z')});
   assert.match(empty, /A weekend in Lisbon/);
-  assert.match(empty, /checkIn=2026-11-27&amp;checkOut=2026-11-29/);
+  assert.match(empty, /from=2026-11-27&amp;to=2026-11-29/);
   // Open-dated tours fill spare places on suggested dates, never pretending to be on a date.
   const tour = {title: 'Tuk tuk tour', url: 'https://www.viator.com/x', startsAt: '', category: 'daysout', priceCents: 2000, currency: 'eur'};
   const mixed = weekendPicks([event, tour], Date.parse('2027-01-01T00:00:00Z'));
@@ -97,9 +102,9 @@ test('city pages render the weekend cards before JavaScript and the homepage car
   const html = cityHtml(shell, CITY_PAGES.find(c => c[0] === 'lisbon'), items);
   assert.match(html, /<section class="weekend-packs" id="weekend" aria-labelledby="weekend-h"><div class="wrap" data-weekend><div class="section-head">/);
   assert.match(html, /Make it a weekend in Lisbon\./);
-  assert.match(html, /www\.trip\.com\/hotels\/list\?city=1231/);
+  assert.match(html, /href="\/hotels\?city=Lisbon&amp;country=PT&amp;from=\d{4}-\d{2}-\d{2}/);
   // Every one of the 153 city pages gets bookable weekend cards, even before listings load.
-  for (const city of CITY_PAGES) assert.match(cityHtml(shell, city, []), /id="weekend" aria-labelledby="weekend-h"><div class="wrap" data-weekend><div class="section-head">[\s\S]*www\.trip\.com\/hotels\/list\?city=\d+/, city[0]);
+  for (const city of CITY_PAGES) assert.match(cityHtml(shell, city, []), /id="weekend" aria-labelledby="weekend-h"><div class="wrap" data-weekend><div class="section-head">[\s\S]*href="\/hotels\?city=/, city[0]);
   assert.match(read('home.js'), /renderWeekend\(/);
 });
 

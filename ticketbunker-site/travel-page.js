@@ -209,6 +209,11 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   });
   // Arriving from an event or city page: /hotels?city=Leeds, or ?lat=&lng=&near=<venue>.
   const q = new URLSearchParams(location.search), lat = q.get('lat'), lng = q.get('lng'), city = (q.get('city') || '').trim();
+  // A stay passed in the address (from a weekend card) fills the form first.
+  const day = /^\d{4}-\d{2}-\d{2}$/, qFrom = q.get('from') || '', qTo = q.get('to') || '', people = Number(q.get('adults'));
+  if (day.test(qFrom) && day.test(qTo) && qTo > qFrom && qFrom >= today()) { form.elements.from.value = qFrom; form.elements.to.value = qTo; }
+  if ([1, 2, 3, 4, 5, 6].includes(people)) form.elements.adults.value = String(people);
+  draw();
   if (lat && lng) show({lat, lng, label: (q.get('near') || '').slice(0, 80) || 'your event', zoom: 15}, 'hotels-venue');
   else if (city) { form.elements.city.value = city; const slug = slugFor(city); show((slug && cityPlace(slug)) || {address: [city, q.get('country') || ''].filter(Boolean).join(', '), label: city, zoom: 13}, 'hotels-link'); }
 }
