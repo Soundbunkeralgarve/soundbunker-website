@@ -2,8 +2,6 @@
 export function mountHeroTickets({box,deck,dots,reduceMotion}){
  const cards=[...deck.children],buttons=[...dots.children];
  const mobile=matchMedia('(max-width:760px)');
- // Phones and tablets: the deck never turns by itself; the visitor swipes or taps the dots.
- const still=matchMedia('(max-width:1024px),(pointer:coarse)');
  let front=0,timer,frame;
  deck.setAttribute('role','region');deck.setAttribute('aria-label','Featured tickets');deck.tabIndex=0;
  function active(index){front=Math.max(0,Math.min(cards.length-1,index));buttons.forEach((button,n)=>{if(n===front)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');});}
@@ -23,7 +21,7 @@ export function mountHeroTickets({box,deck,dots,reduceMotion}){
  }
  function restart(){
   clearInterval(timer);
-  if(!mobile.matches&&!still.matches&&cards.length>1&&!reduceMotion())timer=setInterval(()=>{if(!document.hidden&&!box.matches(':hover,:focus-within'))show(front+1);},3800);
+  if(!mobile.matches&&cards.length>1&&!reduceMotion())timer=setInterval(()=>{if(!document.hidden&&!box.matches(':hover,:focus-within'))show(front+1);},3800);
  }
  function layout(){show(0);deck.scrollLeft=0;restart();}
  function onScroll(){

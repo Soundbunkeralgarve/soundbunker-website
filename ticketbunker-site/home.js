@@ -1,4 +1,4 @@
-import {mountHeroTickets} from './hero-tickets.js?v=20261208-still';
+import {mountHeroTickets} from './hero-tickets.js?v=20261125-appstyle';
 import {getPublicEvents} from './featured-events.js?v=20261020';
 import {escapeHtml as esc,money,safeUrl} from './shared.js';
 import {eventKind} from './event-content.js';
@@ -227,9 +227,7 @@ function renderBigFeature(){
 // over their own stills. Phones get lighter files; reduced motion or data saver keep stills.
 const scenes=[...document.querySelectorAll('.hero-scene')],dots=[...document.querySelectorAll('[data-scene]')];
 const sceneNames=['Festivals','Club nights','Live shows','Boat trips & tours','Family days out','Trains to the show'];
-// Phones and tablets (any touch screen, including inside our apps) get a still hero: no film, no auto-moving cards.
-const stillDevice=matchMedia('(max-width:1024px),(pointer:coarse)');
-const stillOnly=()=>reduceMotion()||navigator.connection?.saveData===true||mobileLayout.matches||stillDevice.matches;
+const stillOnly=()=>reduceMotion()||navigator.connection?.saveData===true||mobileLayout.matches;
 const small=matchMedia('(max-width: 760px)').matches;
 let sceneAt=0,sceneTimer,scenePaused=false;
 function clipFor(i){

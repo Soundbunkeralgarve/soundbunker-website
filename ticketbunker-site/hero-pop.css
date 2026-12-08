@@ -55,7 +55,3 @@
  .shop-home .hero.hero-sales #destination-search{background:linear-gradient(180deg,#16161f,#0e0e16)!important;border:1px solid #00e0a659!important;box-shadow:0 24px 60px #000c,0 0 40px #00e0a62b!important}
 }
 @media(prefers-reduced-motion:reduce){.shop-home .hero.hero-sales::before,.shop-home .hero.hero-sales .live-dot{animation:none}}
-
-/* Phones and tablets (any touch screen): a still hero. No drifting light, pulsing dots or film controls. */
-@media (max-width:1024px),(pointer:coarse){.shop-home .hero.hero-sales::before,.shop-home .hero.hero-sales .live-dot,.shop-home .hero .hs-label::before{animation:none!important}
-.shop-home .hero .hs-ticket{transition:none!important}.shop-home .hero #reel-pause{display:none!important}}
