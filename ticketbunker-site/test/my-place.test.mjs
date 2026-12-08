@@ -16,7 +16,6 @@ test('everything for a place is linked on our own pages, around the visitor when
   assert.ok(placeLinks(place).filter(l => l[0] !== 'esim').every(l => l[2].startsWith('/')));
   // The eSIM offer is the one partner link in the row: tracked and marked as sponsored.
   assert.equal(placeLinks(place).at(-1)[2], 'https://airalo.tpx.lv/bdYFzbbP');
-  assert.match(barHtml(place), /href="https:\/\/airalo\.tpx\.lv\/bdYFzbbP" data-mp="esim" target="_blank" rel="sponsored noopener noreferrer"/);
   assert.equal(placeLinks(place)[1][2], '/hotels?city=Manchester&country=GB');
   const near = placeLinks(place, {lat: 53.4801, lng: -2.2401});
   assert.equal(near[1][1], 'Hotels near me');
@@ -33,12 +32,13 @@ test('only the plain homepage moves to the visitor’s place, never a search, a 
   assert.equal(shouldGoToPlace({pathname: '/', webdriver: true}), false);
 });
 
-test('the bar says whose place it is and offers exact location, another place and trip planning', () => {
+test('the bar is one quiet line: the place, a way to change it, exact location and the eSIM offer', () => {
   const html = barHtml({slug: 'leeds', name: '<Leeds>', country: 'GB'}, {source: 'approx'});
   assert.match(html, /Near you: <em>&lt;Leeds&gt;<\/em>/);
-  assert.match(html, /from your internet connection/);
-  assert.match(html, /Use my exact location/); assert.match(html, /Choose another place/);
-  assert.match(html, /Going somewhere else\? Let us help you plan/);
+  assert.match(html, /href="\/\?choose=1#all-places">Change<\/a>/);
+  assert.match(html, /data-mp-exact>Use my exact location</);
+  assert.match(html, /class="mp-esim" href="https:\/\/airalo\.tpx\.lv\/bdYFzbbP" target="_blank" rel="sponsored noopener noreferrer"/);
+  assert.doesNotMatch(html, /mp-links|mp-btn/, 'no rows of buttons at the top');
   assert.doesNotMatch(barHtml({slug: 'leeds', name: 'Leeds', country: 'GB'}, {source: 'chosen'}), /Near you/);
   assert.match(barHtml(null), /Where are you\?/);
 });

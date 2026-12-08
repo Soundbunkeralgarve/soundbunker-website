@@ -45,22 +45,19 @@ export function shouldGoToPlace({pathname = '/', search = '', hash = '', webdriv
   return !webdriver && !/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(agent);
 }
 
-const CSS = `.mp{background:#0b0b12;border-bottom:1px solid #1f1f2b;color:#f4f6f8;font-family:'DM Sans',Arial,sans-serif}
-.mp-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0}.mp-where{font-weight:800;font-size:15px}.mp-where em{font-style:normal;color:#00e0a6}
-.mp-where small{display:block;font-weight:500;font-size:12px;color:#a7adb6}.mp-btn{min-height:38px;border-radius:999px;border:1px solid #2c2c3a;background:none;color:#f4f6f8;font:700 13px 'DM Sans',Arial,sans-serif;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.mp-btn:hover{border-color:#00e0a6;color:#00e0a6}.mp-plan{border-color:#00e0a6;color:#00e0a6;margin-left:auto}@media(max-width:760px){.mp-plan{margin-left:0}}.mp-links{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.mp-links::-webkit-scrollbar{display:none}
-.mp-links a{flex:0 0 auto;border-radius:999px;background:#16161f;color:#f4f6f8;font:700 14px 'DM Sans',Arial,sans-serif;padding:10px 16px;text-decoration:none;border:1px solid #2c2c3a}
-.mp-links a:hover,.mp-links a:first-child{background:#00e0a6;color:#04140d;border-color:#00e0a6}.mp-msg{flex:1 1 100%;margin:0;color:#ff4f9a;font-size:13px;font-weight:600}
-@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 0;gap:8px}.mp-in::-webkit-scrollbar{display:none}.mp-where{flex:0 0 auto;font-size:14px}.mp-where small{display:none}.mp-btn{flex:0 0 auto;min-height:34px;padding:0 12px;white-space:nowrap}.mp-plan{margin-left:0}.mp-msg{flex:0 0 auto}.mp-links{padding-bottom:8px}.mp-links a{padding:8px 14px;font-size:13px}}`;
+const CSS = `.mp{background:#0b0b12;border-bottom:1px solid #1f1f2b;color:#c3c8cf;font:600 13px/1.2 'DM Sans',Arial,sans-serif}
+.mp-in{display:flex;align-items:center;gap:6px 16px;padding:7px 0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.mp-in::-webkit-scrollbar{display:none}
+.mp-where{color:#f4f6f8;font-weight:800}.mp-where em{font-style:normal;color:#00e0a6}
+.mp-link,.mp-esim{background:none;border:0;padding:0;color:#c3c8cf;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mp-link:hover,.mp-esim:hover{color:#00e0a6}
+.mp-esim{margin-left:auto}.mp-msg{color:#ff4f9a}@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-esim{margin-left:0}}`;
 
-export function barHtml(place, {source = 'chosen', point = null} = {}) {
-  if (!place) return `<div class="wrap"><div class="mp-in"><span class="mp-where">Where are you?<small>Pick your place and we show what’s on, hotels, transfers and more for it.</small></span>
-<button type="button" class="mp-btn" data-mp-exact>◎ Use my location</button><a class="mp-btn" href="/?choose=1#all-places">Choose a place</a><a class="mp-btn mp-plan" href="/plan-your-trip">Going somewhere else? Let us help you plan →</a><p class="mp-msg" role="status" hidden></p></div></div>`;
+export function barHtml(place, {source = 'chosen'} = {}) {
+  // One quiet line: where we are showing, and a way to change it. Everything else on the page
+  // already follows this place, so nothing more is needed up here.
+  const esim = ESIM.url ? `<a class="mp-esim" href="${esc(ESIM.url)}" target="_blank" rel="sponsored noopener noreferrer" title="Mobile data abroad with ${esc(ESIM.name)}. You buy from ${esc(ESIM.name)}; TicketBunker may earn commission.">${esc(ESIM.label)} ↗</a>` : '';
+  if (!place) return `<div class="wrap"><div class="mp-in"><span class="mp-where">Where are you?</span><button type="button" class="mp-link" data-mp-exact>Use my location</button><a class="mp-link" href="/?choose=1#all-places">Choose a place</a>${esim}<span class="mp-msg" role="status" hidden></span></div></div>`;
   const near = source === 'exact' || source === 'approx';
-  const note = {exact: 'The closest place to you', approx: 'The closest place to you, from your internet connection', chosen: 'The place you chose'}[source] || 'The place you chose';
-  return `<div class="wrap"><div class="mp-in"><span class="mp-where">📍 ${near ? 'Near you: ' : ''}<em>${esc(place.name)}</em><small>${esc(note)}</small></span>
-<button type="button" class="mp-btn" data-mp-exact>◎ Use my exact location</button><a class="mp-btn" href="/?choose=1#all-places">Choose another place</a><a class="mp-btn mp-plan" href="/plan-your-trip">Going somewhere else? Let us help you plan →</a><p class="mp-msg" role="status" hidden></p></div>
-<nav class="mp-links" aria-label="Everything in ${esc(place.name)}">${placeLinks(place, point).map(([kind, label, url]) => /^https:/.test(url) ? `<a href="${esc(url)}" data-mp="${kind}" target="_blank" rel="sponsored noopener noreferrer" title="Mobile data abroad with ${esc(ESIM.name)}. You buy from ${esc(ESIM.name)}; TicketBunker may earn commission.">${esc(label)}</a>` : `<a href="${esc(url)}" data-mp="${kind}">${esc(label)}</a>`).join('')}</nav></div>`;
+  return `<div class="wrap"><div class="mp-in"><span class="mp-where">📍 ${near ? 'Near you: ' : ''}<em>${esc(place.name)}</em></span><a class="mp-link" href="/?choose=1#all-places">Change</a><button type="button" class="mp-link" data-mp-exact>Use my exact location</button>${esim}<span class="mp-msg" role="status" hidden></span></div></div>`;
 }
 
 if (typeof document !== 'undefined') {
@@ -77,8 +74,7 @@ if (typeof document !== 'undefined') {
     if (!document.getElementById('mp-css')) { const s = document.createElement('style'); s.id = 'mp-css'; s.textContent = CSS; document.head.append(s); }
     let bar = document.querySelector('.mp');
     if (!bar) { bar = document.createElement('div'); bar.className = 'mp'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Your place'); document.querySelector('header')?.after(bar); }
-    const mine = place && point && closestPlace(point.lat, point.lng)?.slug === place.slug ? point : null;
-    bar.innerHTML = barHtml(place, {source, point: mine});
+    bar.innerHTML = barHtml(place, {source});
     const msg = bar.querySelector('.mp-msg'), say = t => { msg.textContent = t; msg.hidden = !t; };
     bar.querySelector('[data-mp-exact]').onclick = () => {
       if (!navigator.geolocation) return say('This browser cannot share your location. Choose a place instead.');
