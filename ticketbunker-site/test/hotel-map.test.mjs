@@ -43,3 +43,19 @@ test('city cards keep the Trip.com link, and offer the on-site map only when it 
   assert.match(on, /<button type="button" class="tp-go" data-map-city="london">See hotels &amp; prices<\/button>/);
   assert.match(on, /class="tp-alt" href="https:\/\/www\.trip\.com\/hotels\/list/);
 });
+
+test('under each block the visitor gets everything else for the place, and the same stay on other tracked sites', async () => {
+  const {placeOptions, alsoCompare} = await import('../travel-page.js');
+  const place = {slug: 'algarve', name: 'Algarve', country: 'PT'};
+  const html = placeOptions(place, 'hotels');
+  assert.match(html, /Everything else in Algarve/);
+  assert.deepEqual([...html.matchAll(/data-more="([a-z]+)"/g)].map(m => m[1]), ['events', 'flights', 'transfers', 'food', 'cars', 'trains', 'around']);
+  assert.ok([...html.matchAll(/href="([^"]+)"/g)].every(m => m[1].startsWith('/')), 'all on our own pages');
+  assert.match(html, /href="\/flights\?from=Algarve#flights"/);
+  assert.equal(placeOptions(null), '');
+  const also = alsoCompare('lisbon', {from: '2027-01-15', to: '2027-01-17', adults: 2});
+  assert.match(also, /Trip\.com ↗/); assert.match(also, /stay22\.com\/allez\/booking\?aid=theticketbunker&amp;address=Lisbon%2C\+PT&amp;checkin=2027-01-15/);
+  assert.match(also, /stay22\.com\/allez\/expedia/);
+  for (const a of also.match(/<a [^>]+>/g)) assert.match(a, /rel="sponsored noopener noreferrer"/);
+  assert.equal(alsoCompare('', {}), '');
+});
