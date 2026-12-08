@@ -93,9 +93,11 @@ test('night planner: tickets, get to the venue (walk/transit/Uber/Citymapper/Tub
     if (link.commercial === 'direct') assert.notEqual(new URL(link.url).hostname, 'www.awin1.com', 'public searches never acquire affiliate tracking');
   }
   const publicLinks = searches.flatMap(s => s.links).filter(l => l.commercial === 'direct');
-  assert.deepEqual(publicLinks.map(l => l.id), ['tripcom-trains', 'trainline-direct', 'omio-direct', 'expedia-cars', 'expedia-hotels', 'booking-hotels', 'blacklane-direct', 'welcome-direct', 'thefork-direct', 'restaurant-map']);
+  assert.deepEqual(publicLinks.map(l => l.id), ['tripcom-trains', 'trainline-direct', 'omio-direct', 'blacklane-direct', 'thefork-direct', 'restaurant-map']);
   assert.ok(publicLinks.every(l => !new URL(l.url).hostname.endsWith('awin1.com') && !new URL(l.url).searchParams.has('awinaffid')), 'public searches never acquire pending affiliate tracking');
-  assert.equal(new URL(steps.find(s => s.kind === 'stay').links.find(l => l.id === 'expedia-hotels').url).searchParams.get('destination'), 'London, United Kingdom');
+  assert.equal(new URL(steps.find(s => s.kind === 'stay').links.find(l => l.id === 'expedia-hotels').url).searchParams.get('address'), 'London, United Kingdom');
+  // Expedia, Booking.com, car hire and Welcome Pickups now earn through tracked partner links.
+  assert.deepEqual(searches.flatMap(s => s.links).filter(l => ['expedia-cars', 'expedia-hotels', 'booking-hotels', 'welcome-direct'].includes(l.id)).map(l => l.commercial), ['affiliate', 'affiliate', 'affiliate', 'affiliate']);
   assert.equal(new URL(publicLinks.find(l => l.id === 'restaurant-map').url).searchParams.get('query'), 'restaurants London, United Kingdom');
   assert.match(steps.find(s => s.kind === 'stay').blurb, /check the distance/);
   assert.match(steps.find(s => s.kind === 'tours').links[0].url, /getyourguide\.com\/london-l57\/\?partner_id=KNICMG4/);
