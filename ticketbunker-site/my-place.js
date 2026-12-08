@@ -30,7 +30,7 @@ export function placeLinks(place, point = null) {
     ['events', 'Events', '/' + place.slug + '#city-hub'],
     ['hotels', point ? 'Hotels near me' : 'Hotels', '/hotels?' + new URLSearchParams({...near, ...where})],
     ['transfers', 'Transfers', '/vip-transfers?' + new URLSearchParams(where)],
-    ['flights', 'Flights', '/flights?' + new URLSearchParams({to: place.name}) + '#flights'],
+    ['flights', 'Flights', '/flights?' + new URLSearchParams({from: place.name}) + '#flights'],
     ['food', 'Food & drink', '/restaurants?' + new URLSearchParams(where)],
     ['around', 'Get around', '/get-around?' + new URLSearchParams({city: place.slug})],
     ...(ESIM.url ? [['esim', ESIM.label + ' ↗', ESIM.url]] : [])
