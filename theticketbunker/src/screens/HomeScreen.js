@@ -4,6 +4,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C, F, s, WIDE} from '../theme.js';
 import {Button, Chip, StatusShade, BrandHeader} from '../components/ui.js';
 import EventCard from '../components/EventCard.js';
+import HouseAd from '../components/HouseAd.js';
+import {houseAd} from '../../lib/houseAds.js';
 import {CATEGORY_KEYS, WHEN_OPTIONS, search, mixTypes, cityRow} from '../../lib/listings.js';
 import {discoveryCategories, nearestCities, cityBySlug} from '../../lib/site.js';
 import {locate} from '../state.js';
@@ -138,6 +140,8 @@ export default function HomeScreen({navigation}) {
       </View>
     </View>
 
+
+    <View style={[s.pad, h.section]}><HouseAd ad={houseAd(0)} tall/></View>
 
     {RAILS_C.map(([k, eyebrow, title]) => <Rail key={k} eyebrow={eyebrow} title={title} items={railItems(all, k, soon)} onSee={() => navigation.navigate('Results', {category: k === 'weekend' ? '' : k, when: k === 'weekend' ? 'weekend' : 'any'})} onOpen={item => navigation.navigate('Event', {item})}/>)}
 
