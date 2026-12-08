@@ -40,9 +40,10 @@ test('transport queries disambiguate country, preserve accents and cannot change
 
 test('limo searches retain affiliate attribution while public chauffeur directories remain untracked', () => {
   const providers = directoryProviders('transfer', 'PT', 'Lisbon');
-  assert.equal(providers.filter(p => p.commercial === 'affiliate').length, 7);
+  assert.equal(providers.filter(p => p.commercial === 'affiliate').length, 8);
+  assert.equal(providers.find(p => p.id === 'welcome-direct').url, 'https://tpx.lv/q9myDVTH');
   for (const p of providers.filter(p => p.commercial === 'direct')) {
-    assert.ok(['www.blacklane.com', 'www.welcomepickups.com'].includes(new URL(p.url).hostname));
+    assert.ok(['www.blacklane.com'].includes(new URL(p.url).hostname));
     assert.equal(new URL(p.url).searchParams.has('pid'), false);
   }
   const cards = providerCards(guideProviders('transfer', 'GB', 'London'));

@@ -5,6 +5,7 @@ import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-w
 import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js?v=20261208';
 import {hotelMapOn, showHotelMap} from './hotel-map.js?v=20261208-on';
 import {CITY_COORDS} from './city-coords.js?v=20261122';
+import {savedPlace, savedPoint} from './saved-place.js?v=20261208';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // IATA city code → our city photo (assets/city-photos/pdf/<slug>.jpg).
@@ -134,7 +135,8 @@ const chips = (list, current, attr) => `<div class="tp-chips" role="toolbar">${l
 async function mountDeals(root, kind) {
   const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
   let from = new URLSearchParams(location.search).get('from')?.toUpperCase();
-  if (!ORIGINS.includes(from)) from = ZONE_ORIGIN[zone] || 'LON';
+  // No airport in the address: fly from the visitor's own place when it has one, else guess by time zone.
+  if (!ORIGINS.includes(from)) { const mine = savedPlace()?.slug; from = ORIGINS.find(code => CODE_SLUG[code] === mine) || ZONE_ORIGIN[zone] || 'LON'; }
   let filter = 'all';
   const draw = async () => {
     root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">${kind === 'flights' ? 'Recently found flight deals' : 'Flight + Hotel deals'}</span>
@@ -187,10 +189,10 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   form.querySelector('.tp-search-row').insertAdjacentHTML('beforeend', '<button type="button" class="hm-near" data-near-me>◎ Hotels near me</button>');
   form.insertAdjacentHTML('beforeend', '<p class="hm-msg" role="status" hidden></p>');
   const msg = form.querySelector('.hm-msg'), say = text => { msg.textContent = text; msg.hidden = !text; };
-  const show = (place, campaign) => {
+  const show = (place, campaign, {jump = true} = {}) => {
     const t = stay();
     if (!showHotelMap(mapBox, {...place, checkin: t.from, checkout: t.to, adults: t.adults, currency: t.currency, campaign})) return say('Type a town or city to search.');
-    say(''); mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
+    say(''); if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
   const cityPlace = slug => { const c = CITY_COORDS[slug]; return c ? {lat: c[0], lng: c[1], label: cityName(slug), zoom: 13} : null; };
   form.addEventListener('submit', e => {
@@ -216,12 +218,21 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
   draw();
   if (lat && lng) show({lat, lng, label: (q.get('near') || '').slice(0, 80) || 'your event', zoom: 15}, 'hotels-venue');
   else if (city) { form.elements.city.value = city; const slug = slugFor(city); show((slug && cityPlace(slug)) || {address: [city, q.get('country') || ''].filter(Boolean).join(', '), label: city, zoom: 13}, 'hotels-link'); }
+  else {
+    // No place in the address: show hotels for the visitor's own place straight away
+    // (around their exact position when they shared it). The search box above changes it.
+    const mine = savedPlace(), at = savedPoint(), c = mine && CITY_COORDS[mine.slug];
+    if (mine && c) {
+      form.elements.city.value = mine.name;
+      show(at ? {lat: at.lat, lng: at.lng, label: 'you', zoom: 14} : {lat: c[0], lng: c[1], label: mine.name, zoom: 13}, 'hotels-my-place', {jump: false});
+    }
+  }
 }
 
 // The cities api/lib/food-deals.js can search (Viator destinations).
 export const FOOD_CITIES = Object.freeze(['London', 'Edinburgh', 'Dublin', 'Lisbon', 'Porto', 'Algarve', 'Madeira', 'Barcelona', 'Madrid', 'Seville', 'Malaga', 'Ibiza', 'Paris', 'Amsterdam', 'Rome']);
 async function mountFood(root) {
-  let city = new URLSearchParams(location.search).get('city') || 'London';
+  let city = new URLSearchParams(location.search).get('city') || savedPlace()?.name || 'London';
   if (!FOOD_CITIES.some(c => c.toLowerCase() === city.toLowerCase())) city = 'London';
   const draw = async () => {
     root.innerHTML = `<div class="wrap"><div class="tp-head"><div><span class="tp-label">Food &amp; drink deals</span><h2>Eat and drink in <em>${esc(city)}</em></h2></div>

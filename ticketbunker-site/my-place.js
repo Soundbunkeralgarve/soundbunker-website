@@ -7,6 +7,9 @@ import {CITY_PAGES} from './city-places.js?v=20261122';
 import {CITY_COORDS, nearestCities} from './city-coords.js?v=20261122';
 
 export const PLACE_KEY = 'tb-my-place', EXACT_KEY = 'tb-my-point', NEAR_KM = 150;
+// Travel eSIM offer: Airalo's Europe plans through our Travelpayouts partner link (made 8 Dec 2026).
+// To swap in another eSIM partner, change the name and link here.
+export const ESIM = Object.freeze({name: 'Airalo', label: 'Travel eSIM', url: 'https://airalo.tpx.lv/bdYFzbbP'});
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const cityRow = slug => CITY_PAGES.find(([s]) => s === slug) || null;
 const cityName = row => row[1].replace(/^the /, '');
@@ -29,7 +32,8 @@ export function placeLinks(place, point = null) {
     ['transfers', 'Transfers', '/vip-transfers?' + new URLSearchParams(where)],
     ['flights', 'Flights', '/flights?' + new URLSearchParams({to: place.name}) + '#flights'],
     ['food', 'Food & drink', '/restaurants?' + new URLSearchParams(where)],
-    ['around', 'Get around', '/get-around?' + new URLSearchParams({city: place.slug})]
+    ['around', 'Get around', '/get-around?' + new URLSearchParams({city: place.slug})],
+    ...(ESIM.url ? [['esim', ESIM.label + ' ↗', ESIM.url]] : [])
   ];
 }
 
@@ -47,7 +51,7 @@ const CSS = `.mp{background:#0b0b12;border-bottom:1px solid #1f1f2b;color:#f4f6f
 .mp-btn:hover{border-color:#00e0a6;color:#00e0a6}.mp-plan{border-color:#00e0a6;color:#00e0a6;margin-left:auto}@media(max-width:760px){.mp-plan{margin-left:0}}.mp-links{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.mp-links::-webkit-scrollbar{display:none}
 .mp-links a{flex:0 0 auto;border-radius:999px;background:#16161f;color:#f4f6f8;font:700 14px 'DM Sans',Arial,sans-serif;padding:10px 16px;text-decoration:none;border:1px solid #2c2c3a}
 .mp-links a:hover,.mp-links a:first-child{background:#00e0a6;color:#04140d;border-color:#00e0a6}.mp-msg{flex:1 1 100%;margin:0;color:#ff4f9a;font-size:13px;font-weight:600}
-@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-where{flex:1 1 100%}}`;
+@media(max-width:560px){.mp .wrap{padding:0 14px}.mp-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 0;gap:8px}.mp-in::-webkit-scrollbar{display:none}.mp-where{flex:0 0 auto;font-size:14px}.mp-where small{display:none}.mp-btn{flex:0 0 auto;min-height:34px;padding:0 12px;white-space:nowrap}.mp-plan{margin-left:0}.mp-msg{flex:0 0 auto}.mp-links{padding-bottom:8px}.mp-links a{padding:8px 14px;font-size:13px}}`;
 
 export function barHtml(place, {source = 'chosen', point = null} = {}) {
   if (!place) return `<div class="wrap"><div class="mp-in"><span class="mp-where">Where are you?<small>Pick your place and we show what’s on, hotels, transfers and more for it.</small></span>
@@ -56,7 +60,7 @@ export function barHtml(place, {source = 'chosen', point = null} = {}) {
   const note = {exact: 'The closest place to you', approx: 'The closest place to you, from your internet connection', chosen: 'The place you chose'}[source] || 'The place you chose';
   return `<div class="wrap"><div class="mp-in"><span class="mp-where">📍 ${near ? 'Near you: ' : ''}<em>${esc(place.name)}</em><small>${esc(note)}</small></span>
 <button type="button" class="mp-btn" data-mp-exact>◎ Use my exact location</button><a class="mp-btn" href="/?choose=1#all-places">Choose another place</a><a class="mp-btn mp-plan" href="/plan-your-trip">Going somewhere else? Let us help you plan →</a><p class="mp-msg" role="status" hidden></p></div>
-<nav class="mp-links" aria-label="Everything in ${esc(place.name)}">${placeLinks(place, point).map(([kind, label, url]) => `<a href="${esc(url)}" data-mp="${kind}">${esc(label)}</a>`).join('')}</nav></div>`;
+<nav class="mp-links" aria-label="Everything in ${esc(place.name)}">${placeLinks(place, point).map(([kind, label, url]) => /^https:/.test(url) ? `<a href="${esc(url)}" data-mp="${kind}" target="_blank" rel="sponsored noopener noreferrer" title="Mobile data abroad with ${esc(ESIM.name)}. You buy from ${esc(ESIM.name)}; TicketBunker may earn commission.">${esc(label)}</a>` : `<a href="${esc(url)}" data-mp="${kind}">${esc(label)}</a>`).join('')}</nav></div>`;
 }
 
 if (typeof document !== 'undefined') {

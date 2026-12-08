@@ -1,6 +1,7 @@
+import {savedPlace} from './saved-place.js?v=20261208';
 import {CITY_PAGES} from './city-places.js';
-import {tripOptions} from './trip-partners.js?v=20261208-paid';
-import {directoryProviders, tripDestination, tripDates} from './travel-directory.js?v=20261208-paid';
+import {tripOptions} from './trip-partners.js?v=20261208-paid2';
+import {directoryProviders, tripDestination, tripDates} from './travel-directory.js?v=20261208-paid2';
 import {escapeHtml as esc} from './shared.js';
 import {OFFER_KINDS, pickOffers, offerCards, loadOffers} from './travel-offers.js?v=20261125gg';
 
@@ -45,8 +46,10 @@ if (typeof document !== 'undefined') {
     const list = document.querySelector('#guide-cities');
     list.replaceChildren(...[...new Set(CITY_PAGES.map(p=>p[1].replace(/^the /,'')))].map(c=>new Option(c,c)));
     const q = new URLSearchParams(location.search);
-    city.value = String(q.get('city') || 'London').slice(0,80);
-    country.value = codes.includes(q.get('country')) ? q.get('country') : '';
+    // With no place in the address, start from the visitor's own place, not London.
+    const mine = q.get('city') ? null : savedPlace();
+    city.value = String(q.get('city') || mine?.name || 'London').slice(0,80);
+    country.value = codes.includes(q.get('country')) ? q.get('country') : codes.includes(mine?.country) ? mine.country : '';
     // Hotel and car pages carry dates (and guests/times); other guides have no such boxes.
     const tripFields = ['from','to','adults','rooms','pickup','dropoff'].filter(k => form.elements[k]);
     const today = new Date().toISOString().slice(0,10), weekend = nextWeekend();
