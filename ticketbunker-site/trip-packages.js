@@ -55,6 +55,9 @@ export function tripcomCity(country = '', city = '') {
 
 const track = url => { for (const [k, v] of Object.entries(TRIPCOM)) url.searchParams.set(k, v); return url.href; };
 const isoDay = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) ? String(v) : '';
+// Trip.com shows US dollars unless told otherwise; pounds or euros are set when the page knows
+// which the visitor uses (checked 8 Dec 2026: locale=en-GB&curr=GBP prices the list in pounds).
+const money = (url, trip = {}) => { const c = String(trip.currency || '').toUpperCase(); if (c === 'GBP' || c === 'EUR') { url.searchParams.set('locale', 'en-GB'); url.searchParams.set('curr', c); } };
 const count = (v, lo, hi, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : fallback; };
 function stay(trip = {}) {
   let from = isoDay(trip.from), to = isoDay(trip.to);
@@ -72,6 +75,7 @@ export function tripcomHotelsUrl(match, trip = {}) {
   if (t.from && t.to) { url.searchParams.set('checkIn', t.from); url.searchParams.set('checkOut', t.to); }
   url.searchParams.set('adult', String(t.adults));
   url.searchParams.set('crn', String(t.rooms));
+  money(url, trip);
   return track(url);
 }
 
@@ -85,6 +89,7 @@ export function tripcomPackageUrl(match, trip = {}, origin = 'LON') {
   for (const [k, v] of Object.entries({adult: Math.min(t.adults, 9), child: 0, infants: 0, dCityCode: from, aCityCode: match.airport,
     tripWay: 'round-trip', classType: 'ys', dDate: t.from, rDate: t.to, hCity: match.hotelCity, iDate: t.from, oDate: t.to, room: t.rooms}))
     url.searchParams.set(k, String(v));
+  money(url, trip);
   return track(url);
 }
 

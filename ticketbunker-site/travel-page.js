@@ -2,7 +2,7 @@
 // Fares are real recently found prices (Travelpayouts) and food deals are live Viator products;
 // hotels and packages open Trip.com with the dates already in. Nothing is priced that we don't have.
 import {FLIGHT_CITIES, initialFlightDates} from './flight-search.js?v=20261130-worldwide';
-import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js';
+import {TRIPCOM, TRIPCOM_CITIES, tripcomCity, tripcomHotelsUrl, tripcomPackageUrl} from './trip-packages.js?v=20261208';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // IATA city code → our city photo (assets/city-photos/pdf/<slug>.jpg).
@@ -20,6 +20,10 @@ export const ORIGINS = Object.freeze(['LON', 'MAN', 'BHX', 'BRS', 'EDI', 'GLA', 
 const ZONE_ORIGIN = {'Europe/London': 'LON', 'Europe/Dublin': 'DUB', 'Europe/Lisbon': 'LIS', 'Europe/Madrid': 'MAD', 'Europe/Paris': 'PAR', 'Europe/Amsterdam': 'AMS'};
 const day = iso => new Intl.DateTimeFormat('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}).format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 const money = (n, cur) => new Intl.NumberFormat('en-GB', {style: 'currency', currency: String(cur || 'gbp').toUpperCase(), maximumFractionDigits: 0}).format(n);
+// Pounds for visitors in the UK, euros for the rest of Europe; elsewhere Trip.com decides.
+export const visitorCurrency = (zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })()) =>
+  ['Europe/London', 'Europe/Belfast', 'Europe/Jersey', 'Europe/Guernsey', 'Europe/Isle_of_Man'].includes(zone) ? 'gbp' : /^(Europe|Atlantic\/(Madeira|Azores|Canary))\//.test(zone + '/') ? 'eur' : '';
+const nights = n => n + (n === 1 ? ' night' : ' nights');
 const track = url => { for (const [k, v] of Object.entries(TRIPCOM)) url.searchParams.set(k, v); return url.href; };
 
 // Trip.com flight results for a route and dates (checked 26 Nov 2026: opens the filled search).
@@ -43,10 +47,10 @@ export function flightCard(d, from) {
 export function packageCard(d, from) {
   const slug = CODE_SLUG[d.city], m = slug && tripcomCity('', slug);
   if (!m) return '';
-  const trip = {from: d.departAt.slice(0, 10), to: (d.returnAt || '').slice(0, 10), adults: 2};
+  const trip = {from: d.departAt.slice(0, 10), to: (d.returnAt || '').slice(0, 10), adults: 2, currency: d.currency};
   if (!trip.to) return '';
   return `<article class="tp-card">${photo(d.city)}<div class="tp-body"><span class="tp-tag">Flight + Hotel · ${esc(day(trip.from))} – ${esc(day(trip.to))}</span>
-<h3>${esc(nameOf(d.city))}</h3><p>Fly from ${esc(nameOf(from))} and stay ${Math.round((Date.parse(trip.to) - Date.parse(trip.from)) / 864e5)} nights.</p>
+<h3>${esc(nameOf(d.city))}</h3><p>Fly from ${esc(nameOf(from))} and stay ${nights(Math.round((Date.parse(trip.to) - Date.parse(trip.from)) / 864e5))}.</p>
 <div class="tp-price"><b>${esc(money(d.price, d.currency))}</b><small>flights from, return per adult · hotel priced on Trip.com</small></div>
 <div class="tp-actions"><a class="tp-go" href="${esc(tripcomPackageUrl(m, trip, from))}" target="_blank" rel="sponsored noopener">Flight + Hotel on Trip.com ↗</a>
 <a class="tp-alt" href="${esc(tripcomHotelsUrl(m, trip))}" target="_blank" rel="sponsored noopener">Hotel only</a></div></div></article>`;
@@ -96,7 +100,7 @@ function wireSearch(root) {
     const form = e.target.closest('[data-tp-search]'); if (!form) return;
     e.preventDefault();
     const f = form.elements, kind = form.dataset.tpSearch;
-    const trip = {from: f.from.value || today(), to: f.to?.value || '', adults: Number(f.adults?.value) || 2};
+    const trip = {from: f.from.value || today(), to: f.to?.value || '', adults: Number(f.adults?.value) || 2, currency: visitorCurrency()};
     if (trip.to && trip.to <= trip.from) trip.to = plusDays(trip.from, 2);
     if (!trip.to) trip.to = plusDays(trip.from, 2);
     if (kind === 'trains') {
@@ -171,7 +175,7 @@ ${searchBox('hotels', dates)}<span class="tp-sub">Or pick a popular city: prices
   const form = root.querySelector('[data-tp-search]'), grid = root.querySelector('.tp-grid');
   wireSearch(root);
   const draw = () => {
-    const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2};
+    const f = form.elements, t = {from: f.from.value, to: f.to.value > f.from.value ? f.to.value : '', adults: Number(f.adults.value) || 2, currency: visitorCurrency()};
     if (!t.to) { const d = new Date(Date.parse(t.from) + 2 * 864e5); t.to = d.toISOString().slice(0, 10); }
     grid.innerHTML = HOTEL_CITIES.map(s => hotelCard(s, t)).join('');
   };
