@@ -12,7 +12,7 @@ Existing Crude City and SOUNDBUNKER EU stores were visible. Do not reuse their s
 
 ## What is built (8 December 2026)
 
-Nothing below is switched on. Fee collection and customer sales each sit behind their own switch, both off by default, and the database tables have not been created in production.
+Nothing below is switched on. Fee collection and customer sales each sit behind their own switch, both off by default. The database tables exist in production (empty) but the code is not deployed.
 
 **Standard range.** Every organiser chooses from the same three products: T-shirt, hoodie, cap (`TB_MERCH_RANGE`). The cap is listed but cannot be designed yet: caps are embroidered, and only direct-to-garment front/back printing is supported so far.
 
@@ -91,13 +91,13 @@ Sources:
 
 Both deployments are needed: the shared API (repository root, project `soundbunker-website-fgmk`) and the site (`ticketbunker-site/`, project `the-ticket-bunker`), which proxies `organiser-merch`, `merch` and `merch-admin`.
 
-1. Database: inspect the live schema, then apply `docs/ticketbunker-merch-schema.sql` to project `mshjykmopgvvupmymgxb`. Nine tables, one function, one private bucket. Not applied.
+1. Database: `docs/ticketbunker-merch-schema.sql` was applied to project `mshjykmopgvvupmymgxb` on 8 December 2026 with the owner's go-ahead, after a check showed no merch tables, function or bucket existed. Verified afterwards: nine tables with row level security on, no browser (anon/authenticated) grants, `tb_merch_claim_jobs` not callable from a browser, bucket `ticket-bunker-merch` private with a 25 MB limit and no storage policies, zero rows.
 2. Settings on the shared API project (all server-only; the owner adds secret values himself):
 
 | Setting | What it is |
 | --- | --- |
 | `TB_MERCH_SHARE_ACCOUNT_TOKEN` | `true` to use the SoundBunker Printful account's existing token (`PRINTFUL_TOKEN`) for the separate Ticket Bunker store. Owner's choice, 8 Dec 2026. Works only if that token covers the whole account; calls are still sent to store 19200103 and checked first. |
-| `TB_MERCH_PRINTFUL_TOKEN` | Optional alternative: a token limited to the Ticket Bunker store. Used instead of the shared one when set. |
+| `TB_MERCH_PRINTFUL_TOKEN` | Token limited to the Ticket Bunker store. Saved in Vercel (Production) on 8 December 2026 with `TB_MERCH_PRINTFUL_STORE_ID`; not yet tested against Printful. |
 | `TB_MERCH_PRINTFUL_STORE_ID` | `19200103` (any other value is refused) |
 | `TB_MERCH_RANGE` | `tee:ID,hoodie:ID,cap:ID` once each blank is checked with Printful |
 | `TB_MERCH_LOWER_BACK` | `hoodieID:inches`, e.g. `146:4.5` |
