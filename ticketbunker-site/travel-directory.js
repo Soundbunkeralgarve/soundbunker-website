@@ -120,7 +120,8 @@ export function directoryProviders(kind, country = '', city = '', trip = {}) {
     case 'transfer': return [
       ...viatorTransportProviders(d.country, d.city),
       {...entry('blacklane-direct', 'Check Blacklane chauffeur services', 'https://www.blacklane.com/en/cities/', 'Explore premium chauffeur cars and vans. Check city coverage, vehicle classes and the total quote.'), serviceLabel: 'Luxury chauffeur cars'},
-      {...entry('welcome-direct', 'Check Welcome Pickups', 'https://www.welcomepickups.com/', 'Check private airport transfers for your pickup location, luggage and group size.'), serviceLabel: 'Airport & group transfers'}
+      // Welcome Pickups through our Travelpayouts partner link (made 8 Dec 2026), so it earns.
+      {...paid('welcome-direct', 'Check Welcome Pickups', 'https://tpx.lv/q9myDVTH', 'Check private airport transfers for your pickup location, luggage and group size.'), serviceLabel: 'Airport & group transfers'}
     ];
     case 'groups': return [
       entry('stagweb-direct', 'Explore StagWeb weekends', 'https://www.stagweb.co.uk/', 'Browse the specialist’s UK and European stag destinations, activities and accommodation.'),

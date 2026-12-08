@@ -12,8 +12,11 @@ test('the closest place we cover is found for a position, and nowhere is forced 
 
 test('everything for a place is linked on our own pages, around the visitor when their exact position is known', () => {
   const place = {slug: 'manchester', name: 'Manchester', country: 'GB'};
-  assert.deepEqual(placeLinks(place).map(l => l[0]), ['events', 'hotels', 'transfers', 'flights', 'food', 'around']);
-  assert.ok(placeLinks(place).every(l => l[2].startsWith('/')));
+  assert.deepEqual(placeLinks(place).map(l => l[0]), ['events', 'hotels', 'transfers', 'flights', 'food', 'around', 'esim']);
+  assert.ok(placeLinks(place).filter(l => l[0] !== 'esim').every(l => l[2].startsWith('/')));
+  // The eSIM offer is the one partner link in the row: tracked and marked as sponsored.
+  assert.equal(placeLinks(place).at(-1)[2], 'https://airalo.tpx.lv/bdYFzbbP');
+  assert.match(barHtml(place), /href="https:\/\/airalo\.tpx\.lv\/bdYFzbbP" data-mp="esim" target="_blank" rel="sponsored noopener noreferrer"/);
   assert.equal(placeLinks(place)[1][2], '/hotels?city=Manchester&country=GB');
   const near = placeLinks(place, {lat: 53.4801, lng: -2.2401});
   assert.equal(near[1][1], 'Hotels near me');
@@ -46,4 +49,14 @@ test('the rough position comes only from the network headers, rounded, and is ne
   const res = {h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }};
   handleWhere({method: 'GET', headers: {}}, res);
   assert.equal(res.h['Cache-Control'], 'private, no-store'); assert.deepEqual(res.body, {});
+});
+
+test('every page can start from the visitor’s saved place; a bad or missing value falls back safely', async () => {
+  const {savedPlace, savedPoint} = await import('../saved-place.js');
+  const store = v => ({getItem: () => v});
+  assert.deepEqual(savedPlace(store('{"slug":"algarve","source":"approx"}')), {slug: 'algarve', name: 'Algarve', country: 'PT'});
+  assert.equal(savedPlace(store('{"slug":"atlantis"}')), null);
+  assert.equal(savedPlace(store('not json')), null); assert.equal(savedPlace(store(null)), null);
+  assert.deepEqual(savedPoint(store('{"lat":37.1,"lng":-8.0}')), {lat: 37.1, lng: -8});
+  assert.equal(savedPoint(store('{"lat":"x"}')), null);
 });

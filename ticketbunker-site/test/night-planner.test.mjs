@@ -27,6 +27,8 @@ test('travel planning has usable public searches without unapproved tracking', (
       } else if (link.commercial === 'affiliate' && u.hostname === 'www.stay22.com') {
         assert.ok(['stay', 'car'].includes(kind));
         assert.equal(u.searchParams.get('aid'), 'theticketbunker');
+      } else if (link.commercial === 'affiliate' && u.hostname === 'tpx.lv') {
+        assert.equal(kind, 'transfer');
       } else if (link.commercial === 'affiliate') {
         assert.equal(kind, 'transfer');
         assert.equal(u.hostname, 'www.viator.com');

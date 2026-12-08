@@ -1,3 +1,4 @@
+import {savedPlace} from './saved-place.js?v=20261208';
 // Flight search: pick cities, dates and passengers here, then Aviasales opens on live
 // fares with the search filled in. The marker is our Travelpayouts account ID (public,
 // not a secret); it is how Aviasales credits bookings to TicketBunker.
@@ -149,9 +150,11 @@ if (typeof document !== 'undefined') {
       note.textContent = `Your plan includes ${children} ${children === 1 ? 'child' : 'children'}. Fares shown here are for 1 adult. Add children and their ages on Aviasales to check the full party price.`;
       status.after(note);
     }
-    const preFrom = flightPlace(q.get('from') || '');
-    if (preFrom) f.from.value = preFrom.name + ' (' + preFrom.code + ')';
     const pre = flightPlace(q.get('to') || q.get('city') || '');
+    // Flying from: the address if it says, otherwise the visitor's own place (never the same as where they are going).
+    const mine = q.get('from') ? null : flightPlace(savedPlace()?.name || '');
+    const preFrom = flightPlace(q.get('from') || '') || (mine && mine.code !== pre?.code ? mine : null);
+    if (preFrom) f.from.value = preFrom.name + ' (' + preFrom.code + ')';
     if (pre) f.to.value = pre.name + ' (' + pre.code + ')';
     const syncReturn = () => {
       f.back.disabled = f.oneway.checked; f.back.required = !f.oneway.checked;

@@ -21,6 +21,8 @@ test('pending affiliate links stay hidden while public searches remain usable', 
       assert.equal(p.commercial, 'affiliate');
       assert.equal(u.hostname, 'www.stay22.com');
       assert.equal(u.searchParams.get('aid'), 'theticketbunker');
+    } else if (p.id === 'welcome-direct') {
+      assert.equal(p.commercial, 'affiliate'); assert.equal(u.hostname, 'tpx.lv');
     } else if (p.commercial === 'affiliate') {
       assert.ok(['viator-limos', 'viator-chauffeurs', 'viator-transfers', 'viator-minibuses', 'viator-helicopters', 'viator-jets', 'viator-boats'].includes(p.id));
       assert.equal(u.hostname, 'www.viator.com');
