@@ -1,4 +1,4 @@
-// "Ask the Studio" chat button and panel. Answers come from /api/ask-studio.
+// Free website FAQ guide. Answers run locally, without paid AI or WhatsApp automation.
 (() => {
  if (document.querySelector('.ask-studio')) return;
  // Launched for everyone on 2 Nov 2026. Set LAUNCHED to false to hide it again; testers can still
@@ -10,16 +10,68 @@
  try { tester ||= localStorage.getItem('sb-ask-studio-tester') === '1'; } catch {}
  if (!LAUNCHED && !tester) return;
  const copy = {
-  en: { open: 'Ask the studio', title: 'SoundBunker', status: 'Digital assistant', hello: 'Thanks for contacting SoundBunker! 👋 I’m Lofty’s digital assistant. How can I help?', placeholder: 'Type your question…', send: 'Send', close: 'Close chat', whatsapp: 'Continue on WhatsApp', thinking: 'Thinking…', error: 'Please try again or message us on WhatsApp.', note: 'Answers are AI-generated. Bookings and payments happen on the booking form.' },
-  pt: { open: 'Pergunte ao estúdio', title: 'SoundBunker', status: 'Assistente digital', hello: 'Olá! 👋 Sou o assistente digital do Lofty na SoundBunker. Ele ainda está a aprender português; eu ajudo com a tradução. Em que posso ajudar?', placeholder: 'Escreva a sua pergunta…', send: 'Enviar', close: 'Fechar chat', whatsapp: 'Continuar no WhatsApp', thinking: 'A pensar…', error: 'Desculpe, algo correu mal. Tente novamente ou fale connosco no WhatsApp.', note: 'Respostas geradas por IA. Reservas e pagamentos são feitos no formulário de reserva.' },
-  fr: { open: 'Demandez au studio', title: 'SoundBunker', status: 'Assistant numérique', hello: 'Bienvenue chez SoundBunker ! 👋 Je suis l’assistant numérique de Lofty. Comment puis-je vous aider ?', placeholder: 'Écrivez votre question…', send: 'Envoyer', close: 'Fermer le chat', whatsapp: 'Continuer sur WhatsApp', thinking: 'Réflexion…', error: 'Désolé, une erreur est survenue. Réessayez ou écrivez-nous sur WhatsApp.', note: 'Réponses générées par IA. Les réservations et paiements se font via le formulaire.' },
-  de: { open: 'Frag das Studio', title: 'SoundBunker', status: 'Digitaler Assistent', hello: 'Willkommen bei SoundBunker! 👋 Ich bin Loftys digitaler Assistent. Wie kann ich helfen?', placeholder: 'Deine Frage…', send: 'Senden', close: 'Chat schließen', whatsapp: 'Weiter auf WhatsApp', thinking: 'Denke nach…', error: 'Entschuldigung, da ist etwas schiefgelaufen. Bitte versuch es erneut oder schreib uns auf WhatsApp.', note: 'Antworten sind KI-generiert. Buchungen und Zahlungen laufen über das Buchungsformular.' },
- };
- const text = () => copy[(document.documentElement.lang || navigator.language || 'en').slice(0, 2)] || copy.en;
+  "en": {
+    "open": "Ask the studio",
+    "title": "SoundBunker",
+    "status": "Quick answers",
+    "hello": "Hi! I’m SoundBunker’s website guide. Choose a topic or type a question.",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "close": "Close chat",
+    "whatsapp": "Message Lofty on WhatsApp",
+    "thinking": "Finding an answer…",
+    "error": "Please email bookings@soundbunker.pt or message Lofty on WhatsApp.",
+    "note": "Automated FAQs. Contact Lofty for personal help. Book and pay through the website.",
+    "topics": "Help topics"
+  },
+  "pt": {
+    "open": "Pergunte ao estúdio",
+    "title": "SoundBunker",
+    "status": "Respostas rápidas",
+    "hello": "Olá! Sou o guia do site SoundBunker. Escolha um tema ou escreva uma pergunta.",
+    "placeholder": "Escreva a sua pergunta…",
+    "send": "Enviar",
+    "close": "Fechar chat",
+    "whatsapp": "Contactar o Lofty no WhatsApp",
+    "thinking": "A procurar uma resposta…",
+    "error": "Escreva para bookings@soundbunker.pt ou contacte o Lofty pelo WhatsApp.",
+    "note": "Perguntas frequentes automáticas. Contacte o Lofty para ajuda pessoal. Reservas e pagamentos no site.",
+    "topics": "Temas de ajuda"
+  },
+  "fr": {
+    "open": "Demandez au studio",
+    "title": "SoundBunker",
+    "status": "Réponses rapides",
+    "hello": "Bonjour ! Je suis le guide du site SoundBunker. Choisissez un sujet ou posez une question.",
+    "placeholder": "Écrivez votre question…",
+    "send": "Envoyer",
+    "close": "Fermer le chat",
+    "whatsapp": "Contacter Lofty sur WhatsApp",
+    "thinking": "Recherche d’une réponse…",
+    "error": "Écrivez à bookings@soundbunker.pt ou contactez Lofty sur WhatsApp.",
+    "note": "FAQ automatiques. Contactez Lofty pour une aide personnelle. Réservations et paiements sur le site.",
+    "topics": "Sujets d’aide"
+  },
+  "de": {
+    "open": "Frag das Studio",
+    "title": "SoundBunker",
+    "status": "Schnelle Antworten",
+    "hello": "Hallo! Ich bin der Website-Guide von SoundBunker. Wähle ein Thema oder stelle eine Frage.",
+    "placeholder": "Deine Frage…",
+    "send": "Senden",
+    "close": "Chat schließen",
+    "whatsapp": "Lofty auf WhatsApp schreiben",
+    "thinking": "Antwort wird gesucht…",
+    "error": "Schreibe an bookings@soundbunker.pt oder an Lofty auf WhatsApp.",
+    "note": "Automatische FAQs. Kontaktiere Lofty für persönliche Hilfe. Buchung und Zahlung über die Website.",
+    "topics": "Hilfethemen"
+  }
+};
+ const language = () => (document.documentElement.lang || navigator.language || "en").slice(0, 2);
+ const text = () => copy[language()] || copy.en;
+ const help = import("/studio-help.js?v=20261208-free");
  const store = (area, key, value) => { try { if (value === undefined) return window[area].getItem(key); window[area].setItem(key, value); } catch { return null; } };
- let chatId = store('localStorage', 'sb-ask-studio-id');
- if (!chatId) { chatId = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, ''); store('localStorage', 'sb-ask-studio-id', chatId); }
- let transcript = []; try { transcript = JSON.parse(store('sessionStorage', 'sb-ask-studio-log') || '[]'); } catch { transcript = []; }
+ let transcript = []; try { transcript = JSON.parse(store('sessionStorage', 'sb-studio-help-log-v1') || '[]'); } catch { transcript = []; }
 
  const root = document.createElement('div');
  root.className = 'ask-studio';
@@ -27,6 +79,7 @@
 <section class="ask-studio-panel" id="ask-studio-panel" role="dialog" aria-label="" hidden>
 <header><div><strong class="ask-studio-title"></strong><small class="ask-studio-status"></small></div><button class="ask-studio-close" type="button"><span aria-hidden="true">×</span></button></header>
 <div class="ask-studio-log" aria-live="polite"></div>
+<div class="ask-studio-topics" role="group"></div>
 <form class="ask-studio-form"><label class="ask-studio-sr" for="ask-studio-input"></label><textarea id="ask-studio-input" rows="1" maxlength="1500" required></textarea><button type="submit" class="ask-studio-send"></button></form>
 <p class="ask-studio-note"></p></section>`;
  document.body.append(root);
@@ -43,6 +96,7 @@
   root.querySelector('.ask-studio-note').textContent = t.note;
   panel.setAttribute('aria-label', t.title);
   input.placeholder = t.placeholder;
+  renderTopics();
  }
  function bubble(role, body, whatsappUrl) {
   const item = document.createElement('div');
@@ -77,9 +131,20 @@
  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
  input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
  input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
- form.addEventListener('submit', async event => {
-  event.preventDefault();
-  const message = input.value.trim();
+ async function renderTopics() {
+  const { studioHelpTopics } = await help.catch(() => ({}));
+  if (!studioHelpTopics) return;
+  const topics = root.querySelector('.ask-studio-topics');
+  topics.setAttribute('aria-label', text().topics);
+  topics.replaceChildren();
+  for (const { id, label } of studioHelpTopics(language())) {
+   const button = document.createElement('button');
+   button.type = 'button'; button.textContent = label;
+   button.addEventListener('click', () => answer(label, id));
+   topics.append(button);
+  }
+ }
+ async function answer(message, topic) {
   if (!message || form.classList.contains('is-busy')) return;
   input.value = ''; input.style.height = 'auto';
   transcript.push({ role: 'client', body: message });
@@ -88,17 +153,21 @@
   const waiting = bubble('assistant ask-studio-waiting', text().thinking);
   let entry;
   try {
-   const response = await fetch('/api/ask-studio', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId, message }) });
-   const data = await response.json();
-   entry = { role: 'assistant', body: data.reply || data.error || text().error, whatsappUrl: data.whatsappUrl };
+   const { studioHelpReply } = await help;
+   entry = { role: 'assistant', ...studioHelpReply(message, language(), topic) };
+   entry.body = entry.reply; delete entry.reply;
   } catch { entry = { role: 'assistant', body: text().error, whatsappUrl: 'https://wa.me/351964895908' }; }
   waiting.remove();
   transcript.push(entry);
   transcript = transcript.slice(-40);
-  store('sessionStorage', 'sb-ask-studio-log', JSON.stringify(transcript));
+  store('sessionStorage', 'sb-studio-help-log-v1', JSON.stringify(transcript));
   bubble(entry.role, entry.body, entry.whatsappUrl);
   form.classList.remove('is-busy');
   input.focus();
+ }
+ form.addEventListener('submit', event => {
+  event.preventDefault();
+  answer(input.value.trim());
  });
  new MutationObserver(() => { label(); if (!panel.hidden) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
  label();

@@ -34,3 +34,8 @@ html.navigation-open .ask-studio{display:none}
  .ask-studio-panel{position:fixed;inset:0;width:100%;height:100dvh;border-radius:0;border:0}
 }
 @media(prefers-reduced-motion:reduce){.ask-studio-launcher{transition:none}}
+
+.ask-studio-topics{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--as-line);max-height:128px;overflow-y:auto;flex-shrink:0}
+.ask-studio-topics button{padding:8px 10px;min-height:36px;border:1px solid var(--as-line);border-radius:8px;background:var(--as-bg);color:var(--as-text);font:inherit;font-size:12px;cursor:pointer}
+.ask-studio-topics button:hover{border-color:#c58cf0;background:#2f2239}
+.ask-studio-log{min-height:0}

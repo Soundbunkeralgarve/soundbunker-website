@@ -22,6 +22,7 @@ SoundBunker Algarve website. During relocation, online mixing, mastering and rem
 
 ## Important operating details
 
+- Website “Ask the studio” uses local FAQ answers in `studio-help.js`, with no AI or chatbot subscription. Unknown questions link to direct email/WhatsApp; messages stay in the visitor's browser. The legacy `/api/ask-studio` endpoint also returns FAQs without paid providers. WhatsApp automation is retired: `/api/whatsapp-webhook` acknowledges POST deliveries without processing them, and old resume links cannot re-enable it. Provider subscription cancellation is a separate account action.
 - Admin access depends on profiles.role = admin; client actions use Supabase authentication.
 - Older Stripe transactions are not automatically imported into the new booking ledger. Manually created Google Calendar sessions are visible in the separate upcoming calendar panel.
 - Clients propose a different day more than 24 hours before their original session; acceptance updates the existing Google event and retains the deposit. Inside 24 hours they need a new booking and deposit.
