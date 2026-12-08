@@ -2,6 +2,7 @@
 // names one, filtered by kind. Copy the code, download a coupon image, or redeem online.
 import {CITY_PAGES} from './city-places.js';
 import {escapeHtml as esc} from './shared.js';
+import {houseBanner} from './house-ads.js?v=20261208';
 
 export const KINDS = [['all', 'All deals'], ['food', 'Food & drink'], ['events', 'Events & shows'], ['daysout', 'Days out'],
   ['kids', 'Kids & family'], ['travel', 'Travel'], ['other', 'More']];
@@ -84,7 +85,7 @@ if (typeof document !== 'undefined') {
       const groups = new Map();
       for (const w of shown) { const k = w.o.destination?.label || w.city || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(w); }
       const order = [...groups.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
-      grid.innerHTML = order.map(k => `<section class="deal-group"><h2>${esc(k || 'Online partner offers')}</h2><div class="deal-cards">${groups.get(k).map(w => couponCard(w.o, w.o.destination?.label || w.city)).join('')}</div></section>`).join('');
+      grid.innerHTML = order.map((k, n) => `<section class="deal-group"><h2>${esc(k || 'Online partner offers')}</h2><div class="deal-cards">${groups.get(k).map(w => couponCard(w.o, w.o.destination?.label || w.city)).join('')}</div></section>${n % 3 === 0 ? `<div class="deals-house">${houseBanner(n / 3)}</div>` : ''}`).join('');
       status.textContent = !ready ? 'Deals are being connected. Partner codes appear here as soon as they are live.'
         : offers.length ? `${shown.length} of ${offers.length} partner offers available to visitors from ${names.of(country)}${wantCity ? ' · destination: ' + wantCity : ''}.`
         : `No partner deals for ${names.of(country)} right now. New codes are added as partners publish them; try another country.`;
