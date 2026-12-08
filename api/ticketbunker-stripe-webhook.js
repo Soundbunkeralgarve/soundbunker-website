@@ -12,6 +12,10 @@ import {fulfilCancellationCheckout,queueCancelledPaidOrder} from './lib/ticketbu
 import {activateVerifiedOrganiser} from './lib/organiser-activation.js';
 import {fulfilVipCheckout,refreshVipSubscription} from './lib/ticketbunker-vip.js';
 import {fulfilAdCheckout} from './lib/ticketbunker-ads.js';
+import {fulfilMerchFee,fulfilMerchOrder,refreshMerchCharge} from './lib/ticketbunker-merch-orders.js';
+import {merchFeeEnabled} from './lib/ticketbunker-merch.js';
+// Merch tables exist only once merch is switched on; until then ticket refunds must not touch them.
+const merchCharge=(db,id)=>merchFeeEnabled()?refreshMerchCharge(db,id,{stripe:ticketBunkerStripe}):null;
 
 export const config={api:{bodyParser:false}};
 export default async function handler(req,res){
@@ -52,18 +56,23 @@ export default async function handler(req,res){
    else if(type==='event_postponement')await fulfilPostponementCheckout(db,object);
    else if(type==='vip_membership')await fulfilVipCheckout(db,object);
    else if(type==='ad_booking')await fulfilAdCheckout(db,object);
+   else if(type==='merch_event_fee')await fulfilMerchFee(db,object);
+   else if(type==='merch_order')await fulfilMerchOrder(db,object,{stripe:ticketBunkerStripe});
   }else if(event.type==='checkout.session.expired'||event.type==='checkout.session.async_payment_failed'){
+   if(object.metadata?.purchase_type==='merch_order'){
+    const saved=await db.from('tb_merch_orders').update({status:'cancelled'}).eq('id',object.metadata.merch_order_id).eq('stripe_session_id',object.id).eq('status','reserved');if(saved.error)throw saved.error;
+   }
    if(object.metadata?.purchase_type==='event_ticket'){
     const saved=await db.from('sb_event_orders').update({status:'cancelled'}).eq('id',object.metadata.event_order_id).eq('stripe_session_id',object.id).eq('status','reserved');if(saved.error)throw saved.error;
    }
   }else if(['customer.subscription.updated','customer.subscription.deleted'].includes(event.type))await refreshVipSubscription(db,object);
-  else if(['charge.refunded','charge.updated','charge.succeeded'].includes(event.type))await refreshTicketCharge(db,object.id);
+  else if(['charge.refunded','charge.updated','charge.succeeded'].includes(event.type)){await refreshTicketCharge(db,object.id);if(event.type!=='charge.succeeded')await merchCharge(db,object.id);}
   else if(['refund.created','refund.updated','refund.failed'].includes(event.type)){
-   if(object.charge)await refreshTicketCharge(db,typeof object.charge==='string'?object.charge:object.charge.id);
+   if(object.charge){const c=typeof object.charge==='string'?object.charge:object.charge.id;await refreshTicketCharge(db,c);await merchCharge(db,c);}
    const saved=await db.from('tb_refund_requests').update({status:object.status==='succeeded'?'refunded':object.status==='failed'?'approved':'processing',updated_at:new Date().toISOString()}).eq('stripe_refund_id',object.id);if(saved.error)throw saved.error;
   }else if(event.type.startsWith('charge.dispute.')){
    const charge=typeof object.charge==='string'?object.charge:object.charge?.id;
-   if(charge){await refreshTicketCharge(db,charge);const affected=await db.from('tb_ticket_payments').select('event_id').eq('stripe_charge_id',charge).maybeSingle();if(affected.error)throw affected.error;if(affected.data){const hold=await db.from('tb_event_settlements').update({payout_status:'blocked',updated_at:new Date().toISOString()}).eq('event_id',affected.data.event_id).neq('payout_status','paid');if(hold.error)throw hold.error;}}
+   if(charge){await merchCharge(db,charge);await refreshTicketCharge(db,charge);const affected=await db.from('tb_ticket_payments').select('event_id').eq('stripe_charge_id',charge).maybeSingle();if(affected.error)throw affected.error;if(affected.data){const hold=await db.from('tb_event_settlements').update({payout_status:'blocked',updated_at:new Date().toISOString()}).eq('event_id',affected.data.event_id).neq('payout_status','paid');if(hold.error)throw hold.error;}}
   }
   const saved=await db.from('tb_stripe_events').upsert({stripe_event_id:event.id,event_type:event.type},{onConflict:'stripe_event_id'});if(saved.error)throw saved.error;
   return json(res,{received:true});

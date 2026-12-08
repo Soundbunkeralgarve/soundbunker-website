@@ -188,6 +188,12 @@
     }
   ],
   "functions": {
+    "api/organiser-merch.js": {
+      "maxDuration": 60
+    },
+    "api/merch-sync.js": {
+      "maxDuration": 60
+    },
     "api/client-delivery-reconcile.js": {
       "maxDuration": 300
     },
@@ -279,6 +285,10 @@
     },
     {
       "path": "/api/invoice-reconcile",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/merch-sync",
       "schedule": "* * * * *"
     }
   ],

@@ -7,8 +7,9 @@ import {handleKayakSearch} from './lib/kayak-service.js';
 // The existing SoundBunker ticket service owns authentication, authorisation,
 // event inventory, QR signatures and payments. No service credentials reach this site.
 const UPSTREAM = 'https://www.soundbunker.pt';
-const PUBLIC = new Set(['supabase-config', 'events', 'ticketbunker-ads', 'event-checkout','event-checkout-status', 'event-ticket', 'event-wallet','ticketbunker-password-reset']);
+const PUBLIC = new Set(['supabase-config', 'events', 'ticketbunker-ads', 'event-checkout','event-checkout-status', 'event-ticket', 'event-wallet','ticketbunker-password-reset','merch']);
 const METHODS = {
+  'organiser-merch':['GET','POST'], 'merch':['GET','POST'], 'merch-admin':['GET','POST'],
   'ticketbunker-support':['GET','POST'],
   'organiser-invoices':['GET'],
   'event-postponement':['GET','POST'], 'event-cancellation':['GET','POST'], 'event-checkout':['POST'], 'event-checkout-status':['GET'], 'organiser-listing':['POST'], 'ticketbunker-finance':['GET','POST'],
