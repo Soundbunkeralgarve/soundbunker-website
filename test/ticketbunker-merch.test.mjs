@@ -138,6 +138,14 @@ test('the standard range is one T-shirt, one hoodie and one cap',()=>{
  assert.deepEqual(merchRange({TB_MERCH_RANGE:'tee:71,hoodie:146,cap:206,tee:99,mug:1,hoodie:x'}),[{type:'tee',id:71,label:'T-shirt'},{type:'hoodie',id:146,label:'Hoodie'},{type:'cap',id:206,label:'Cap'}]);
  assert.deepEqual(approvedProductIds({TB_MERCH_RANGE:'tee:71',TB_MERCH_PRODUCT_IDS:'71,5'}),[71,5]);assert.deepEqual(merchRange({}),[]);
 });
+test('standard range products offer only the standard colours and sizes, in a fixed order',()=>{
+ const v=(id,color,size)=>({id,in_stock:true,color,color_code:'#111111',size,price:'11.95'});
+ const cat={product:{id:71,title:'Tee'},variants:[v(1,'Neon Pink','M'),v(2,'White','XL'),v(3,'Black','5XL'),v(4,'Black','M'),v(5,'Black','S'),v(6,'Navy','XS')]};
+ const tpl={printfiles:[{printfile_id:1,...area,fill_mode:'fit'}],variant_printfiles:[1,2,3,4,5,6].map(i=>({variant_id:i,placements:{front:1}}))};
+ assert.deepEqual(catalogueProduct(cat,tpl,{TB_MERCH_RANGE:'tee:71'}).variants.map(x=>x.color+' '+x.size),['Black S','Black M','White XL']);
+ assert.equal(catalogueProduct(cat,tpl,{}).variants.length,6); // not in the range: untouched
+ assert.deepEqual(catalogueProduct(cat,tpl,{TB_MERCH_RANGE:'tee:71',TB_MERCH_COLOURS:'Neon Pink',TB_MERCH_SIZES:'M'}).variants.map(x=>x.color),['Neon Pink']);
+});
 test('image rights need every statement ticked and a typed full name',()=>{
  const all=Object.fromEntries(Object.keys(RIGHTS_STATEMENTS).map(k=>[k,true]));
  for(const key of Object.keys(all))assert.throws(()=>confirmRights({...all,name:'Sam Jones',[key]:false},'u'),/Tick every/);
