@@ -180,7 +180,7 @@ test('money is whole minor units with documented rounding',()=>{
  assert.equal(convertCents(1000,'eur','gbp',fx),843);assert.equal(convertCents(1000,'gbp','eur',fx),1188);assert.equal(convertCents(1000,'eur','eur',null),1000);
  assert.equal(convertCents(1000,'eur','gbp',fx,{bufferBps:200}),859);assert.throws(()=>convertCents(1000,'eur','gbp',null),/exchange rate/);
  const costs=supplierCosts({currency:'EUR',subtotal:'10.00',shipping:'4.00',vat:'3.22',total:'17.22'});
- assert.throws(()=>supplierCosts({currency:'EUR',subtotal:'10.00',shipping:'4.00',total:'17.22'}),/do not add up/);assert.throws(()=>supplierCosts({currency:'USD',total:'1.00',subtotal:'1.00'}),/unsupported currency/);
+ assert.throws(()=>supplierCosts({currency:'EUR',subtotal:'10.00',shipping:'4.00',total:'17.22'}),/do not add up/);assert.throws(()=>supplierCosts({currency:'USD',total:'1.00',subtotal:'1.00'}),/currency we cannot use/);
  const q=buildQuote({lines:[{unitCents:3000,quantity:1}],currency:'eur',supplier:costs,vatBps:2300,cardFee:{bps:150,fixedCents:25}});
  assert.deepEqual([q.retailCents,q.shippingCents,q.totalCents,q.outputTaxCents,q.supplierTotalCents,q.paymentFeeCents,q.organiserProfitCents],[3000,492,3492,653,1722,78,1039]);
  assert.equal(q.organiserProfitCents,q.retailCents+q.shippingCents-q.outputTaxCents-q.supplierTotalCents-q.paymentFeeCents);

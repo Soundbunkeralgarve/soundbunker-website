@@ -240,7 +240,7 @@ async function draftBody(db,order){
   }
   items.push({external_id:(order.external_id.slice(0,24)+String(items.length).padStart(2,'0')),variant_id:it.variantId,quantity:it.quantity,retail_price:(it.unitCents/100).toFixed(2),name:it.title,files});
  }
- return {external_id:order.external_id,shipping:order.quote.delivery.id,recipient:{name:order.name,address1:a.line1,...(a.line2?{address2:a.line2}:{}),city:a.city,...(a.state?{state_code:a.state}:{}),country_code:a.country,zip:a.postcode,email:order.email,...(a.phone?{phone:a.phone}:{})},items};
+ return {external_id:order.external_id,shipping:order.quote.delivery.id,packing_slip:{store_name:'Ticket Bunker',email:'bookings@theticketbunker.com',message:'Thanks for your order. Questions? Email bookings@theticketbunker.com'},recipient:{name:order.name,address1:a.line1,...(a.line2?{address2:a.line2}:{}),city:a.city,...(a.state?{state_code:a.state}:{}),country_code:a.country,zip:a.postcode,email:order.email,...(a.phone?{phone:a.phone}:{})},items};
 }
 const hold=(db,order,reason)=>ok(db.from('tb_merch_orders').update({hold_reason:reason,updated_at:new Date().toISOString()}).eq('id',order.id)).then(()=>enqueue(db,'alert',order.id,'alert:'+order.id+':'+reason,{reason}));
 const payable=o=>o.refunded_cents===0&&!o.disputed&&!o.hold_reason;
@@ -298,7 +298,8 @@ export const handlers={
    const units=(s.items||[]).reduce((n,i)=>n+(Number(i.quantity)||0),0);shippedUnits+=units;
    // Printful's "fulfilled" means handed to the courier. Delivered needs the courier's own word.
    const deliveredAt=s.delivered_at?new Date(s.delivered_at*1000||s.delivered_at).toISOString():null;if(deliveredAt)delivered++;
-   let tracking=null;try{const u=new URL(s.tracking_url);if(u.protocol==='https:')tracking=u.href;}catch{}
+   // A tracking page on the print supplier's own domain would name them, so only the courier's is kept.
+   let tracking=null;try{const u=new URL(s.tracking_url);if(u.protocol==='https:'&&!/printful/i.test(u.hostname))tracking=u.href;}catch{}
    await ok(db.from('tb_merch_shipments').upsert({order_id:order.id,supplier_shipment_id:String(s.id),carrier:clean(s.carrier,60),service:clean(s.service,80),tracking_number:clean(s.tracking_number,80),tracking_url:tracking,items:(s.items||[]).map(i=>({itemId:i.item_id,quantity:i.quantity})),shipped_at:s.shipped_at?new Date(s.shipped_at*1000).toISOString():null,delivered_at:deliveredAt},{onConflict:'supplier_shipment_id'}));
    await enqueue(db,'email',order.id,'email:'+order.id+':shipped:'+s.id,{kind:shippedUnits<total?'partial':'shipped',shipment:String(s.id)});
   }

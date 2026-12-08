@@ -34,7 +34,7 @@ function steps(){
 }
 function invalidate(){dirty=true;clearTimeout(previewTimer);$('#merch-previews').replaceChildren();$('#merch-costs').replaceChildren();root.querySelectorAll('[data-merch-upload]').forEach(x=>x.disabled=true);$('#merch-selection').textContent=chosenVariants().length+' size and colour combinations selected. Save to continue.';steps();}
 function renderProduct(){
- $('#merch-blank').src=product.image;$('#merch-blank').alt=product.title+' blank product';$('#merch-blank').hidden=false;
+ $('#merch-blank').hidden=!product.image;if(product.image){$('#merch-blank').src=product.image;$('#merch-blank').alt=product.title+' blank product';}
  const colors=[...new Set(product.variants.map(v=>v.color))],sizes=[...new Set(product.variants.map(v=>v.size))];
  $('#merch-colors').innerHTML=colors.length?colors.map(c=>'<label class="merch-choice"><input type="checkbox" name="merch-color" value="'+esc(c)+'"><i style="background:'+product.variants.find(v=>v.color===c).colorCode+'"></i>'+esc(c)+'</label>').join(''):'<span class="merch-muted">This product is not available to print yet.</span>';
  $('#merch-sizes').innerHTML=sizes.map(s=>'<label class="merch-choice"><input type="checkbox" name="merch-size" value="'+esc(s)+'">'+esc(s)+'</label>').join('');
@@ -45,7 +45,7 @@ function renderProduct(){
 }
 function costsTable(c){
  const cur=state.currency,row=(label,key,sign='')=>'<tr><td>'+label+'</td>'+c.groups.map(g=>'<td>'+sign+money(g[key],cur)+'</td>').join('')+'</tr>';
- return '<h3>What you make on each sale</h3><div class="merch-table-wrap"><table class="merch-costs"><thead><tr><th>Sizes</th>'+c.groups.map(g=>'<th>'+esc(g.sizes.join(', '))+'</th>').join('')+'</tr></thead><tbody>'+row('Your price','priceCents')+row('Delivery paid by the buyer','deliveryPaidByBuyerCents','+ ')+row('VAT ('+c.groups[0].vatPercent+'%)','vatCents','− ')+row('Printing and delivery (Printful)','productionAndDeliveryCents','− ')+row('Card fee (estimate)','cardFeeCents','− ')+'<tr class="profit"><td>Your profit</td>'+c.groups.map(g=>'<td class="'+(g.profitCents<0?'loss':'')+'">'+money(g.profitCents,cur)+'</td>').join('')+'</tr></tbody></table></div><p class="merch-muted">For one item posted within '+(c.country==='GB'?'the UK':'Portugal')+', using Printful’s prices on '+esc(new Date(c.checkedAt).toLocaleDateString('en-GB'))+'. Other countries cost more to post and the buyer pays that. Ticket Bunker takes 0% of this. The '+money(state.feeCents,cur)+' event fee is separate.'+(c.groups.some(g=>g.fx)?' Printful bills in euros; we convert at the European Central Bank rate and round up.':'')+'</p>';
+ return '<h3>What you make on each sale</h3><div class="merch-table-wrap"><table class="merch-costs"><thead><tr><th>Sizes</th>'+c.groups.map(g=>'<th>'+esc(g.sizes.join(', '))+'</th>').join('')+'</tr></thead><tbody>'+row('Your price','priceCents')+row('Delivery paid by the buyer','deliveryPaidByBuyerCents','+ ')+row('VAT ('+c.groups[0].vatPercent+'%)','vatCents','− ')+row('Printing and delivery','productionAndDeliveryCents','− ')+row('Card fee (estimate)','cardFeeCents','− ')+'<tr class="profit"><td>Your profit</td>'+c.groups.map(g=>'<td class="'+(g.profitCents<0?'loss':'')+'">'+money(g.profitCents,cur)+'</td>').join('')+'</tr></tbody></table></div><p class="merch-muted">For one item posted within '+(c.country==='GB'?'the UK':'Portugal')+', using print prices checked on '+esc(new Date(c.checkedAt).toLocaleDateString('en-GB'))+'. Other countries cost more to post and the buyer pays that. Ticket Bunker takes 0% of this. The '+money(state.feeCents,cur)+' event fee is separate.'+(c.groups.some(g=>g.fx)?' Print costs are in euros; we convert at the European Central Bank rate and round up.':'')+'</p>';
 }
 function slot(side,art){
  const out=$('#merch-'+side+'-status'),actions=$('#merch-'+side+'-actions'),input=$('[data-merch-upload="'+side+'"]');
@@ -99,7 +99,7 @@ $('#merch-fee-panel').addEventListener('click',async e=>{
  try{const r=await api({action:'fee',eventId:$('#merch-event').value});location.assign(r.url);}catch(error){message(error.message,true);e.target.disabled=false;}
 });
 $('#merch-product').addEventListener('change',async e=>{
- if(!e.target.value)return;message('Checking sizes, colours and print areas with Printful…');
+ if(!e.target.value)return;message('Checking sizes, colours and print areas…');
  const requested=e.target.value;product=null;draft=null;clientKey=crypto.randomUUID();$('#merch-save').disabled=true;
  try{const data=await api({action:'catalogue',productId:Number(requested)});if(requested!==e.target.value)return;product=data.product;renderProduct();message(product.variants.length?'Pick your colours and sizes.':'This product is not available to print yet.');}catch(error){if(requested===e.target.value){product=null;message(error.message,true);}}finally{if(requested===e.target.value)$('#merch-save').disabled=false;}
 });
@@ -138,13 +138,13 @@ async function preview(expected={id:draft.id,revision:draft.revision}){
  try{
   const data=await api({action:'mockup',id:expected.id});
   if(dirty||draft.id!==expected.id||draft.revision!==expected.revision)return;
-  if(data.status==='pending'){message('Printful is making your product preview. This takes about a minute…');previewTimer=setTimeout(()=>preview(expected),Math.max(10,data.retryAfter||10)*1000);return;}
+  if(data.status==='pending'){message('Making your product preview. This takes about a minute…');previewTimer=setTimeout(()=>preview(expected),Math.max(10,data.retryAfter||10)*1000);return;}
   await refreshDetails();message('Your preview is ready. Check costs and profit next.');
  }catch(error){message(error.message,true);}finally{steps();}
 }
 $('#merch-preview-button').addEventListener('click',()=>{$('#merch-preview-button').disabled=true;preview();});
 $('#merch-costs-button').addEventListener('click',async e=>{
- e.target.disabled=true;message('Getting real printing and delivery prices from Printful…');
+ e.target.disabled=true;message('Getting real printing and delivery prices…');
  try{const r=await api({action:'costs',id:draft.id});draft.cost_check=r.costs;$('#merch-costs').innerHTML=costsTable(r.costs);message(r.costs.groups.some(g=>g.profitCents<0)?'At this price some sizes would lose money. Raise the price or remove those sizes.':'Costs checked.',r.costs.groups.some(g=>g.profitCents<0));}catch(error){message(error.message,true);}finally{steps();}
 });
 $('#merch-sell-button').addEventListener('click',async e=>{
