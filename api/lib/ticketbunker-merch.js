@@ -48,10 +48,10 @@ async function call(path,{method='GET',body,fetcher=fetch,env=process.env}={}){
  let response;
  try{response=await fetcher('https://api.printful.com'+path,{method,headers:{authorization:'Bearer '+token,'X-PF-Store-Id':store,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(20000)});}
  // No answer: for a write we cannot know whether Printful acted on it.
- catch{throw merchError('Printful did not answer in time. Please try again.',503,{uncertain:method!=='GET'});}
- if(!response.ok)throw merchError(response.status===429?'Product checks are busy. Please retry shortly.':'Printful is temporarily unavailable. Please try again.',503,{supplierStatus:response.status,uncertain:method!=='GET'&&response.status>=500});
+ catch{throw merchError('Our print service did not answer in time. Please try again.',503,{uncertain:method!=='GET'});}
+ if(!response.ok)throw merchError(response.status===429?'Product checks are busy. Please retry shortly.':'Our print service is temporarily unavailable. Please try again.',503,{supplierStatus:response.status,uncertain:method!=='GET'&&response.status>=500});
  const data=await response.json().catch(()=>null);
- if(!data||data.code!==200||!data.result)throw merchError('Printful returned an incomplete response.',503,{uncertain:method!=='GET'});
+ if(!data||data.code!==200||!data.result)throw merchError('Our print service gave an incomplete answer. Please try again.',503,{uncertain:method!=='GET'});
  return data.result;
 }
 // Proves the token really belongs to the Ticket Bunker store before anything is written.
@@ -93,7 +93,9 @@ export function catalogueProduct(catalogue,templates,env=process.env){
   const stockRegions=(Array.isArray(v.availability_status)?v.availability_status:[]).filter(s=>s?.status==='in_stock'&&typeof s.region==='string').map(s=>s.region).slice(0,20);
   return [{id:v.id,color:v.color,colorCode:/^#[a-f\d]{6}$/i.test(v.color_code)?v.color_code:'#888888',size:v.size,basePrice:typeof v.price==='string'?v.price:null,stockRegions,areas}];
  });
- return {id:catalogue.product.id,title:catalogue.product.title,image:catalogue.product.image,variants};
+ // Organisers and buyers are never shown who prints the goods, so the supplier's own
+ // picture link and product wording stay on the server.
+ return {id:catalogue.product.id,title:String(catalogue.product.type_name||catalogue.product.title||'').replace(/printful/ig,'').trim(),variants};
 }
 export async function loadMerchProduct(id,call=printful){
  if(!approvedProductIds().includes(Number(id)))throw merchError('Choose an available merch product.');
@@ -216,11 +218,11 @@ export function outputVatBps(country,env=process.env){
 export const deliveryCountries=(env=process.env)=>{try{return Object.keys(JSON.parse(env.TB_MERCH_OUTPUT_VAT_BPS||'{}')).filter(c=>/^[A-Z]{2}$/.test(c)&&outputVatBps(c,env)!==null).sort();}catch{return [];}};
 export function supplierCosts(costs){
  const currency=String(costs?.currency||'').toLowerCase();
- if(!['eur','gbp'].includes(currency))throw merchError('Printful returned costs in an unsupported currency.',503);
+ if(!['eur','gbp'].includes(currency))throw merchError('Print costs came back in a currency we cannot use.',503);
  const part=k=>costs[k]==null?0:toCents(costs[k]);
  const out={currency,subtotalCents:part('subtotal'),discountCents:part('discount'),shippingCents:part('shipping'),digitizationCents:part('digitization'),additionalCents:part('additional_fee'),fulfilmentCents:part('fulfillment_fee'),taxCents:part('tax')+part('vat'),totalCents:toCents(costs.total)};
  // The parts must explain the total, otherwise a cost is hidden somewhere.
- if(out.subtotalCents-out.discountCents+out.shippingCents+out.digitizationCents+out.additionalCents+out.fulfilmentCents+out.taxCents!==out.totalCents)throw merchError('Printful costs do not add up. The quote needs checking.',503);
+ if(out.subtotalCents-out.discountCents+out.shippingCents+out.digitizationCents+out.additionalCents+out.fulfilmentCents+out.taxCents!==out.totalCents)throw merchError('The print costs do not add up. The quote needs checking.',503);
  return out;
 }
 // lines: [{unitCents, quantity}] at the organiser's tax-inclusive selling price.

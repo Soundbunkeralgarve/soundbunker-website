@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fakeDb,response} from './helpers/merch-fake-db.mjs';
+import {readFile} from 'node:fs/promises';
 import {deliveryChoices,publicQuote,createMerchCheckout,fulfilMerchFee,fulfilMerchOrder,refreshMerchCharge,processJobs,reconcile,supplierWebhook,buyerOrders,organiserReport,buyerEmail,storefront} from '../api/lib/ticketbunker-merch-orders.js';
 import {merchError} from '../api/lib/ticketbunker-merch.js';
 import {createShopHandler} from '../api/merch.js';
@@ -239,6 +240,27 @@ test('the shop answers before any set-up, and the team can check the Printful to
  assert.equal(res.body.ok,true);assert.equal(res.body.storeName,'Ticket Bunker');assert.deepEqual(calls,['GET /stores/19200103']);
  res=response();await admin(async()=>{throw merchError('Printful is temporarily unavailable. Please try again.',503,{supplierStatus:403});})({method:'POST',headers:{},body:{action:'checkStore'}},res);
  assert.deepEqual([res.body.ok,res.body.printfulStatus],[false,403]);
+});
+test('organisers and buyers are never shown who prints the goods',async()=>{
+ const files=['../ticketbunker-site/organiser-merch.js','../ticketbunker-site/merch.js','../ticketbunker-site/merch.html','../ticketbunker-site/merch.css','../ticketbunker-site/organiser-merch.css'];
+ for(const f of files)assert.doesNotMatch(await readFile(new URL(f,import.meta.url),'utf8'),/printful/i,f);
+ const portal=await readFile(new URL('../ticketbunker-site/organiser.html',import.meta.url),'utf8');
+ assert.doesNotMatch(portal.slice(portal.indexOf('id="page-merch"'),portal.indexOf('id="page-promotions"')),/printful/i);
+ // Every message the server can show an organiser or buyer.
+ for(const f of ['../api/organiser-merch.js','../api/merch.js','../api/lib/ticketbunker-merch.js','../api/lib/ticketbunker-merch-review.js','../api/lib/ticketbunker-merch-orders.js']){
+  const src=await readFile(new URL(f,import.meta.url),'utf8');
+  for(const m of src.matchAll(/merchError\('([^']*)'/g))assert.doesNotMatch(m[1],/printful/i,f+': '+m[1]);
+ }
+ const order={id:'o1',name:'Alex Buyer',total_cents:3492,currency:'eur',latest_delivery_date:'2026-12-20',items:[{quantity:1,title:'Event tee',colour:'White',size:'M'}]};
+ for(const kind of ['accepted','shipped','partial','problem','delayed','delivered','refunded'])assert.doesNotMatch(JSON.stringify(buyerEmail(kind,order,{tracking_number:'AB1',carrier:'CTT'})),/printful/i);
+ // The parcel carries Ticket Bunker's name, and a tracking page on the supplier's domain is not passed on.
+ const w=await confirmedOrder();
+ w.remote.order.status='fulfilled';w.remote.order.shipments=[{id:1,carrier:'CTT',tracking_number:'AB1',tracking_url:'https://www.printful.com/track/AB1',shipped_at:1796100000,items:[{item_id:1,quantity:2}]}];
+ await reconcile(w.db,Date.now()+3600000);w.dueNow();await w.run();w.dueNow();await w.run();
+ assert.equal(w.db.rows('tb_merch_shipments')[0].tracking_url,null);assert.equal(w.db.rows('tb_merch_shipments')[0].tracking_number,'AB1');
+ assert.doesNotMatch(JSON.stringify(w.sent.filter(m=>m.to==='alex@example.com')),/printful/i);
+ assert.doesNotMatch(JSON.stringify(await buyerOrders(w.db,{id:'b',email:'alex@example.com',email_confirmed_at:'y'})),/printful/i);
+ assert.doesNotMatch(JSON.stringify(await organiserReport(w.db,'org1')),/printful/i);
 });
 test('buyer emails are plain, name the items and never promise a date we do not have',()=>{
  const order={id:'o1',name:'Alex Buyer',total_cents:3492,currency:'eur',latest_delivery_date:'2026-12-20',items:[{quantity:1,title:'Event tee',colour:'White',size:'M'}]};

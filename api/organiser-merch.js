@@ -52,7 +52,7 @@ export function createMerchHandler({authenticate=requireUser,loadProduct=loadMer
   try{
    // Compare the current supplier template before relying on saved dimensions.
    const fresh=validateDesign({title:product.title,priceCents:product.price_cents,variantIds:product.variant_ids,placements:product.placements},await loadProduct(product.product_id));
-   if(designFingerprint({...fresh,product_id:product.product_id})!==designFingerprint(product))throw merchError('Product options changed at Printful. Save this product again before checking.',409,{keep:true});
+   if(designFingerprint({...fresh,product_id:product.product_id})!==designFingerprint(product))throw merchError('The sizes or print areas for this product have changed. Save this product again before checking.',409,{keep:true});
    const downloaded=await db.storage.from(MERCH_BUCKET).download(mine.object_path);
    if(downloaded.error)throw merchError('Upload has not completed. Retry the artwork check.',409,{keep:true});
    const checked=await review(Buffer.from(await downloaded.data.arrayBuffer()),product,mine.placement);
@@ -241,7 +241,7 @@ export function createMerchHandler({authenticate=requireUser,loadProduct=loadMer
      const results=[];
      for(const t of task.tasks){
       const r=await supplier('/mockup-generator/task?task_key='+encodeURIComponent(t.key));
-      if(r.status==='failed'){await result(db.from('tb_merch_products').update({mockup_task:null}).eq('id',product.id));throw merchError('Printful could not create this preview. Please try again.',503);}
+      if(r.status==='failed'){await result(db.from('tb_merch_products').update({mockup_task:null}).eq('id',product.id));throw merchError('We could not create this preview. Please try again.',503);}
       if(r.status!=='completed')return json(res,{status:'pending',retryAfter:10});
       results.push(...(r.mockups||[]).map(m=>({...m,colour:t.colours?.[m.variant_ids?.[0]]||null})));
      }
