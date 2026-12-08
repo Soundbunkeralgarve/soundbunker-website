@@ -1,6 +1,6 @@
 // The visitor's own place (set by my-place.js), so every page opens on it and not on London.
 // Only the place is kept on the device; an exact position, when shared, lives in this tab only.
-import {CITY_PAGES} from './city-places.js?v=20261122';
+import {CITY_PAGES} from './city-places.js';
 export function savedPlace(store = globalThis.localStorage) {
   try {
     const s = JSON.parse(store?.getItem('tb-my-place') || 'null'), row = s && CITY_PAGES.find(([slug]) => slug === s.slug);

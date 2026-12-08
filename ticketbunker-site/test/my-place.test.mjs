@@ -60,3 +60,21 @@ test('every page can start from the visitor’s saved place; a bad or missing va
   assert.deepEqual(savedPoint(store('{"lat":37.1,"lng":-8.0}')), {lat: 37.1, lng: -8});
   assert.equal(savedPoint(store('{"lat":"x"}')), null);
 });
+
+test('nothing the server loads is imported with a ?v= version (the host cannot bundle those and the page fails)', async () => {
+  const {readFileSync, existsSync, readdirSync} = await import('node:fs');
+  const {dirname, resolve} = await import('node:path');
+  const {fileURLToPath} = await import('node:url');
+  const root = fileURLToPath(new URL('../', import.meta.url)), seen = new Set(), bad = [];
+  const walk = file => {
+    if (seen.has(file) || !existsSync(file)) return; seen.add(file);
+    for (const m of readFileSync(file, 'utf8').matchAll(/(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\s*['"](\.[^'"]+)['"]/g)) {
+      const spec = m[1] || m[2];
+      if (spec.includes('?')) bad.push(file.replace(root, '') + ' -> ' + spec);
+      walk(resolve(dirname(file), spec.split('?')[0]));
+    }
+  };
+  for (const f of readdirSync(resolve(root, 'api')).filter(f => f.endsWith('.js'))) walk(resolve(root, 'api', f));
+  assert.ok(seen.size > 20, 'the walk found the server files');
+  assert.deepEqual(bad, []);
+});
