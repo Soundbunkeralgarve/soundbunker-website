@@ -236,7 +236,8 @@ ${searchBox('hotels', dates)}<div data-hotel-map></div><span class="tp-sub">Or p
     say('');
     if (jump === 'now') {
       // Land on the search and local results, once the page has settled and only if the visitor has not scrolled.
-      const land = () => { if (scrollY < 80) form.scrollIntoView({block: 'start'}); };
+      // 'instant': the site's smooth scrolling can stall while a page is still loading or in a background tab.
+      const land = () => { if (scrollY < 80) form.scrollIntoView({block: 'start', behavior: 'instant'}); };
       if (document.readyState === 'complete') setTimeout(land, 150); else addEventListener('load', () => setTimeout(land, 150), {once: true});
     } else if (jump) mapBox.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
