@@ -31,7 +31,7 @@ test('the map block names who takes the booking and escapes the place name', () 
   const box = {innerHTML: ''}, doc = {getElementById: () => ({}), defaultView: {innerWidth: 1200}};
   assert.equal(showHotelMap(box, {aid: 'tb', address: 'Leeds', label: '<b>Leeds</b>', adults: 2}, {doc}), true);
   assert.match(box.innerHTML, /Places to stay near <em>&lt;b&gt;Leeds&lt;\/b&gt;<\/em>/);
-  assert.match(box.innerHTML, /book and pay with that provider/);
+  assert.match(box.innerHTML, /finish the booking and pay with that provider/);
   assert.match(box.innerHTML, /They confirm the final price before you pay/);
   assert.equal(showHotelMap(box, {aid: '', address: 'Leeds'}, {doc}), false);
 });
@@ -67,4 +67,14 @@ test('the hotel block shows the map and, under it, the actual list of places fro
   assert.deepEqual(frames.map(f => [f[0], f[1].searchParams.get('viewmode')]), [['hm-map', 'map'], ['hm-list', 'listview']]);
   for (const key of ['aid', 'lat', 'lng', 'checkin', 'checkout', 'adults', 'currency']) assert.equal(frames[0][1].searchParams.get(key), frames[1][1].searchParams.get(key), key + ' matches in both');
   assert.match(box.innerHTML, /Hotels and places to stay near Algarve/);
+});
+
+test('children and rooms chosen on our page are carried into the map and the list', () => {
+  const u = new URL(stayMapSrc({aid: 'tb', lat: 37.09, lng: -8.25, checkin: '2027-01-15', checkout: '2027-01-17', adults: 2, children: 2, rooms: 2, view: 'listview'}));
+  assert.equal(u.searchParams.get('children'), '2'); assert.equal(u.searchParams.get('rooms'), '2'); assert.equal(u.searchParams.get('adults'), '2');
+  assert.equal(new URL(stayMapSrc({aid: 'tb', lat: 37.09, lng: -8.25, children: 0})).searchParams.has('children'), false);
+  const box = {innerHTML: ''}, doc = {getElementById: () => ({}), defaultView: {innerWidth: 390}};
+  showHotelMap(box, {aid: 'tb', lat: 37.09, lng: -8.25, label: 'Algarve', adults: 2, children: 1, rooms: 2}, {doc});
+  assert.match(box.innerHTML, /2 adults · 1 child · 2 rooms/);
+  assert.match(box.innerHTML, /Set your dates, guests and rooms above first/);
 });

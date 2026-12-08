@@ -12,7 +12,7 @@ export const hotelMapOn = (aid = STAY22_AID) => AID.test(aid) && aid !== 'demo_a
 const whole = (v, lo, hi, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : fallback; };
 
 // The map address for a place and stay. Coordinates win over a typed place name.
-export function stayMapSrc({aid = STAY22_AID, lat, lng, address = '', checkin = '', checkout = '', adults = 2, rooms = 1, currency = '', campaign = 'hotels', zoom = 13, wide = true, view = ''} = {}) {
+export function stayMapSrc({aid = STAY22_AID, lat, lng, address = '', checkin = '', checkout = '', adults = 2, children = 0, rooms = 1, currency = '', campaign = 'hotels', zoom = 13, wide = true, view = ''} = {}) {
   if (!hotelMapOn(aid)) return '';
   const p = new URLSearchParams({aid});
   const la = Number(lat), lo = Number(lng), point = lat !== '' && lat != null && lng !== '' && lng != null && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
@@ -21,6 +21,7 @@ export function stayMapSrc({aid = STAY22_AID, lat, lng, address = '', checkin = 
   else return '';
   if (DAY.test(checkin) && DAY.test(checkout) && checkout > checkin) { p.set('checkin', checkin); p.set('checkout', checkout); }
   p.set('adults', String(whole(adults, 1, 30, 2)));
+  if (whole(children, 1, 8, 0)) p.set('children', String(whole(children, 1, 8, 0)));
   p.set('rooms', String(whole(rooms, 1, 8, 1)));
   const cur = String(currency).toUpperCase();
   if (cur === 'GBP' || cur === 'EUR') p.set('currency', cur);
@@ -50,10 +51,10 @@ export function showHotelMap(box, {label = '', ...search} = {}, {doc = document,
   if (!doc.getElementById('hm-css')) { const s = doc.createElement('style'); s.id = 'hm-css'; s.textContent = CSS; doc.head.append(s); }
   const stay = search.checkin && search.checkout ? `${search.checkin} to ${search.checkout} · ` : '';
   const place = esc(label || 'your search');
-  box.innerHTML = `<div class="hm"><div class="hm-head"><h3>Places to stay near <em>${place}</em></h3><p>${esc(stay)}${esc(String(whole(search.adults, 1, 30, 2)))} adults</p></div>
+  box.innerHTML = `<div class="hm"><div class="hm-head"><h3>Places to stay near <em>${place}</em></h3><p>${esc(stay)}${esc(String(whole(search.adults, 1, 30, 2)))} adults${whole(search.children, 1, 8, 0) ? ' · ' + whole(search.children, 1, 8, 0) + (whole(search.children, 1, 8, 0) === 1 ? ' child' : ' children') : ''} · ${whole(search.rooms, 1, 8, 1)} ${whole(search.rooms, 1, 8, 1) === 1 ? 'room' : 'rooms'}</p></div>
 <iframe class="hm-frame hm-map" title="Map of places to stay near ${place}, with current prices" src="${esc(src)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="geolocation 'none'"></iframe>
 <h4 class="hm-list-h">Hotels and places to stay near ${place}</h4>
 <iframe class="hm-frame hm-list" title="List of hotels and places to stay near ${place}, with photos, ratings and current prices" src="${esc(list)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="geolocation 'none'"></iframe>
-<p class="hm-note">Live prices from the booking sites, for the dates and guests above; change them on the map or the list. Pick a place to book and pay with that provider (Booking.com, Expedia, Vrbo or the one named). They confirm the final price before you pay. TicketBunker may earn commission. Map and list by Stay22.</p></div>`;
+<p class="hm-note">Set your dates, guests and rooms above first: the prices below are for exactly those. Then open a place to finish the booking and pay with that provider (Booking.com, Expedia, Vrbo or the one named). They confirm the final price before you pay. TicketBunker may earn commission. Map and list by Stay22.</p></div>`;
   return true;
 }
