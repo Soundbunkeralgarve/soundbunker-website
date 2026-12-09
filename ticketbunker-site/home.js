@@ -349,15 +349,14 @@ function renderTrip(){
 // Phones start shorter so the rails below stay within reach.
 const HUB_STEP=matchMedia('(max-width: 760px)').matches?8:24;let hubCat='',hubLimit=HUB_STEP,hubJumped=false;
 if(pathCity){$('#hub')?.before($('#city-hub'));$('#city-hub').after($('#weekend'),$('#gyg-box'));}
-// Straight under the hero: our own tickets first (once any are on sale). Then, on the main page,
-// other cities to plan a trip to and our event-merch advert; on a city page those follow its listings.
+// Straight under the hero: our own tickets first (once any are on sale), then other cities to plan
+// a trip to, then our event-merch advert, before the local listings.
 {const hero=$('.hero.hero-sales');if(hero&&!$('#elsewhere')){
  const css=document.createElement('style');css.textContent=ELSEWHERE_CSS;document.head.append(css);
  const ew=document.createElement('section');ew.className='elsewhere';ew.id='elsewhere';ew.setAttribute('aria-labelledby','elsewhere-h');ew.innerHTML=elsewhereHtml(pathCity?.slug||'');
  const merch=document.createElement('div');merch.className='top-merch wrap';merch.innerHTML=houseBanner(1);
- const direct=$('#rail-direct');if(direct)hero.after(direct);
- // City pages keep their own listings first; the main page goes straight to the other cities.
- const hub=pathCity&&$('#city-hub');if(hub)hub.after(merch,ew);else (direct||hero).after(ew,merch);}}
+ // Kept short (one swipe row and one banner) so the local listings still start just below.
+ const direct=$('#rail-direct');if(direct)hero.after(direct);(direct||hero).after(ew,merch);}}
 // "Make it a weekend": top dated events with stay, Flight + Hotel and flights for the same dates.
 // The departure airport is remembered on this device only.
 let flyFrom=(()=>{try{return weekendOrigin(localStorage.getItem(WEEKEND_ORIGIN_KEY)||'');}catch{return 'LON';}})(),weekendArgs=null;
@@ -402,7 +401,7 @@ function renderHub(all,now){
  $('#city-filters').innerHTML=[['','All',list.length],...cats.map(k=>[k,discoveryCategories[k],counts[k]])].map(([k,l,n])=>`<button type="button" class="${k===hubCat?'active':''}" aria-pressed="${k===hubCat}" data-hub="${k}">${esc(l)} <small>${n}</small></button>`).join('');
  $('#city-filters').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{hubCat=b.dataset.hub;hubLimit=HUB_STEP;render();});
  const near=CITY_PAGES.filter(([slug,,c])=>c===pathCity.country&&slug!==pathCity.slug).slice(0,8);
- $('#city-grid').innerHTML=shown.length?withHouseCards(shown.slice(0,hubLimit).map(i=>card(i)),{offset:1}).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
+ $('#city-grid').innerHTML=shown.length?withHouseCards(shown.slice(0,hubLimit).map(i=>card(i)),{offset:2}).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
  if(location.hash==='#city-hub'&&!hubJumped&&shown.length){hubJumped=true;requestAnimationFrame(()=>box.scrollIntoView({block:'start'}));}
  $('#city-more').hidden=shown.length<=hubLimit;
  $('#city-more').textContent='Show more ('+(shown.length-hubLimit)+' left)';
