@@ -219,6 +219,11 @@ export async function refreshMerchCharge(db,chargeId,{stripe}){
  await ok(db.from('tb_merch_orders').update(patch).eq('id',order.id));
  if(full&&early&&order.supplier_order_id)await enqueue(db,'supplier_cancel',order.id,'supplier_cancel:'+order.id);
  if(full)await enqueue(db,'email',order.id,'email:'+order.id+':refunded',{kind:'refunded'});
+ // Profit already paid to the organiser: a person checks the share is taken back.
+ if(refunded>order.refunded_cents||(charge.disputed===true&&!order.disputed)){
+  const paid=await ok(db.from('tb_merch_payouts').select('status').eq('order_id',order.id).maybeSingle());
+  if(paid&&['transferred','paid_out'].includes(paid.status))await enqueue(db,'alert',order.id,'alert:'+order.id+':after_payout:'+refunded+':'+(charge.disputed===true),{reason:'after_payout'});
+ }
  return {refunded,full};
 }
 
@@ -324,7 +329,7 @@ export const handlers={
   await sendEmail({to,subject:'Merch order needs attention: '+(ALERTS[job.payload.reason]||job.payload.reason),text:'Order '+order.id+' for '+order.name+' needs attention.\n\nReason: '+(ALERTS[job.payload.reason]||job.payload.reason)+'\n\nOpen the control room to deal with it: '+(env.TB_ORIGIN||'https://theticketbunker.com')+'/control-room#merch',key:job.dedupe_key,brand:'ticketbunker'});
  }
 };
-const ALERTS={funding_unconfirmed:'Printful billing has not been confirmed, so the order was not sent to print.',cost_changed:'Printful now charges more than this order can cover.',supplier_items_changed:'The Printful draft does not match what the buyer ordered.',supplier_state:'The Printful order is in an unexpected state.',artwork_missing:'An approved print file is missing.',supplier_hold:'Printful has put the order on hold.',supplier_failed:'Printful could not make this order.',cancel_too_late:'The buyer was refunded but Printful had already started the order.',not_sent:'Paid more than 30 minutes ago and still not with Printful.',job_failed:'An automatic step kept failing.',no_tracking:'Marked as sent but no tracking number yet.',dispute:'The buyer has disputed the payment with their bank.'};
+const ALERTS={funding_unconfirmed:'Printful billing has not been confirmed, so the order was not sent to print.',cost_changed:'Printful now charges more than this order can cover.',supplier_items_changed:'The Printful draft does not match what the buyer ordered.',supplier_state:'The Printful order is in an unexpected state.',artwork_missing:'An approved print file is missing.',supplier_hold:'Printful has put the order on hold.',supplier_failed:'Printful could not make this order.',cancel_too_late:'The buyer was refunded but Printful had already started the order.',not_sent:'Paid more than 30 minutes ago and still not with Printful.',job_failed:'An automatic step kept failing.',no_tracking:'Marked as sent but no tracking number yet.',dispute:'The buyer has disputed the payment with their bank.',after_payout:'This order was refunded or disputed after its profit was paid to the organiser. Check the transfer was taken back in Stripe.',reversal_failed:'The refund went through but taking back the organiser\'s share failed. Reverse the transfer in Stripe.'};
 const fmt=(c,cur)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:cur.toUpperCase()}).format(c/100);
 const dateText=d=>new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(d));
 export function buyerEmail(kind,order,shipment,origin='https://theticketbunker.com'){
