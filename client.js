@@ -792,7 +792,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }else if(pluginCheckoutReturn(accountPurpose) || accountPurpose==='/client#plugin-affiliates'){
    const checkout=pluginCheckoutReturn(accountPurpose);
    const giveaway=checkout && new URLSearchParams(checkout.split('?')[1]).get('code')==='SBPRODUCER';
-   const title=$('#authPanel .client-auth-copy h1');if(title)title.textContent=giveaway?'Claim your free SB COMPLETE bundle.':checkout?'Continue to your SoundBunker plug-ins.':'Join the SoundBunker affiliate programme.';
+   const title=$('#authPanel .client-auth-copy h1');if(title)title.textContent=giveaway?'Claim your free SoundBunker Complete bundle.':checkout?'Continue to your SoundBunker plug-ins.':'Join the SoundBunker affiliate programme.';
    const welcome=$('#authPanel .client-login-card h2');if(welcome)welcome.textContent='Create an account or sign in to continue.';
    setMode('signup');
   }else if(accountPurpose==='/client#my-tickets'){

@@ -147,7 +147,7 @@
     }
   }
 
-  // The free product goes through Stripe at €0 too, where SB COMPLETE and every plug-in are offered as add-ons.
+  // The free product goes through Stripe at €0 too, where SoundBunker Complete and every plug-in are offered as add-ons.
   async function getFree(id, button) {
     const b = button || document.querySelector(`[data-claim="${id}"]`);
     if (b) { b.disabled = true; b.textContent = 'Opening checkout...'; }
