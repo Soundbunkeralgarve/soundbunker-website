@@ -57,11 +57,19 @@ Nothing below is switched on. Fee collection and customer sales each sit behind 
 All amounts are whole cents or pence. Printful's decimal text is read digit by digit, never as a float. Estimates round against the organiser (supplier costs, currency conversion and the card fee estimate round up). VAT inside a price rounds half up. The ledger (`tb_merch_ledger`) records what was actually charged and billed. Printful bills in euros; for a pound-priced event costs are converted at the ECB reference rate, with a 2% cushion on estimates only and no cushion in the ledger.
 
 ### How Printful is paid
-Printful does not take the buyer's money and does not pay out profit. The buyer pays Ticket Bunker through Stripe. Separately, Printful charges the Ticket Bunker store's own wallet or saved card for printing, delivery and its tax when an order is confirmed. That store has no billing method yet. Until one is added and `TB_MERCH_FUNDING_CONFIRMED=true` is set, every paid order stops as an unconfirmed draft and alerts the team.
+Printful does not take the buyer's money and does not pay out profit. The buyer pays Ticket Bunker through Stripe. Separately, Printful charges the Ticket Bunker store's own wallet or saved card for printing, delivery and its tax when an order is confirmed. On 9 December 2026 the Printful billing page showed the Ticket Bunker store using the account's main card, in euros. Until `TB_MERCH_FUNDING_CONFIRMED=true` is set, every paid order stops as an unconfirmed draft and alerts the team.
+
+### Paying organisers their profit
+Built 9 December 2026 (`api/lib/ticketbunker-merch-payouts.js`, run by the `/api/merch-sync` worker every ten minutes). Ticket Bunker keeps none of it.
+- **When.** An order's profit moves once the courier has confirmed delivery and `TB_MERCH_PAYOUT_DAYS` (default 30, the window buyers are given to report a fault) has passed. A parcel sent with no delivery confirmation counts as arrived 21 days after it left. Orders that are held, disputed or missing their final print cost wait.
+- **How much.** The order's ledger total: sales and delivery collected, less VAT, printing, the card fee and any refund. A loss-making order (for example after a reprint) is recorded as nothing due and absorbed by Ticket Bunker, never charged to the organiser.
+- **How.** A Stripe transfer to the organiser's verified Express account, tied to the buyer's charge (`source_transaction`, `transfer_group=tb_merch_order_<id>`), after re-reading the charge from Stripe: any refund or dispute Stripe knows about stops it and emails the team. Then one standard payout per organiser and currency, only from funds Stripe has already released, so ticket money waiting for the event settlement is never drawn on. Each step looks for its own earlier result in Stripe first, so a crash or a repeated run never moves money twice.
+- **Refunds after payment.** A refund from the control room takes back the refunded share of the transfer (a Stripe transfer reversal; the reversed total is read back from Stripe). A refund or dispute made in Stripe directly raises an alert to check the transfer.
+- **Where it shows.** The organiser's earnings box shows "paid to your bank" and "on its way"; the control room lists payouts.
+- **Database.** `docs/ticketbunker-merch-payouts.sql` adds `tb_merch_payouts` and `tb_merch_payout_batches`. Not applied to production yet.
 
 ### Not built
 - **Ticket + merch bundle in one payment.** Ticket payments are checked and settled by database functions that are not in this repository (`tb_reserve_paid_ticket_checkout`, `tb_record_ticket_payment`), and they require the charge to equal the ticket total exactly. A bundle needs those changed so the merch part is not paid out as ticket revenue. Today the event page links to the merch shop as a second purchase.
-- **Paying organisers their merch profit.** Earnings are reported; no transfer is made.
 - **Invoice for the merch fee.** Listing-fee invoices are queued inside the database; the merch fee needs the same hook and a `merch_service` tax rule.
 - **Caps** (embroidery) and any product that is not front/back direct-to-garment.
 
@@ -110,6 +118,8 @@ Both deployments are needed: the shared API (repository root, project `soundbunk
 | `TB_MERCH_FUNDING_CONFIRMED` | `true` only once the Printful store has a working billing method |
 | `TB_MERCH_FEE_ENABLED` | `true` to let organisers pay the fee |
 | `TB_MERCH_SALES_ENABLED` | `true` to open the shop (needs the fee switch too) |
+| `TB_MERCH_PAYOUTS_ENABLED` | `true` to pay organisers their profit (needs the sales switch too) |
+| `TB_MERCH_PAYOUT_DAYS` | Days after delivery before profit is paid, 7 to 90 (default 30) |
 
 3. Register the Printful webhook for the store, pointing at `https://www.soundbunker.pt/api/merch-sync?key=…`.
 4. Tests: `node --test test/ticketbunker-merch.test.mjs test/ticketbunker-merch-orders.test.mjs ticketbunker-site/test/gateway.test.mjs`. They use real image decoding, a local PostgreSQL engine for the schema and an in-memory database for the flows. They do not prove a live Printful, Stripe or email call.
