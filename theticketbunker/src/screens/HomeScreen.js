@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ScrollView, View, Text, TextInput, ImageBackground, StyleSheet, useWindowDimensions, Alert, Pressable, ActivityIndicator} from 'react-native';
+import {ScrollView, View, Text, TextInput, ImageBackground, Image, StyleSheet, useWindowDimensions, Alert, Pressable, ActivityIndicator} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C, F, s, WIDE} from '../theme.js';
 import {Button, Chip, StatusShade, BrandHeader} from '../components/ui.js';
@@ -7,6 +8,9 @@ import EventCard from '../components/EventCard.js';
 import {CATEGORY_KEYS, WHEN_OPTIONS, search, mixTypes, cityRow} from '../../lib/listings.js';
 import {discoveryCategories, nearestCities, cityBySlug} from '../../lib/site.js';
 import {locate} from '../state.js';
+import {openPage} from '../open.js';
+import HeroFilm from '../components/HeroFilm.js';
+import {PLACE_KEY, placeLinks, elsewhere, ownFirst, MERCH_ADVERT} from '../../lib/home-plan.js';
 
 // Photo tiles: curated pictures, so every type looks like a night out, not a grey button.
 const TILES = {music: require('../../assets/tiles/music.jpg'), club: require('../../assets/tiles/club.jpg'), comedy: require('../../assets/tiles/comedy.jpg'),
@@ -35,7 +39,6 @@ function Rail({eyebrow, title, items, onSee, onOpen}) {
     </ScrollView>
   </View>;
 }
-const POPULAR = ['london', 'manchester', 'glasgow', 'dublin', 'algarve', 'lisbon', 'barcelona', 'ibiza', 'paris', 'amsterdam', 'berlin', 'bristol'];
 
 export default function HomeScreen({navigation}) {
   const insets = useSafeAreaInsets(), {width} = useWindowDimensions(), wide = width >= WIDE;
@@ -44,10 +47,25 @@ export default function HomeScreen({navigation}) {
   const [filtersOpen, setFiltersOpen] = useState(false), [featuredAt, setFeaturedAt] = useState(0);
   const featuredRail = useRef(null), cardWidth = Math.min(width - 54, 380), cardStep = cardWidth + 14;
   const featured = soon?.slice(0, 5) || [];
+  // The visitor's own place: saved on this phone, else found once from the phone's location.
+  const [mine, setMine] = useState(null);
+  const [placeCheck, setPlaceCheck] = useState(0);
+  useEffect(() => navigation.addListener('focus', () => setPlaceCheck(n => n + 1)), [navigation]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const saved = cityBySlug(await AsyncStorage.getItem(PLACE_KEY).catch(() => null));
+      if (saved) { if (active) setMine(cityRow(saved)); return; }
+      try { const [best] = nearestCities(await locate(), 1); const row = cityRow(cityBySlug(best?.slug));
+        if (row && active) { setMine(row); AsyncStorage.setItem(PLACE_KEY, row.slug).catch(() => {}); } } catch {}
+    })();
+    return () => {active = false;};
+  }, [placeCheck]);
+  const openLink = link => link.city ? navigation.navigate('City', link.city) : openPage(link.url);
 
   useEffect(() => {
     let active = true;
-    search({}).then(r => { if (active) {setAll(r.items); setSoon(mixTypes(r.items).slice(0, wide ? 12 : 8)); setCount(r.total);} }).catch(() => active && setSoon([]));
+    search({}).then(r => { if (active) {setAll(r.items); setSoon(ownFirst(mixTypes(r.items)).slice(0, wide ? 12 : 8)); setCount(r.total);} }).catch(() => active && setSoon([]));
     return () => {active = false;};
   }, [wide]);
   useEffect(() => {setFeaturedAt(0); featuredRail.current?.scrollTo({x: 0, animated: false});}, [cardWidth]);
@@ -62,6 +80,7 @@ export default function HomeScreen({navigation}) {
 
   return <View style={s.screen}><ScrollView style={s.screen} contentContainerStyle={{paddingBottom: 40}} keyboardShouldPersistTaps="handled">
     <ImageBackground source={require('../../assets/club.jpg')} style={[h.hero, {paddingTop: insets.top + 16}]} imageStyle={{opacity: 0.42}}>
+      <HeroFilm/>
       <View pointerEvents="none" style={h.heroShade}/>
       <View style={[h.heroInner, wide && {maxWidth: 1140}]}>
         <View style={h.brandRow}><BrandHeader style={h.brand}/><Text style={h.coverage}>UK & Europe</Text></View>
@@ -71,6 +90,17 @@ export default function HomeScreen({navigation}) {
         <Text style={h.tagline}>Lock in your next great memory.</Text>
       </View>
     </ImageBackground>
+
+    <View style={h.placeBar}>
+      <Text style={h.placeText} numberOfLines={1}>📍 {mine ? mine.name : 'Your place'}</Text>
+      <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate('Tabs', {screen: 'Places'})}><Text style={h.placeChange}>{mine ? 'Change' : 'Choose your place'}</Text></Pressable>
+    </View>
+    {mine ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={h.placeRow}>
+      {placeLinks(mine).map(link => <Pressable key={link.key} accessibilityRole="button" accessibilityLabel={`${link.label}: ${link.note}`} onPress={() => openLink(link)}
+        style={({pressed}) => [h.placeTile, pressed && {transform: [{scale: 0.97}]}]}>
+        <Text style={h.placeTileTitle}>{link.label}</Text><Text style={h.placeTileNote} numberOfLines={2}>{link.note}</Text>
+      </Pressable>)}
+    </ScrollView> : null}
 
     {soon === null || featured.length > 0 ? <View style={h.featureSection}>
       <View style={h.featureHeading}><Text style={[s.eyebrow, {color: C.pink}]}>Hot right now</Text>{featured.length > 0 ? <Text style={h.featureCount}>{featuredAt + 1} / {featured.length}</Text> : null}</View>
@@ -129,14 +159,27 @@ export default function HomeScreen({navigation}) {
 
     {RAILS_B.map(([k, eyebrow, title]) => <Rail key={k} eyebrow={eyebrow} title={title} items={railItems(all, k, soon)} onSee={() => navigation.navigate('Results', {category: k === 'weekend' ? '' : k, when: k === 'weekend' ? 'weekend' : 'any'})} onOpen={item => navigation.navigate('Event', {item})}/>)}
 
-    <View style={[s.pad, h.section]}>
-      <Text style={s.eyebrow}>Explore UK & Europe</Text>
-      <Text style={s.h2}>Find your city.</Text>
-      <View style={h.wrap}>
-        {POPULAR.map(slug => cityBySlug(slug)).filter(Boolean).map(row => <Chip key={row[0]} label={row[1]} onPress={() => navigation.navigate('City', cityRow(row))}/>)}
-        <Chip label="All 153 places" onPress={() => navigation.navigate('Tabs', {screen: 'Places'})}/>
-      </View>
+    <View style={h.section}>
+      <View style={s.pad}><Text style={s.eyebrow}>Going somewhere else?</Text><Text style={s.h2}>Let us help you plan it.</Text></View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={232} contentContainerStyle={h.railRow}>
+        {elsewhere(mine?.slug).map(c => <Pressable key={c.slug} accessibilityRole="button" accessibilityLabel={`What's on in ${c.name}`} onPress={() => navigation.navigate('City', cityRow(cityBySlug(c.slug)))}
+          style={({pressed}) => [h.cityCard, pressed && {transform: [{scale: 0.98}]}]}>
+          <ImageBackground source={{uri: c.image}} style={h.cityImg} imageStyle={{borderRadius: 18}}>
+            <View style={h.cityShade}/><Text style={h.cityName}>{c.name}</Text><Text style={h.cityPitch} numberOfLines={2}>{c.pitch.charAt(0).toUpperCase() + c.pitch.slice(1)}</Text>
+          </ImageBackground>
+        </Pressable>)}
+      </ScrollView>
+      <View style={s.pad}><Chip label="All 153 places" onPress={() => navigation.navigate('Tabs', {screen: 'Places'})}/></View>
     </View>
+
+    <Pressable accessibilityRole="button" accessibilityLabel={`${MERCH_ADVERT.title} ${MERCH_ADVERT.cta}`} onPress={() => openPage(MERCH_ADVERT.url)} style={[h.merch, wide && {maxWidth: 1140, alignSelf: 'center', width: '100%'}]}>
+      <Image source={{uri: MERCH_ADVERT.image}} style={h.merchImg}/><View style={h.merchShade}/>
+      <Text style={h.merchBy}>TicketBunker · for organisers</Text>
+      <Text style={h.merchTag}>{MERCH_ADVERT.tag}</Text>
+      <Text style={h.merchTitle}>{MERCH_ADVERT.title}</Text>
+      <Text style={h.merchText}>{MERCH_ADVERT.text}</Text>
+      <Text style={h.merchCta}>{MERCH_ADVERT.cta} →</Text>
+    </Pressable>
 
 
     {RAILS_C.map(([k, eyebrow, title]) => <Rail key={k} eyebrow={eyebrow} title={title} items={railItems(all, k, soon)} onSee={() => navigation.navigate('Results', {category: k === 'weekend' ? '' : k, when: k === 'weekend' ? 'weekend' : 'any'})} onOpen={item => navigation.navigate('Event', {item})}/>)}
@@ -196,6 +239,26 @@ const h = StyleSheet.create({
   tileText: {fontFamily: F.display, fontSize: 24, lineHeight: 24, color: C.text, textTransform: 'uppercase'},
   heroShade: {...StyleSheet.absoluteFillObject, backgroundColor: '#07070b', opacity: 0.55},
   wrap: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  placeBar: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 14},
+  placeText: {flex: 1, fontFamily: F.bold, color: C.text, fontSize: 16},
+  placeChange: {fontFamily: F.bold, color: C.teal, fontSize: 15},
+  placeRow: {paddingHorizontal: 18, paddingTop: 12, paddingBottom: 6, gap: 10},
+  placeTile: {width: 150, minHeight: 92, padding: 14, borderRadius: 18, backgroundColor: C.card, borderWidth: 1, borderColor: '#00e0a655', justifyContent: 'space-between'},
+  placeTileTitle: {fontFamily: F.display, color: C.text, fontSize: 24, lineHeight: 24, textTransform: 'uppercase'},
+  placeTileNote: {fontFamily: F.medium, color: C.muted, fontSize: 12, lineHeight: 16},
+  cityCard: {width: 218, height: 210, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: '#ffffff1f', backgroundColor: C.card},
+  cityImg: {flex: 1, justifyContent: 'flex-end', padding: 14},
+  cityShade: {...StyleSheet.absoluteFillObject, backgroundColor: '#07070b', opacity: 0.45},
+  cityName: {fontFamily: F.display, color: C.text, fontSize: 32, lineHeight: 32, textTransform: 'uppercase'},
+  cityPitch: {fontFamily: F.medium, color: '#dfe5e8', fontSize: 12, lineHeight: 16, marginTop: 4},
+  merch: {marginTop: 30, marginHorizontal: 18, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#1f3a31', padding: 20, gap: 8, backgroundColor: C.bg},
+  merchImg: {...StyleSheet.absoluteFillObject, opacity: 0.4},
+  merchShade: {...StyleSheet.absoluteFillObject, backgroundColor: '#07070b', opacity: 0.45},
+  merchBy: {alignSelf: 'flex-start', backgroundColor: C.teal, color: C.tealInk, fontFamily: F.bold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, overflow: 'hidden'},
+  merchTag: {fontFamily: F.bold, color: C.teal, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase'},
+  merchTitle: {fontFamily: F.display, color: C.text, fontSize: 40, lineHeight: 38, textTransform: 'uppercase'},
+  merchText: {fontFamily: F.medium, color: '#dfe5e8', fontSize: 14, lineHeight: 20},
+  merchCta: {fontFamily: F.bold, color: C.teal, fontSize: 15, marginTop: 4},
   list: {gap: 12},
   listWide: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12}
 });
