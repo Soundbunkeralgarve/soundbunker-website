@@ -28,6 +28,7 @@ import {mountPlaceFinder,mountNearButton,locate} from './place-finder.js?v=20261
 import {nearestCities} from './city-coords.js?v=20261122';
 import {tripOptions,withClickRef} from './trip-partners.js?v=20261126-packages';
 import {weekendSection,weekendOrigin,WEEKEND_ORIGIN_KEY} from './weekend-packages.js?v=20261208-onsite';
+import {elsewhereHtml,ownFirst,ELSEWHERE_CSS} from './elsewhere.js?v=20261209';
 const PLACES=[['PT','Algarve'],['PT','Lisbon'],['PT','Porto'],['GB','London'],['GB','Edinburgh'],['GB','Manchester'],['IE','Dublin'],['ES','Madrid'],['ES','Barcelona'],['FR','Paris'],['NL','Amsterdam'],['DE','Berlin']];
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{return {};}})();
 // City pages (/london, /algarve …) open preset to their place.
@@ -348,6 +349,14 @@ function renderTrip(){
 // Phones start shorter so the rails below stay within reach.
 const HUB_STEP=matchMedia('(max-width: 760px)').matches?8:24;let hubCat='',hubLimit=HUB_STEP,hubJumped=false;
 if(pathCity){$('#hub')?.before($('#city-hub'));$('#city-hub').after($('#weekend'),$('#gyg-box'));}
+// Straight under the hero: our own tickets first (once any are on sale), then other cities to plan
+// a trip to, then our event-merch advert, before the local listings.
+{const hero=$('.hero.hero-sales');if(hero&&!$('#elsewhere')){
+ const css=document.createElement('style');css.textContent=ELSEWHERE_CSS;document.head.append(css);
+ const ew=document.createElement('section');ew.className='elsewhere';ew.id='elsewhere';ew.setAttribute('aria-labelledby','elsewhere-h');ew.innerHTML=elsewhereHtml(pathCity?.slug||'');
+ const merch=document.createElement('div');merch.className='top-merch wrap';merch.innerHTML=houseBanner(1);
+ // Kept short (one swipe row and one banner) so the local listings still start just below.
+ const direct=$('#rail-direct');if(direct)hero.after(direct);(direct||hero).after(ew,merch);}}
 // "Make it a weekend": top dated events with stay, Flight + Hotel and flights for the same dates.
 // The departure airport is remembered on this device only.
 let flyFrom=(()=>{try{return weekendOrigin(localStorage.getItem(WEEKEND_ORIGIN_KEY)||'');}catch{return 'LON';}})(),weekendArgs=null;
@@ -368,7 +377,7 @@ function renderHub(all,now){
  box.hidden=false;$('#rail-near').hidden=true;
  const counts={};for(const i of list)counts[i.category]=(counts[i.category]||0)+1;
  if(hubCat&&!counts[hubCat])hubCat='';
- const shown=mixSellers(hubCat?list.filter(i=>i.category===hubCat):list);
+ const shown=ownFirst(mixSellers(hubCat?list.filter(i=>i.category===hubCat):list));
  $('#city-hub-h').textContent='Everything on in '+name+'.';
  const settled=feedCity===state.city&&feedDone;
  renderWeekend({slug:pathCity.slug,name,country:pathCity.country,items:list,page:pagRef,pending:!settled});
@@ -392,7 +401,7 @@ function renderHub(all,now){
  $('#city-filters').innerHTML=[['','All',list.length],...cats.map(k=>[k,discoveryCategories[k],counts[k]])].map(([k,l,n])=>`<button type="button" class="${k===hubCat?'active':''}" aria-pressed="${k===hubCat}" data-hub="${k}">${esc(l)} <small>${n}</small></button>`).join('');
  $('#city-filters').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{hubCat=b.dataset.hub;hubLimit=HUB_STEP;render();});
  const near=CITY_PAGES.filter(([slug,,c])=>c===pathCity.country&&slug!==pathCity.slug).slice(0,8);
- $('#city-grid').innerHTML=shown.length?withHouseCards(shown.slice(0,hubLimit).map(i=>card(i)),{offset:1}).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
+ $('#city-grid').innerHTML=shown.length?withHouseCards(shown.slice(0,hubLimit).map(i=>card(i)),{offset:2}).join(''):settled?`<div class="city-empty"><h3>We\u2019re lining up event partners in ${esc(name)}.</h3><p>Tours and day trips are bookable now, and gigs and nights out will appear here as partners join.${near.length?' Meanwhile, see what\u2019s on nearby:':''}</p>${near.length?`<div class="place-links">${near.map(([slug,n])=>`<a href="/${slug}">${esc(n.replace(/^the /,''))}</a>`).join('')}</div>`:''}</div>`:'';
  if(location.hash==='#city-hub'&&!hubJumped&&shown.length){hubJumped=true;requestAnimationFrame(()=>box.scrollIntoView({block:'start'}));}
  $('#city-more').hidden=shown.length<=hubLimit;
  $('#city-more').textContent='Show more ('+(shown.length-hubLimit)+' left)';
@@ -559,8 +568,11 @@ function render(){
   if(real.length&&!folded)mountRail(section,real.map((i,n)=>card(i,{wide:n===0})));
  }
  // Adverts go only into slots that follow a rail on show, so two never sit together.
- const fillPromos=()=>{const ads=sponsoredAds(fillPromos).map(sponsoredHtml);let adAt=0,houseAt=0;
-  host.querySelectorAll('[data-promo]').forEach(slot=>{const before=slot.previousElementSibling;slot.innerHTML=before&&!before.hidden?ads[adAt++]||(houseAt<2?houseBanner(houseAt++):''):'';});};
+ // The merch advert already sits under the hero, so these use the other house adverts.
+ const fillPromos=()=>{const ads=sponsoredAds(fillPromos).map(sponsoredHtml),house=[0,2];let adAt=0,houseAt=0;
+  // A slot after a hidden rail looks back to the nearest rail on show; never two adverts together.
+  host.querySelectorAll('[data-promo]').forEach(slot=>{let before=slot.previousElementSibling;while(before&&before.hidden)before=before.previousElementSibling;
+   const ok=before&&!(before.matches('[data-promo]')&&before.innerHTML.trim());slot.innerHTML=ok?ads[adAt++]||(houseAt<house.length?houseBanner(house[houseAt++]):''):'';});};
  fillPromos();
  const foldedRails=homeRails.filter(([k])=>document.getElementById('rail-'+k).classList.contains('rail-folded'));
  $('#rails-more').hidden=!foldedRails.length&&!moreRails;
@@ -572,7 +584,9 @@ function render(){
  $('#rail-under-h').textContent='Under '+(cur==='gbp'?'£':'€')+'20.';
  if(under.length>=4)mountRail($('#rail-under'),under.map(i=>card(i)));
  // Our own tickets get their own rail first: no booking fee, wallet passes and our support.
- const direct=sortItems(filterItems(all,place,now)).filter(i=>i.source==='ticketbunker'&&!i.soldOut).slice(0,24);
+ const ownHere=sortItems(filterItems(all,place,now)).filter(i=>i.source==='ticketbunker'&&!i.soldOut);
+ // None in this place yet: show our own tickets from anywhere, so they always lead when there are some.
+ const direct=(ownHere.length?ownHere:sortItems(all.filter(i=>i.source==='ticketbunker'&&!i.soldOut&&!(i.startsAt&&Date.parse(i.startsAt)<now)))).slice(0,24);
  $('#rail-direct').hidden=!direct.length;
  if(direct.length)mountRail($('#rail-direct'),direct.map(i=>card(i)),directTile());
  const weekend=mixedPictures(sortItems(filterItems(all,{...place,when:'weekend'},now)).filter(i=>!i.soldOut)).slice(0,24);

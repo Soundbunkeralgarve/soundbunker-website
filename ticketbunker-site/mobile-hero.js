@@ -31,19 +31,24 @@ if (typeof document !== 'undefined' && matchMedia('(max-width:760px)').matches) 
       // The same hero film as the desktop site, one clip after another (the lighter phone files).
       // The photos stay underneath, so there is always a picture while a clip loads or if it fails.
       const film = document.createElement('video');
-      film.className = 'mh-film'; film.muted = true; film.playsInline = true; film.preload = 'metadata';
-      film.setAttribute('muted', ''); film.setAttribute('playsinline', ''); film.setAttribute('aria-hidden', 'true');
+      film.className = 'mh-film'; film.muted = true; film.playsInline = true; film.autoplay = true; film.preload = 'auto';
+      film.setAttribute('muted', ''); film.setAttribute('playsinline', ''); film.setAttribute('webkit-playsinline', ''); film.setAttribute('autoplay', ''); film.setAttribute('aria-hidden', 'true');
       let at = 0, photoTimer = 0;
       const photos = () => { if (!photoTimer) { let p = 0; photoTimer = setInterval(() => { imgs[p].classList.remove('on'); p = (p + 1) % imgs.length; imgs[p].classList.add('on'); }, 5200); } };
+      // iPhones in Low Power Mode (and some in-app browsers) refuse to start a film on their own.
+      // Then the photos move underneath and the film starts at the visitor's first touch or scroll.
+      let waiting = false;
+      const kick = () => { waiting = false; ['touchstart', 'scroll', 'click'].forEach(e => removeEventListener(e, kick)); film.play().catch(() => {}); };
+      const wait = () => { if (waiting) return; waiting = true; photos(); ['touchstart', 'scroll', 'click'].forEach(e => addEventListener(e, kick, {passive: true, once: true})); };
       const play = i => {
         at = i % CLIPS.length; const [name, rate] = CLIPS[at];
         film.classList.remove('on'); film.src = '/assets/hero/' + name + '-m.mp4'; film.defaultPlaybackRate = film.playbackRate = rate;
-        film.play().catch(() => { film.remove(); photos(); });
+        film.play().catch(err => { if (err?.name === 'NotAllowedError') wait(); });
       };
       film.addEventListener('playing', () => { film.playbackRate = CLIPS[at][1]; film.classList.add('on'); });
       film.addEventListener('timeupdate', () => { if (film.currentTime >= SCENE_SECONDS * CLIPS[at][1]) play(at + 1); });
       film.addEventListener('ended', () => play(at + 1));
-      film.addEventListener('error', () => { film.remove(); photos(); });
+      film.addEventListener('error', () => { photos(); setTimeout(() => film.isConnected && play(at + 1), 1500); });
       document.addEventListener('visibilitychange', () => { if (!film.isConnected) return; document.hidden ? film.pause() : film.play().catch(() => {}); });
       cover.prepend(film); play(0);
     }
