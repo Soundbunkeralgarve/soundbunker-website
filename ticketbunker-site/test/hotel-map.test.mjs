@@ -17,7 +17,7 @@ test('the map address carries the place, stay, guests and currency, and nothing 
   const u = new URL(src);
   assert.equal(u.origin + u.pathname, 'https://www.stay22.com/embed/gm');
   assert.deepEqual(Object.fromEntries(u.searchParams), {aid: 'tb', lat: '53.48080', lng: '-2.24260', checkin: '2027-01-15', checkout: '2027-01-17', adults: '2', rooms: '1',
-    currency: 'GBP', campaign: 'hotels-search', zoom: '13', ljs: 'en', mapstyle: 'dark', maincolor: '00e0a6', viewmode: 'all', scroll: 'disabled', listviewexpand: 'true'});
+    currency: 'GBP', campaign: 'hotels-search', zoom: '13', ljs: 'en', mapstyle: 'dark', maincolor: '00e0a6', viewmode: 'all', scroll: 'disabled', listviewexpand: 'true', hidecheckinout: 'true', hideguestpicker: 'true', hidemodeswitcher: 'true', hidefooter: 'true'});
   // A typed town is used when there are no coordinates; bad dates and odd currencies are left out.
   const typed = new URL(stayMapSrc({aid: 'tb', address: ' Whitby ', checkin: '2027-01-17', checkout: '2027-01-15', currency: 'usd', wide: false}));
   assert.equal(typed.searchParams.get('address'), 'Whitby');
@@ -79,4 +79,9 @@ test('children and rooms chosen on our page are carried into the map and the lis
   showHotelMap(box, {aid: 'tb', lat: 37.09, lng: -8.25, label: 'Algarve', adults: 2, children: 1, rooms: 2}, {doc});
   assert.match(box.innerHTML, /2 adults · 1 child · 2 rooms/);
   assert.match(box.innerHTML, /Set your dates, guests and rooms above first/);
+});
+
+test('the hotel list shows only the hotel cards: our own form does the searching', () => {
+  const u = new URL(stayMapSrc({aid: 'tb', lat: 51.5, lng: -0.12, view: 'listview'}));
+  for (const k of ['hidesearchbar', 'hidefilters', 'hidecheckinout', 'hideguestpicker']) assert.equal(u.searchParams.get(k), 'true', k);
 });
