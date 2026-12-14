@@ -60,8 +60,8 @@
 <div class="creative-form-row"><div class="creative-field"><label for="creative-name">Your name</label><input id="creative-name" name="name" autocomplete="name" required maxlength="120"></div><div class="creative-field"><label for="creative-email">Your email</label><input id="creative-email" name="email" type="email" autocomplete="email" required maxlength="200"></div></div>
 <div class="creative-form-row"><div class="creative-field"><label for="creative-date">Preferred date or deadline <span>(optional)</span></label><input id="creative-date" name="date" maxlength="100" placeholder="A date, month or flexible"></div><div class="creative-field"><label for="creative-location">Town or venue <span>(optional)</span></label><input id="creative-location" name="location" maxlength="160" placeholder="For example, Almancil or online"></div></div>
 <div class="creative-field"><label for="creative-brief">Tell us about the project</label><textarea id="creative-brief" name="brief" rows="5" required maxlength="3000" placeholder="Your goals, audience, key requirements and any useful links or references."></textarea></div>
-<button class="button" type="submit">Prepare your enquiry</button><p class="creative-note">This prepares an email for you to review and send from your email app. No booking or payment is taken here. <a href="/privacy.html">Privacy</a>.</p>
-<div class="creative-draft" id="creative-draft" hidden aria-live="polite"><p>Your email draft is ready. Open it, review your brief and send it to SoundBunker.</p><a class="button button-outline" id="creative-draft-link" href="mailto:bookings@soundbunker.pt">Open email draft</a></div>
+<div class="newsletter-trap" aria-hidden="true"><label for="creative-website">Leave this field empty</label><input id="creative-website" name="website" autocomplete="off" tabindex="-1"></div><button class="button" type="submit">Send enquiry</button><p class="creative-note">Send your brief directly to SoundBunker. We’ll agree the scope, availability and quote with you. No booking or payment is taken here. <a href="/privacy.html">Privacy</a>.</p>
+<div class="creative-draft" id="creative-draft" hidden role="status" aria-live="polite"><p id="creative-status"></p><a class="button button-outline" id="creative-draft-link" href="mailto:bookings@soundbunker.pt">Email your brief instead</a></div>
 <noscript><p>Email your brief to <a href="mailto:bookings@soundbunker.pt">bookings@soundbunker.pt</a> or <a href="https://wa.me/351964895908">contact us on WhatsApp</a>.</p></noscript>
 </form></div></div></section>
 </main>
@@ -72,41 +72,58 @@
   const form = document.querySelector('#creative-enquiry');
   const service = form.elements.service;
   const mode = form.elements.mode;
-  const draft = document.querySelector('#creative-draft');
-  const draftLink = document.querySelector('#creative-draft-link');
+  const feedback = document.querySelector('#creative-draft');
+  const status = document.querySelector('#creative-status');
+  const emailLink = document.querySelector('#creative-draft-link');
+  const submit = form.querySelector('button[type="submit"]');
+  let sending = false, previousBody = '', requestId = '', sentBody = '';
+  function clearFeedback() {
+    if (sending) return;
+    feedback.hidden = true; submit.disabled = false; submit.textContent = 'Send enquiry';
+  }
   function applyServicePreset() {
     if (service.value.startsWith('Private recording')) mode.value = 'Private appointment at SoundBunker';
     else if (['Location film & audio', 'Event filming & performance recording', 'DJ services'].includes(service.value)) mode.value = 'On location';
     else if (['Website & app design', 'Merchandise & e-commerce', 'Event ticketing & digital platforms'].includes(service.value)) mode.value = 'Online / remote';
     else mode.value = 'Let’s discuss the best option';
-    draft.hidden = true;
+    clearFeedback();
   }
-  document.querySelectorAll('[data-enquire-service]').forEach(link => link.addEventListener('click', () => {
-    service.value = link.dataset.enquireService;
-    applyServicePreset();
+  document.querySelectorAll('[data-enquire-service]').forEach(link => link.addEventListener('click', event => {
+    if (sending) { event.preventDefault(); return; }
+    service.value = link.dataset.enquireService; applyServicePreset();
   }));
   service.addEventListener('change', applyServicePreset);
-  form.addEventListener('input', () => { draft.hidden = true; });
-  form.addEventListener('submit', event => {
+  form.addEventListener('input', clearFeedback);
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (sending || !form.reportValidity()) return;
     const fields = new FormData(form);
-    const value = key => String(fields.get(key) || '').trim();
-    const subject = 'SoundBunker enquiry: ' + value('service');
-    const body = [
-      'Hello SoundBunker,', '',
-      'Service: ' + value('service'),
-      'Setting: ' + value('mode'),
-      'Name: ' + value('name'),
-      'Email: ' + value('email'),
-      'Preferred date / deadline: ' + (value('date') || 'To discuss'),
-      'Town / venue: ' + (value('location') || 'To discuss'),
-      '', 'Project brief:', value('brief'), '',
-      'Please let me know availability and a quote for the agreed scope.'
-    ].join('\n');
-    draftLink.href = 'mailto:bookings@soundbunker.pt?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    draft.hidden = false;
-    draftLink.focus();
+    const payload = Object.fromEntries(['service','mode','name','email','date','location','brief','website'].map(key => [key, String(fields.get(key) || '').trim()]));
+    const body = JSON.stringify(payload);
+    const mailText = ['Hello SoundBunker,', '', 'Service: ' + payload.service, 'Setting: ' + payload.mode, 'Name: ' + payload.name, 'Email: ' + payload.email, 'Date / deadline: ' + payload.date, 'Town / venue: ' + payload.location, '', payload.brief].join('\n');
+    emailLink.href = 'mailto:bookings@soundbunker.pt?subject=' + encodeURIComponent('SoundBunker enquiry: ' + payload.service) + '&body=' + encodeURIComponent(mailText);
+    if (body === sentBody) return;
+    if (body !== previousBody) { requestId = crypto.randomUUID(); previousBody = body; }
+    sending = true; form.setAttribute('aria-busy', 'true');
+    const controls = [...form.querySelectorAll('input,select,textarea,button')];
+    controls.forEach(control => { control.disabled = true; });
+    feedback.hidden = false; status.textContent = 'Sending your enquiry…'; emailLink.hidden = true; emailLink.style.display = 'none';
+    submit.textContent = 'Sending…';
+    try {
+      const response = await fetch('/api/creative-enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, requestId }), signal: AbortSignal.timeout(25000) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok !== true) throw new Error(result.error || 'We could not confirm your enquiry was sent. Please retry or email us.');
+      sentBody = body;
+      status.textContent = 'Your enquiry has been sent to SoundBunker. We’ll contact you using the email above to agree the next steps. Your booking is confirmed only after we agree the details.';
+      submit.textContent = 'Enquiry sent';
+    } catch (error) {
+      status.textContent = error.name === 'TimeoutError' || error.name === 'AbortError' ? 'We could not confirm your enquiry was sent. Retry or use the email link below.' : error.message;
+      emailLink.hidden = false; emailLink.style.removeProperty('display'); submit.textContent = 'Retry enquiry';
+    } finally {
+      sending = false; form.setAttribute('aria-busy', 'false');
+      controls.forEach(control => { control.disabled = false; });
+      submit.disabled = sentBody === body;
+    }
   });
 })();
 </script>

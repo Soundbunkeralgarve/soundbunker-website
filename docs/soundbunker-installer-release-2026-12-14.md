@@ -12,9 +12,11 @@ The 3-Pack is a licence selection and continues delivering its chosen individual
 
 macOS packages were inspected without installing or executing their contents. Every embedded application, AU and VST3 Info.plist reports 1.0.4. Complete contains 47 application/plugin bundles; the individual packages match the corresponding Complete executable bytes. The real Mach-O executables inspected are universal x86_64/arm64. All seven PKG containers include an installer signature, but Apple certificate trust, stapled notarisation and Gatekeeper acceptance were not evaluated on macOS.
 
-Windows installer file size, checksum and PE ProductVersion 1.0.4 were verified without executing the installers. Their EXE wrappers have no embedded Authenticode signature. This audit does not replace a clean macOS/Windows installation, DAW scan, project compatibility or audio processing test.
+Windows installer file size, checksum and PE ProductVersion 1.0.4 were verified without executing the installers. The payloads were safely decompressed and every extracted file matched its Inno Setup manifest SHA-256. Armoury contains 11 VST3 plugins and 11 standalone applications; Nuclear, Napalm, Shrapnel and Fallout each contain VST3 and standalone formats. Their internal AMD64 binaries and VST3 module metadata report 1.0.4. Sentinel contains only its AMD64 VST3 plugin, also 1.0.4. Complete embeds six individual setup EXEs, each byte-for-byte identical to the corresponding verified 1.0.4 release asset.
 
-Sentinel’s macOS package contains AU and VST3 formats and no standalone application. The other single-product macOS packages contain standalone, AU and VST3 formats; Armoury contains 11 of each.
+The Windows EXE wrappers and inspected payload binaries have no embedded Authenticode signature; external catalogue signatures were not evaluated. This audit does not replace a clean macOS/Windows installation, DAW scan, project compatibility or audio processing test.
+
+Sentinel’s macOS package contains AU and VST3 formats; its Windows package contains VST3 only. Neither includes a standalone application. The other single-product macOS packages contain standalone, AU and VST3 formats; Armoury contains 11 of each.
 
 ## Pinned files and verified SHA-256
 
