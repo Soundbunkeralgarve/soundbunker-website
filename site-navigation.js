@@ -24,19 +24,19 @@
  // Keep the navigation labels consistent with the existing page translator.
  const labels = {
   pt: {
-   services: 'Serviços', digital: 'Design de websites e apps', platforms: 'Plataformas de merchandising e bilheteira', ourPlatforms: 'As nossas plataformas', mixing: 'Mistura e masterização online', tuition: 'Aprender e Produzir', production: 'Produção musical', remixes: 'Remixes',
+   services: 'Serviços', digital: 'Design de websites e apps', platforms: 'Plataformas de merchandising e bilheteira', ourPlatforms: 'As nossas marcas', mixing: 'Mistura e masterização online', tuition: 'Aprender e Produzir', production: 'Produção musical', remixes: 'Remixes',
    podcasts: 'Podcasts e gravação no local', jingles: 'Jingles de rádio e identidade sonora', events: 'Filmagem de eventos e DJ', bunker: 'Sessões privadas', retreats: 'Retiros', shop: 'Loja', plugins: 'Software e plug-ins', more: 'Mais', label: 'Editora', journal: 'Diário do estúdio',
-   redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', enquire: 'Planear o projeto', online: 'Serviços online',
+   redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', enquire: 'Iniciar um projeto', online: 'Serviços online',
   },
   fr: {
-   services: 'Services', digital: 'Création de sites et d’applications', platforms: 'Plateformes de merchandising et billetterie', ourPlatforms: 'Nos plateformes', mixing: 'Mixage et mastering en ligne', tuition: 'Apprendre et Produire', production: 'Production musicale', remixes: 'Remixes',
+   services: 'Services', digital: 'Création de sites et d’applications', platforms: 'Plateformes de merchandising et billetterie', ourPlatforms: 'Nos marques', mixing: 'Mixage et mastering en ligne', tuition: 'Apprendre et Produire', production: 'Production musicale', remixes: 'Remixes',
    podcasts: 'Podcasts et enregistrement sur place', jingles: 'Jingles radio et identité sonore', events: 'Captation événementielle et DJ', bunker: 'Séances privées', retreats: 'Séjours', shop: 'Boutique', plugins: 'Logiciels et plug-ins', more: 'Plus', label: 'Label', journal: 'Journal du studio',
-   redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', enquire: 'Préparer votre projet', online: 'Services en ligne',
+   redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', enquire: 'Démarrer un projet', online: 'Services en ligne',
   },
   de: {
-   services: 'Leistungen', digital: 'Web- und Appdesign', platforms: 'Merch- und Ticketing-Plattformen', ourPlatforms: 'Unsere Plattformen', mixing: 'Online-Mixing und Mastering', tuition: 'Lernen und Produzieren', production: 'Musikproduktion', remixes: 'Remixe',
+   services: 'Leistungen', digital: 'Web- und Appdesign', platforms: 'Merch- und Ticketing-Plattformen', ourPlatforms: 'Unsere Marken', mixing: 'Online-Mixing und Mastering', tuition: 'Lernen und Produzieren', production: 'Musikproduktion', remixes: 'Remixe',
    podcasts: 'Podcasts und Aufnahmen vor Ort', jingles: 'Radio-Jingles und Audiobranding', events: 'Eventfilm und DJ-Service', bunker: 'Private Sessions', retreats: 'Retreats', shop: 'Shop', plugins: 'Software und Plug-ins', more: 'Mehr', label: 'Plattenlabel', journal: 'Studio-Blog',
-   redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', enquire: 'Projekt planen', online: 'Online-Angebote',
+   redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', enquire: 'Projekt starten', online: 'Online-Angebote',
   },
  };
  const labelNodes = [...header.querySelectorAll('[data-nav-label]')].map(node => [node, node.textContent]);

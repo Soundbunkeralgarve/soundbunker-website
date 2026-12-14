@@ -1,15 +1,15 @@
 /* SoundBunker presentation layer. Load after the page-specific styles.
    Content styling is limited to the three creative studio pages. Public navigation remains shared. */
 :root {
-  --sb-canvas: #0d0c10;
-  --sb-surface: #151318;
-  --sb-raised: #1c1920;
-  --sb-ink: #f5f2f7;
-  --sb-text: #c7c0cd;
-  --sb-muted: #a9a0b2;
-  --sb-line: rgba(233, 221, 243, .16);
-  --sb-accent: #d3bbdf;
-  --sb-accent-strong: #eadbf2;
+  --sb-canvas: #09080d;
+  --sb-surface: #15101d;
+  --sb-raised: #24162e;
+  --sb-ink: #f8f5fb;
+  --sb-text: #ded5e6;
+  --sb-muted: #bcb0c7;
+  --sb-line: rgba(233, 221, 243, .23);
+  --sb-accent: #d88aff;
+  --sb-accent-strong: #edc5ff;
   --sb-radius: 12px;
   --sb-section: clamp(64px, 8vw, 112px);
 }
@@ -96,7 +96,7 @@ body:is(.home-page, .creative-services-page, .tuition-page) ::selection {
   color: #151019;
 }
 
-/* A quiet, consistent public header, with a full menu before the links become cramped. */
+/* A consistent public header, with a full menu before the links become cramped. */
 .site-header.unified-header {
   height: 80px;
   min-height: 80px;
@@ -345,3 +345,414 @@ body:is(.home-page, .creative-services-page, .tuition-page) .footer-company a { 
 
 /* Keep the hero proof line aligned and show each winning year together. */
 .home-page .hero-proof{align-items:center}.home-page .hero-proof .hero-award-link{margin:0}.home-page .home-award-primary{grid-column:auto}
+
+
+/* Stronger SoundBunker identity: clear actions, powerful type and one connected family. */
+body:is(.home-page, .creative-services-page, .tuition-page) main :is(h1, h2),
+body.home-page main .section h2 {
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .eyebrow {
+  font-weight: 700 !important;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button:not(.button-outline),
+.site-header.unified-header .header-book,
+.site-header.unified-header .nav-book {
+  background: #d88aff;
+  border-color: #d88aff;
+  color: #18091f;
+  font-weight: 700;
+  box-shadow: 0 4px 26px #bc43ff25;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button:not(.button-outline):hover,
+.site-header.unified-header .header-book:hover,
+.site-header.unified-header .nav-book:hover {
+  background: #e6b0ff;
+  border-color: #e6b0ff;
+  color: #18091f;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button-outline {
+  border-color: #c089dd;
+  background: #150c21a8;
+  color: #faf3ff;
+  font-weight: 700;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button-outline:hover {
+  border-color: #e5b4ff;
+  background: #2a1638;
+  color: #fff;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) :is(a, button, input, select, textarea, summary):focus-visible {
+  outline-width: 3px;
+  outline-color: #edc5ff;
+}
+.site-header.unified-header {
+  background: #09080df7;
+  border-bottom-color: #d88aff42;
+}
+.site-header.unified-header .navigation-panel,
+.site-header.unified-header .services-dropdown {
+  border-color: #a563c9;
+  background: #170f21;
+}
+.site-header.unified-header .navigation-panel a:hover,
+.site-header.unified-header .nav-language .lang:hover,
+.site-header.unified-header .nav-language .lang.active {
+  background: #382046;
+}
+.site-header.unified-header .menu-toggle {
+  background: #24132f;
+  border-color: #a96fca;
+  font-weight: 700;
+}
+.home-page .hero {
+  border-bottom: 1px solid #d88aff45;
+}
+.home-page .hero-shade {
+  background: linear-gradient(90deg, #08060de8 0%, #0b0714b5 48%, #10091c38 100%), linear-gradient(0deg, #09080de6, transparent 52%);
+}
+body.home-page .hero-content h1 {
+  font-size: clamp(3.75rem, 8.3vw, 7.6rem);
+  font-weight: 700;
+  line-height: .97;
+  letter-spacing: -.065em;
+  max-width: 1050px;
+  text-wrap: balance;
+  text-shadow: 0 2px 28px #0004;
+}
+.home-page .hero-content .eyebrow {
+  color: #e7b7ff;
+  letter-spacing: .11em !important;
+}
+.home-page .hero-copy {
+  color: #eee6f4;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  max-width: 730px;
+}
+.home-page .hero-actions .button {
+  min-height: 54px;
+  padding: 15px 24px;
+  font-size: 1rem;
+}
+.home-page .hero-proof {
+  align-items: center;
+  color: #ddd2e5;
+  gap: 12px 24px;
+}
+.home-page .hero-proof .hero-award-link {
+  margin: 0;
+  min-height: 44px;
+  color: #f3d898;
+  font-weight: 600;
+}
+.home-page .hero-video-control {
+  min-height: 44px;
+  border-color: #bb8dd4;
+  background: #10081cbd;
+  font-weight: 700;
+}
+.home-page .home-plugins {
+  border-color: #d88aff70;
+  background: #130e1b;
+  box-shadow: 0 14px 44px #0003;
+}
+.home-page .home-plugins-copy > p:not(.eyebrow) {
+  color: #d8cde1;
+}
+.home-page .home-digital-card {
+  background: linear-gradient(135deg, #281336, #17101f 75%);
+  border-color: #c180e48c;
+  border-radius: 14px;
+}
+.home-page .home-digital-card h3 {
+  font-weight: 700;
+  font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+  line-height: 1.12;
+}
+.home-page .home-digital-card > p {
+  color: #e0d4e9;
+}
+.home-page .home-digital-card .text-link,
+.home-page .home-book-actions .text-link {
+  min-height: 48px;
+  font-weight: 700;
+  color: #e8b5ff;
+}
+.home-page .home-digital-mark,
+.home-page .home-digital-mark::after {
+  border-color: #dc91ff;
+  background-color: #271435;
+}
+.home-page .home-platform-mark span {
+  border-color: #d28bf1;
+}
+.home-page .service-card,
+.home-page .service-card:first-child {
+  border-color: #d8c5e54d;
+  border-radius: 14px;
+}
+.home-page .service-card > img {
+  opacity: .92;
+}
+.home-page .service-card::after {
+  background: linear-gradient(0deg, #08060dfc 8%, #0d0716f0 43%, #110b1a47 76%, #08060d0a 100%);
+}
+.home-page .service-card h3 {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.home-page .service-card p {
+  color: #e2d9e9;
+}
+.home-page .service-card a {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d88aff80;
+  border-radius: 7px;
+  color: #f4e1ff;
+  background: #241131e8;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-page .service-card a:hover {
+  background: #3a1c4d;
+  border-color: #e3a9ff;
+}
+.home-page .home-location {
+  background: linear-gradient(115deg, #261035, #130d1c 70%);
+  border-block-color: #d88aff4a;
+}
+.home-page .home-location-heading h2,
+.home-page .home-bunker h2 {
+  font-weight: 700;
+}
+.home-page .home-bunker {
+  border-block-color: #d88aff55;
+}
+.home-page .home-project-card,
+.creative-services-page .creative-platform-card {
+  --family-accent: #d88aff;
+  border-width: 1px;
+  border-radius: 15px;
+  box-shadow: 0 14px 38px #0003;
+}
+.home-page .project-crude,
+.creative-services-page .creative-platform-merch {
+  --family-accent: #d7ff51;
+  border-color: #d7ff5173;
+  background: linear-gradient(160deg, #1a2111, #11150f 65%);
+}
+.home-page .project-ticket,
+.creative-services-page .creative-platform-events {
+  --family-accent: #6ef3d0;
+  border-color: #6ef3d073;
+  background: linear-gradient(160deg, #0b281e, #0c1714 65%);
+}
+.home-page .home-project-body h3 {
+  font-size: clamp(2rem, 3.3vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.06;
+}
+.home-page .home-project-body > p:not(.eyebrow) {
+  color: #e0e6da;
+}
+.home-page .home-project-body .eyebrow,
+.creative-services-page .creative-platform-category {
+  color: var(--family-accent);
+  font-weight: 700;
+}
+.home-page .home-project-card .home-project-body .home-brand-owner,
+.creative-services-page .creative-platform-card .creative-brand-owner {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 32px;
+  padding: 7px 11px;
+  margin: 0 0 18px;
+  border: 1px solid var(--family-accent);
+  border-radius: 6px;
+  background: #080d0bdd;
+  color: var(--family-accent);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .06em;
+}
+.home-page .home-project-card .home-project-body .home-brand-launch,
+.creative-services-page .creative-platform-card .creative-brand-launch {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 32px;
+  padding: 7px 11px;
+  margin: 0 0 18px;
+  border: 1px solid #6ef3d0;
+  border-radius: 6px;
+  background: #6ef3d0;
+  color: #06291f;
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.home-page .home-project-capabilities li {
+  border-color: #d3ead249;
+  color: #e9f2e4;
+  font-weight: 600;
+}
+.home-page .home-project-links .text-link,
+.creative-services-page .creative-platform-links .creative-text-link:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid var(--family-accent);
+  border-radius: 8px;
+  background: var(--family-accent);
+  color: #0c1710;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.home-page .home-project-links .text-link:hover,
+.creative-services-page .creative-platform-links .creative-text-link:first-child:hover {
+  background: #f2ffe8;
+  border-color: #f2ffe8;
+  color: #0c1710;
+}
+.home-page .home-app-row a,
+.home-page .home-app-suite,
+body:is(.home-page, .creative-services-page, .tuition-page) .footer-main a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.home-page .home-project-apps {
+  border-top-color: #6ef3d047;
+}
+.home-page .home-project-apps h4,
+.home-page .home-app-row > a,
+.home-page .home-app-suite {
+  color: #a6ffe8;
+}
+.creative-services-page .creative-hero h1,
+.tuition-page .tuition-hero h1 {
+  font-weight: 700;
+  line-height: 1;
+}
+.creative-services-page .creative-hero h1 span,
+.tuition-page .tuition-hero h1 span {
+  color: #df9bff;
+}
+.creative-services-page .creative-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 15px;
+  border: 1px solid #aa71c670;
+  border-radius: 8px;
+  background: #21122b;
+  color: #f4e7fc;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+.creative-services-page .creative-jump a:hover {
+  background: #382047;
+  border-color: #d88aff;
+}
+.creative-services-page .creative-platform-card h3 {
+  font-weight: 700;
+}
+.creative-services-page .creative-platform-links .creative-text-link {
+  min-height: 44px;
+  font-weight: 700;
+}
+.creative-services-page .creative-field :is(input, select, textarea) {
+  border-color: #8e6b9f;
+}
+.creative-services-page .creative-field :is(input, select, textarea):focus {
+  border-color: #e0a0ff;
+  box-shadow: 0 0 0 3px #d88aff33;
+}
+.tuition-page .tuition-package-card {
+  background: linear-gradient(145deg, #2b1736, #190f22);
+  border-color: #cb86e9;
+  box-shadow: 0 12px 44px #a435ff15;
+}
+.tuition-page .tuition-package-card h3,
+.tuition-page .tuition-package-card .tuition-package-price {
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .creative-services-page .creative-jump {
+    gap: 10px;
+    padding-block: 16px;
+  }
+}
+@media (max-width: 700px) {
+  body.home-page .hero-content h1 {
+    max-width: 15ch;
+    font-size: clamp(2.65rem, 12vw, 3.65rem) !important;
+    line-height: 1 !important;
+    font-weight: 700;
+    letter-spacing: -.055em;
+  }
+  .home-page .hero-copy {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #f0e7f6;
+  }
+  .home-page .hero-actions {
+    align-items: stretch;
+    gap: 12px;
+  }
+  .home-page .hero-actions .button {
+    min-height: 52px;
+    flex: 1 1 160px;
+    padding: 14px 17px;
+  }
+  .home-page .home-project-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .home-page .home-project-card {
+    flex: none;
+    width: auto;
+  }
+  .home-page .home-project-media {
+    min-height: 170px;
+    max-height: 220px;
+    aspect-ratio: 2.1;
+  }
+  .home-page .home-project-body {
+    padding: 25px 23px;
+  }
+  .home-page .home-project-body h3 {
+    font-size: 2.2rem;
+  }
+  .home-page .service-card h3 {
+    font-size: 1.65rem !important;
+  }
+  .home-page .service-card a {
+    font-size: .9375rem;
+  }
+  .creative-services-page .creative-platform-links {
+    align-items: stretch;
+  }
+  .creative-services-page .creative-platform-links .creative-text-link:first-child {
+    width: 100%;
+  }
+}

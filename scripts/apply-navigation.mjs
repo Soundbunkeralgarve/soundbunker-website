@@ -19,7 +19,6 @@ const creativeServices = [
   ['/creative-services#private-recording', 'bunker', 'Private sessions'],
 ];
 const more = [
-  ['/#platforms', 'ourPlatforms', 'Our platforms'],
   ['/record-label.html', 'label', 'Record label'],
   ['/blog.html', 'journal', 'Studio journal'],
   ['/redeem', 'redeem', 'Redeem a voucher'],
@@ -30,9 +29,9 @@ function header(page, { languages, basket }) {
   const mixingPage = page === 'mixing-mastering.html';
   const homePage = page === 'index.html';
   const creativePage = page === 'creative-services.html';
-  const orderHref = page === 'production.html' ? '#booking' : creativePage ? '#enquire' : mixingPage || homePage ? '#book' : '/#book';
-  const orderLabel = mixingPage || page === 'production.html' ? 'order' : creativePage ? 'enquire' : 'online';
-  const orderText = { order: 'Order online', enquire: 'Plan your project', online: 'Online services' }[orderLabel];
+  const orderHref = page === 'production.html' ? '#booking' : creativePage ? '#enquire' : mixingPage ? '#book' : '/creative-services#enquire';
+  const orderLabel = mixingPage || page === 'production.html' ? 'order' : 'enquire';
+  const orderText = { order: 'Order online', enquire: 'Start a project', online: 'Online services' }[orderLabel];
   const menuLink = ([href, label, text]) => {
     const target = !homePage && href.startsWith('#') ? `/${href}` : href;
     return `<a href="${target}" data-nav-label="${label}">${text}</a>`;
@@ -44,7 +43,7 @@ function header(page, { languages, basket }) {
 <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
 <nav aria-label="Main navigation" class="site-nav" id="site-nav">
 <div class="nav-services navigation-group"><button class="navigation-group-toggle" type="button" aria-controls="services-submenu" aria-expanded="false"><span data-nav-label="services">Services</span>${chevron}</button><div class="navigation-panel" id="services-submenu"><div class="navigation-section">${services.map(menuLink).join('')}</div><div class="navigation-section">${creativeServices.map(menuLink).join('')}</div></div></div>
-${menuLink(['/plugins', 'plugins', 'Software &amp; plug-ins'])}${menuLink(['/retreats', 'retreats', 'Retreats'])}${menuLink(['/shop.html', 'shop', 'Shop'])}<a href="https://theticketbunker.com" target="_blank" rel="noopener" class="nav-external">TicketBunker <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens The TicketBunker in a new tab)</span></a>
+${menuLink(['/plugins', 'plugins', 'Software &amp; plug-ins'])}${menuLink(['/retreats', 'retreats', 'Retreats'])}${menuLink(['/shop.html', 'shop', 'Shop'])}${menuLink(['/#platforms', 'ourPlatforms', 'Our brands'])}
 <div class="nav-more navigation-group"><button class="navigation-group-toggle" type="button" aria-controls="more-submenu" aria-expanded="false"><span data-nav-label="more">More</span>${chevron}</button><div class="navigation-panel" id="more-submenu">${more.map(menuLink).join('')}</div></div>
 ${languageGroup}
 <div class="nav-mobile-actions"><a class="nav-client" href="/client" data-nav-label="client">Client area</a></div>
@@ -62,7 +61,7 @@ for (const page of (await readdir(root)).filter(name => name.endsWith('.html')).
   let languages = [...current.matchAll(/data-lang="([a-z]{2})"/g)].map(m => m[1]);
   if (/src="(service-page|legal)\.js/.test(html)) languages = languages.filter(code => code !== 'de');
   const next = html.replace(pattern, header(page, { languages: [...new Set(languages)], basket }))
-    .replace(/site-navigation\.js\?v=[^"]+/, 'site-navigation.js?v=20261214-creative')
+    .replace(/site-navigation\.js\?v=[^"]+/, 'site-navigation.js?v=20261214-family')
     .replace(/ask-studio\.js\?v=[^"]+/, 'ask-studio.js?v=20261214-creative');
   if (next !== html) {
     await writeFile(file, next);

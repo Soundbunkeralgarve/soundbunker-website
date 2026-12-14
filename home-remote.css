@@ -391,3 +391,57 @@ body.home-page main .home-bunker h2 { font-size: clamp(2rem, 3.8vw, 3.4rem) !imp
   .home-page .service-grid,
   .home-project-grid { scroll-behavior: auto; }
 }
+
+
+/* Four immediate service choices, with visible touch targets on every screen. */
+.home-page .home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 24px 0;
+  border: 0;
+  background: transparent;
+}
+.home-page .home-shortcuts a,
+.home-page .home-shortcuts a:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 88px;
+  padding: 21px 20px;
+  border: 1px solid #b973dd73;
+  border-left: 4px solid #d88aff;
+  border-radius: 11px;
+  background: linear-gradient(120deg, #281336, #17101f);
+  color: #fcf7ff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.home-page .home-shortcuts a b {
+  color: inherit;
+  font-weight: 700;
+}
+.home-page .home-shortcuts a:hover,
+.home-page .home-shortcuts a:focus-visible {
+  background: #351a45;
+  border-color: #e3adff;
+}
+.home-page .home-shortcuts a > span[aria-hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .home-page .home-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 20px;
+  }
+  .home-page .home-shortcuts a,
+  .home-page .home-shortcuts a:first-child {
+    min-height: 94px;
+    padding: 18px 15px;
+    font-size: 1rem;
+  }
+}

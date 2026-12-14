@@ -23,3 +23,48 @@
 }
 
 @media(display-mode:standalone) and (max-width:767px){.sb-app-enabled .site-header{padding-top:calc(14px + env(safe-area-inset-top,0px));min-height:calc(72px + env(safe-area-inset-top,0px));height:auto}}
+
+
+/* A strong active tab connects the mobile experience to SoundBunker’s main actions. */
+.sb-app-install {
+  margin-block: 32px;
+  padding: 28px;
+  border: 1px solid #ae6bd18c;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #291437, #150e1e);
+}
+.sb-app-install h2 { font-weight: 700; color: #faf3ff; }
+.sb-app-install p { color: #e1d3eb; }
+.sb-app-install .button {
+  background: #d88aff;
+  border-color: #d88aff;
+  color: #18091f;
+  font-weight: 700;
+}
+.sb-app-install .button:hover {
+  background: #e6b0ff;
+  border-color: #e6b0ff;
+  color: #18091f;
+}
+@media (max-width: 767px) {
+  .sb-app-enabled .sb-app-nav {
+    background: #100a17f7;
+    border-top-color: #bb72df;
+    box-shadow: 0 -10px 32px #08040d80;
+  }
+  .sb-app-nav a {
+    color: #e1d2e9;
+    font-weight: 700;
+    border-radius: 11px;
+  }
+  .sb-app-nav svg { stroke-width: 2; }
+  .sb-app-nav a[aria-current] {
+    color: #18091f;
+    background: #d88aff;
+    box-shadow: 0 3px 16px #b13ee529;
+  }
+  .sb-app-nav a:focus-visible {
+    outline-color: #f0d4ff;
+  }
+  .sb-app-install { padding: 24px 21px; }
+}
