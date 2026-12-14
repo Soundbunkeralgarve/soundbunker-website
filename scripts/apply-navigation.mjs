@@ -5,6 +5,8 @@ const root = new URL('../', import.meta.url);
 const languageNames = { en: 'English', pt: 'Português', de: 'Deutsch', fr: 'Français' };
 const chevron = '<span class="nav-chevron" aria-hidden="true"></span>';
 const services = [
+  ['/creative-services#digital', 'digital', 'Web &amp; app design'],
+  ['/creative-services#platforms', 'platforms', 'Merch &amp; ticketing platforms'],
   ['/mixing-mastering.html', 'mixing', 'Online mixing &amp; mastering'],
   ['/one-to-one', 'tuition', 'Learn &amp; Produce'],
   ['/production.html#production', 'production', 'Music production'],
@@ -17,6 +19,7 @@ const creativeServices = [
   ['/creative-services#private-recording', 'bunker', 'Private sessions'],
 ];
 const more = [
+  ['/#platforms', 'ourPlatforms', 'Our platforms'],
   ['/record-label.html', 'label', 'Record label'],
   ['/blog.html', 'journal', 'Studio journal'],
   ['/redeem', 'redeem', 'Redeem a voucher'],

@@ -47,19 +47,22 @@ from (values ('armoury', 'SB ARMOURY'), ('nuclear', 'SB NUCLEAR'), ('napalm', 'S
   ('fallout', 'SB FALLOUT'), ('sentinel', 'SB SENTINEL'), ('recon', 'SB RECON'), ('complete', 'SB COMPLETE'), ('pack3', 'SB 3-PACK')) as n(id, name)
 where p.id = n.id and p.name is distinct from n.name;
 
--- Installers (public GitHub releases in Soundbunkeralgarve/SoundBunker-Downloads). Re-running this script updates them.
+-- Installers verified against published 1.0.4 GitHub assets on 2026-12-14.
+-- Preserve newer release metadata if this bootstrap is run again after an upgrade.
 -- SB COMPLETE has its own all-in-one installer; its plug-ins keep their single ones too.
-update plugin_products p set mac_download = d.mac, windows_download = d.win, updated_at = now()
+update plugin_products p set version = d.version, mac_download = d.mac, windows_download = d.win, updated_at = now()
 from (values
-  ('armoury', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/armoury-1.0.2/SoundBunker-Armoury-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/armoury-1.0.2/SoundBunker-Armoury-1.0.2-Windows-x64-Setup.exe'),
-  ('nuclear', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/nuclear-1.0.2/NUCLEAR-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/nuclear-1.0.2/NUCLEAR-1.0.2-Windows-x64-Setup.exe'),
-  ('napalm', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/napalm-1.0.2/NAPALM-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/napalm-1.0.2/NAPALM-1.0.2-Windows-x64-Setup.exe'),
-  ('shrapnel', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/shrapnel-1.0.2/SHRAPNEL-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/shrapnel-1.0.2/SHRAPNEL-1.0.2-Windows-x64-Setup.exe'),
-  ('fallout', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/fallout-1.0.2/FALLOUT-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/fallout-1.0.2/FALLOUT-1.0.2-Windows-x64-Setup.exe'),
-  ('sentinel', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/sentinel-1.0.2/SENTINEL-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/sentinel-1.0.2/SENTINEL-1.0.2-Windows-Setup.exe'),
-  ('complete', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/complete-1.0.2/SB-COMPLETE-1.0.2-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/complete-1.0.2/SB-COMPLETE-1.0.2-Windows-x64-Setup.exe')
-) as d(id, mac, win)
-where p.id = d.id;
+  ('armoury', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/armoury-1.0.4/SoundBunker-Armoury-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/armoury-1.0.4/SoundBunker-Armoury-1.0.4-Windows-x64-Setup.exe'),
+  ('nuclear', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/nuclear-1.0.4/NUCLEAR-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/nuclear-1.0.4/NUCLEAR-1.0.4-Windows-x64-Setup.exe'),
+  ('napalm', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/napalm-1.0.4/NAPALM-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/napalm-1.0.4/NAPALM-1.0.4-Windows-x64-Setup.exe'),
+  ('shrapnel', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/shrapnel-1.0.4/SHRAPNEL-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/shrapnel-1.0.4/SHRAPNEL-1.0.4-Windows-x64-Setup.exe'),
+  ('fallout', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/fallout-1.0.4/FALLOUT-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/fallout-1.0.4/FALLOUT-1.0.4-Windows-x64-Setup.exe'),
+  ('sentinel', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/sentinel-1.0.4/SENTINEL-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/sentinel-1.0.4/SENTINEL-1.0.4-Windows-Setup.exe'),
+  ('complete', '1.0.4', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/complete-1.0.4/SoundBunker-Complete-1.0.4-macOS.pkg', 'https://github.com/Soundbunkeralgarve/SoundBunker-Downloads/releases/download/complete-1.0.4/SoundBunker-Complete-1.0.4-Windows-x64-Setup.exe')
+) as d(id, version, mac, win)
+where p.id = d.id
+  and p.version ~ '^[0-9]+\.[0-9]+\.[0-9]+$'
+  and string_to_array(p.version, '.')::integer[] <= string_to_array(d.version, '.')::integer[];
 
 create table if not exists plugin_licences (
   id uuid primary key default gen_random_uuid(),

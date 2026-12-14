@@ -1,0 +1,344 @@
+/* SoundBunker presentation layer. Load after the page-specific styles.
+   Content styling is limited to the three creative studio pages. Public navigation remains shared. */
+:root {
+  --sb-canvas: #0d0c10;
+  --sb-surface: #151318;
+  --sb-raised: #1c1920;
+  --sb-ink: #f5f2f7;
+  --sb-text: #c7c0cd;
+  --sb-muted: #a9a0b2;
+  --sb-line: rgba(233, 221, 243, .16);
+  --sb-accent: #d3bbdf;
+  --sb-accent-strong: #eadbf2;
+  --sb-radius: 12px;
+  --sb-section: clamp(64px, 8vw, 112px);
+}
+body:is(.home-page, .creative-services-page, .tuition-page) {
+  --bg: var(--sb-canvas);
+  --bg2: var(--sb-surface);
+  --purple: var(--sb-ink);
+  --purple2: #ac8fbc;
+  --muted: var(--sb-muted);
+  --line: var(--sb-line);
+  --wrap: min(1280px, calc(100% - clamp(40px, 8vw, 112px)));
+  background: var(--sb-canvas);
+  color: var(--sb-ink);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) main { isolation: isolate; }
+body:is(.home-page, .creative-services-page, .tuition-page) main :is(h1, h2, h3) {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) main :is(p, li, dd) { text-wrap: pretty; }
+body:is(.home-page, .creative-services-page, .tuition-page) .eyebrow {
+  color: var(--sb-accent);
+  font-size: .875rem !important;
+  line-height: 1.5;
+  font-weight: 600 !important;
+  letter-spacing: .13em !important;
+  margin-bottom: 18px;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button {
+  background: var(--sb-ink);
+  border: 1px solid var(--sb-ink);
+  color: #18131c;
+  border-radius: 7px;
+  min-height: 48px;
+  padding: 13px 22px;
+  font-size: .9375rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: background-color .18s, border-color .18s, color .18s;
+  box-shadow: none;
+  transform: none;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button:hover {
+  background: var(--sb-accent-strong);
+  border-color: var(--sb-accent-strong);
+  color: #18131c;
+  transform: none;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button-outline {
+  background: rgba(13, 12, 16, .18);
+  border-color: #8c7f97;
+  color: var(--sb-ink);
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button-outline:hover {
+  background: rgba(234, 219, 242, .09);
+  border-color: var(--sb-accent);
+  color: #fff;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) :is(.text-link, .creative-text-link) {
+  color: var(--sb-accent-strong);
+  font-weight: 500;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--sb-accent-strong);
+  outline-offset: 4px;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) ::selection {
+  background: #d9c4e7;
+  color: #151019;
+}
+
+/* A quiet, consistent public header, with a full menu before the links become cramped. */
+.site-header.unified-header {
+  height: 80px;
+  min-height: 80px;
+  padding-inline: max(28px, calc((100% - 1440px) / 2));
+  gap: 24px;
+  background: rgba(13, 12, 16, .96);
+  border-bottom: 1px solid var(--sb-line);
+  backdrop-filter: blur(16px);
+}
+.site-header.unified-header .brand { width: 186px; flex-basis: 186px; }
+.site-header.unified-header .site-nav { gap: 22px; color: #e1dbe6; font-size: 14px; }
+.site-header.unified-header .navigation-group-toggle { font-weight: 500; }
+.site-header.unified-header .header-actions { gap: 20px; }
+.site-header.unified-header .header-utility { color: #c9bdcf; font-size: 14px; font-weight: 500; }
+.site-header.unified-header .header-book,
+.site-header.unified-header .nav-book {
+  min-height: 44px;
+  padding: 11px 17px;
+  background: #f0eaf4;
+  border-color: #f0eaf4;
+  color: #1b1520;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.site-header.unified-header .header-book:hover { background: #ddc9e7; border-color: #ddc9e7; }
+.site-header.unified-header .navigation-panel,
+.site-header.unified-header .services-dropdown {
+  background: #18141d;
+  border-color: #514359;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 18px 44px #0005;
+}
+.site-header.unified-header .navigation-panel a {
+  font-size: 14px !important;
+  color: #ebe3f0;
+  border-radius: 5px;
+  min-height: 46px;
+}
+.site-header.unified-header .navigation-panel a:hover,
+.site-header.unified-header .nav-language .lang:hover,
+.site-header.unified-header .nav-language .lang.active { background: #302638; }
+.site-header.unified-header .navigation-section + .navigation-section { border-color: var(--sb-line); }
+.site-header.unified-header .menu-toggle {
+  min-height: 44px;
+  padding: 10px 13px;
+  border-color: #64556f;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+.site-header.unified-header .nav-language .lang { font-size: 14px; }
+.site-header.unified-header .nav-shop-basket { font-size: 14px; }
+
+/* Interior services share the same cinematic scale and restrained surfaces. */
+.creative-services-page {
+  --creative-accent: var(--sb-accent);
+  --creative-muted: var(--sb-text);
+  --creative-border: var(--sb-line);
+}
+.creative-services-page .creative-section,
+.tuition-page .tuition-section { padding-block: var(--sb-section); }
+.creative-services-page .creative-hero,
+.tuition-page .tuition-hero { min-height: 680px; padding-block: 88px; background: var(--sb-canvas); }
+.creative-services-page .creative-hero h1,
+.tuition-page .tuition-hero h1 {
+  font-size: clamp(3.4rem, 6.3vw, 6.1rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  font-weight: 500;
+  max-width: 1000px;
+}
+.creative-services-page .creative-hero h1 span,
+.tuition-page .tuition-hero h1 span { color: #d4c6de; }
+.creative-services-page .creative-hero-lead,
+.tuition-page .tuition-hero-content > p:not(.eyebrow) {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #d2c9d9;
+  max-width: 660px;
+}
+.creative-services-page .creative-hero:before {
+  background: linear-gradient(90deg, #0d0c10f5, #0d0c10bf 45%, #0d0c103b), linear-gradient(0deg, #0d0c10c9, transparent 50%);
+}
+.creative-services-page .creative-jump {
+  gap: 8px 30px;
+  padding-block: 17px;
+  border-bottom-color: var(--sb-line);
+}
+.creative-services-page .creative-jump a { font-weight: 500; font-size: .9375rem; color: #cfc3d8; }
+.creative-services-page .creative-digital-band,
+.creative-services-page .creative-podcast-band,
+.creative-services-page .creative-enquiry-band {
+  background: #151218;
+  border-color: var(--sb-line);
+}
+.creative-services-page .creative-digital-services article,
+.creative-services-page .creative-digital-process { border-color: var(--sb-line); }
+.creative-services-page .creative-digital-process { color: var(--sb-text); }
+.creative-services-page .creative-digital-process strong { color: var(--sb-ink); font-weight: 500; }
+.creative-services-page .creative-platform-card {
+  border-radius: 10px;
+  border-color: #4b5050;
+  padding: clamp(26px, 3.5vw, 44px);
+}
+.creative-services-page .creative-platform-merch { background: #151912; }
+.creative-services-page .creative-platform-events { background: #10211c; }
+.creative-services-page .creative-platform-category { font-weight: 500; letter-spacing: .04em; }
+.creative-services-page .creative-apps { background: #141117; border-color: var(--sb-line); border-radius: 10px; padding: 28px; }
+.creative-services-page .creative-app-table th,
+.creative-services-page .creative-app-table td { border-color: var(--sb-line); padding: 14px 12px; }
+.creative-services-page .creative-feature-photo,
+.creative-services-page .creative-events-photo { border-radius: 10px; border-color: var(--sb-line); }
+.creative-services-page .creative-location-statement {
+  background: #201925;
+  border-color: #5f4d6b;
+  border-radius: 10px;
+  padding: clamp(30px, 4vw, 52px);
+}
+.creative-services-page .creative-location-statement > span:nth-child(2) { color: #cbb3db; }
+.creative-services-page .creative-radio-band { background: #e9e5ed; color: #1b151f; }
+.creative-services-page .creative-radio-band h2 span { color: #745982; }
+.creative-services-page .creative-radio-band .eyebrow { color: #725981; }
+.creative-services-page .creative-radio-band .button { background: #211827; border-color: #211827; color: #fff; }
+.creative-services-page .creative-radio-band .button:hover { background: #48354f; border-color: #48354f; }
+.creative-services-page .creative-bunker-band { background: #08080b; border-color: #524157; }
+.creative-services-page .creative-bunker-tagline { color: #e2d7e9; }
+.creative-services-page .creative-enquiry-shell { background: #0f0d12; border-color: #56445f; border-radius: 10px; box-shadow: 0 20px 70px #0002; }
+.creative-services-page .creative-field :is(input, select, textarea) { background-color: #1b1620; border-color: #5e4e68; }
+.creative-services-page .creative-field input:focus,
+.creative-services-page .creative-field textarea:focus { border-color: #c4a5d5; outline: none; box-shadow: 0 0 0 3px #c4a5d51a; }
+
+/* Learn & Produce: a working session with a clear package and an uncluttered brief. */
+.tuition-page .tuition-light { background: #e9e5ed; color: #211827; }
+.tuition-page .tuition-light .eyebrow { color: #715781; }
+.tuition-page .tuition-skills { gap: 10px 36px; }
+.tuition-page .tuition-skills article { border-color: #bdb3c6; background: transparent; }
+.tuition-page .tuition-skills p { color: #5a4e63; }
+.tuition-page .tuition-skills h3 { color: #211827; font-weight: 500; }
+.tuition-page .tuition-session-band { background: #17121c; border-block: 1px solid var(--sb-line); }
+.tuition-page .tuition-package-card {
+  background: #201727;
+  border: 1px solid #80658f;
+  border-radius: 10px;
+  padding: clamp(28px, 4vw, 44px);
+  top: 112px;
+}
+.tuition-page .tuition-package-card h3 { font-weight: 500; }
+.tuition-page .tuition-package-card .tuition-package-price { font-size: 5rem; font-weight: 500; }
+.tuition-page .tuition-package-card ul { font-size: 1rem; line-height: 1.7; }
+.tuition-page .tuition-form-shell,
+.tuition-page .tuition-booking-form { background: #17111c; border-color: #594763; border-radius: 10px; }
+.tuition-page .tuition-form-shell { padding: clamp(25px, 3.5vw, 40px); }
+.tuition-page .tuition-form-shell :is(input:not([type=checkbox]), select, textarea),
+.tuition-page .tuition-booking-form :is(input:not([type=checkbox]), select, textarea) {
+  background: #221a28;
+  border: 1px solid #685572;
+  border-radius: 6px;
+  min-height: 48px;
+  color: #f2ebf6;
+  font-size: 1rem;
+}
+.tuition-page .tuition-package-summary { background: #281d31; border-color: #b391c5; color: #e4d5ee; border-radius: 0 6px 6px 0; }
+.tuition-page .tuition-callout { border-color: #4c3d57; border-radius: 10px; background: #1b1421; }
+.tuition-page .tuition-faq details { border-color: var(--sb-line); padding-block: 22px; }
+.tuition-page .tuition-faq summary { font-weight: 500; }
+.tuition-page .tuition-faq details p { color: var(--sb-text); }
+
+/* Footer links remain easy to use; business details stay available without a location pin. */
+body:is(.home-page, .creative-services-page, .tuition-page) footer {
+  background: #08080b;
+  border-top: 1px solid var(--sb-line);
+  padding-top: 44px;
+}
+body:is(.home-page, .creative-services-page, .tuition-page) .footer-main { gap: 40px; padding-block: 0 30px; }
+body:is(.home-page, .creative-services-page, .tuition-page) .footer-main > img { max-width: 205px; }
+body:is(.home-page, .creative-services-page, .tuition-page) .footer-main a { font-size: .9375rem; min-height: 36px; }
+body:is(.home-page, .creative-services-page, .tuition-page) :is(.footer-legal, .footer-company) { color: #a99baf; font-size: .875rem; line-height: 1.7; }
+body:is(.home-page, .creative-services-page, .tuition-page) .footer-company a { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1280px) {
+  .site-header.unified-header { height: 72px; min-height: 72px; padding-inline: 24px; gap: 16px; backdrop-filter: none; background: #0d0c10; }
+  .site-header.unified-header .brand { width: 178px; flex-basis: 178px; }
+  .site-header.unified-header .header-actions { margin-left: auto; }
+  .site-header.unified-header .header-utility { display: none; }
+  .site-header.unified-header .menu-toggle { display: inline-flex; order: 3; flex: none; }
+  .site-header.unified-header .site-nav { position: fixed; inset: 72px 0 0; display: none; margin: 0; padding: 24px max(24px, calc((100% - 760px) / 2)) max(36px, env(safe-area-inset-bottom)); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; background: #121015; flex-direction: column; align-items: stretch; gap: 0; box-sizing: border-box; }
+  .site-header.unified-header .site-nav.open { display: flex; }
+  .site-header.unified-header .site-nav > a,
+  .site-header.unified-header .navigation-group-toggle { width: 100%; justify-content: space-between; min-height: 58px; padding: 14px 2px; border-bottom: 1px solid var(--sb-line); font-size: 18px; line-height: 1.35; text-align: left; }
+  .site-header.unified-header .navigation-group { width: 100%; flex: none; }
+  .site-header.unified-header .navigation-panel,
+  .site-header.unified-header .services-dropdown { position: static; min-width: 0; max-width: none; width: 100%; margin: 0 0 10px; padding: 8px 10px; border: 1px solid #493c53; border-top: 0; border-radius: 0 0 8px 8px; box-shadow: none; }
+  .site-header.unified-header .navigation-panel a { min-height: 48px; font-size: 15px !important; }
+  .site-header.unified-header .nav-mobile-actions { display: grid; grid-template-columns: 1fr; margin-top: 24px; }
+  .site-header.unified-header .nav-mobile-actions .nav-client { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid #7f698e; border-radius: 6px; color: #f4eaf9; font-size: 15px; }
+  .site-header.unified-header .nav-language .navigation-group-toggle { font-size: 18px; letter-spacing: 0; }
+  .site-header.unified-header .nav-language .navigation-panel { min-width: 0; margin: 0 0 10px; border-top: 0; border-radius: 0 0 8px 8px; }
+  .site-header.unified-header .nav-language .navigation-group-toggle:before { content: 'Language'; margin-right: auto; }
+  .site-header.unified-header .nav-language .nav-language-code { margin-right: 12px; color: var(--sb-accent); font-size: 14px; }
+  .site-header.unified-header .nav-language .lang { font-size: 15px; }
+}
+@media (max-width: 800px) {
+  .creative-services-page .creative-hero,
+  .tuition-page .tuition-hero { min-height: 0; padding-block: 68px; }
+  .creative-services-page .creative-hero h1,
+  .tuition-page .tuition-hero h1 { font-size: clamp(2.8rem, 9vw, 4.6rem); line-height: 1.04; }
+  .creative-services-page .creative-hero-lead,
+  .tuition-page .tuition-hero-content > p:not(.eyebrow) { font-size: 1.0625rem; }
+  .creative-services-page .creative-jump { flex-wrap: nowrap; display: flex; overflow-x: auto; justify-content: flex-start; gap: 24px; scrollbar-width: thin; scrollbar-color: #6f587d transparent; }
+  .creative-services-page .creative-jump a { flex: none; white-space: nowrap; }
+  .creative-services-page .creative-apps { padding: 22px 18px; }
+  .creative-services-page .creative-app-table th,
+  .creative-services-page .creative-app-table td { padding: 10px 8px; font-size: .9375rem; }
+  .creative-services-page .creative-enquiry-shell { padding: 24px 20px; }
+  .tuition-page .tuition-package-card { top: auto; }
+  body:is(.home-page, .creative-services-page, .tuition-page) .footer-main { gap: 28px; }
+}
+@media (max-width: 520px) {
+  body:is(.home-page, .creative-services-page, .tuition-page) { --wrap: calc(100% - 40px); }
+  .site-header.unified-header { padding-inline: 20px; }
+  .site-header.unified-header .brand { width: 178px; flex-basis: 178px; }
+  .site-header.unified-header .header-book { display: none; }
+  .site-header.unified-header .header-actions { gap: 0; }
+  .site-header.unified-header .menu-toggle { padding: 11px 13px; }
+  .creative-services-page .creative-hero .creative-actions { gap: 12px; }
+  .creative-services-page .creative-hero h1 { font-size: 2.9rem; }
+  .creative-services-page .creative-hero-base { font-size: .875rem; }
+  .creative-services-page .creative-app-table th,
+  .creative-services-page .creative-app-table td { padding: 10px 6px; }
+  .tuition-page .tuition-hero h1 { font-size: clamp(2.65rem, 10vw, 3.5rem); }
+  .tuition-page .tuition-actions { gap: 14px 20px; }
+  body:is(.home-page, .creative-services-page, .tuition-page) .footer-main > div { gap: 8px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:is(.home-page, .creative-services-page, .tuition-page) { scroll-behavior: auto; }
+  body:is(.home-page, .creative-services-page, .tuition-page) :is(a, button, img) { transition: none !important; }
+}
+
+/* A precise text award badge where no original winner artwork was supplied. */
+.home-award-type-badge{width:min(240px,100%);aspect-ratio:1;margin:0 auto 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px;border:1px solid #b69a5d;border-radius:50%;background:radial-gradient(circle at 30% 20%,#e6d69d,#b3914e 68%,#806632);color:#17140e;box-shadow:inset 0 0 0 8px #f3e7b544,inset 0 0 0 10px #675127}.home-award-type-badge span{font:700 11px/1.3 'DM Sans',sans-serif;letter-spacing:.1em}.home-award-type-badge strong{font:700 clamp(24px,3vw,34px)/1 'Space Grotesk',sans-serif;letter-spacing:.08em}.home-award-type-badge b{font:600 26px/1 'Space Grotesk',sans-serif}.hero-award-link{color:#e7d5aa;text-decoration:underline;text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center}.home-award-card .text-link{font-size:.875rem;display:inline-flex;min-height:44px;align-items:center}@media(max-width:700px){.home-award-type-badge{width:180px;padding:18px}.home-award-type-badge span{font-size:10px}.hero-award-link{font-size:.8rem}}
+
+.home-page .home-awards{padding-block:clamp(48px,7vw,88px)}.home-awards-head{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:48px;margin-bottom:30px}.home-awards-head h2{font-size:clamp(30px,3.6vw,50px);line-height:1.08;margin:0;max-width:660px}.home-awards-head>p{font-size:16px;line-height:1.75;max-width:520px;color:#bfbcc5;margin:0}.home-awards-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}.home-award-card{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:28px;border:1px solid #ffffff1c;border-radius:16px;background:#131217}.home-award-primary{border-color:#a38b586b;background:linear-gradient(150deg,#252116,#131217 65%)}.home-award-card>img{display:block;width:180px;height:180px;object-fit:contain;align-self:center;border-radius:8px}.home-award-primary>img{width:220px;height:220px}.home-award-pair{display:flex;justify-content:center;align-items:center;gap:10px;min-height:220px}.home-award-pair img{display:block;width:calc(50% - 5px);max-width:130px;aspect-ratio:1;object-fit:contain;border-radius:7px}.home-award-card h3{font-size:22px;line-height:1.22;letter-spacing:-.025em;margin:0 0 12px}.home-award-primary h3{font-size:25px}.home-award-card p{font-size:15px;line-height:1.65;color:#bbb6c2;margin:0}.home-award-card .eyebrow{font-size:12px;color:#d5bd83;margin-bottom:12px;letter-spacing:.12em}.home-award-type-badge{width:190px;margin-bottom:0;min-height:190px;align-self:center}@media(max-width:900px){.home-awards-head{grid-template-columns:1fr;gap:20px}.home-awards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-award-card{padding:20px}.home-award-primary>img{width:170px;height:170px}.home-award-pair{min-height:190px}.home-award-type-badge{width:170px;min-height:170px;padding:16px;gap:8px}.home-award-type-badge strong{font-size:23px}.home-award-type-badge b{font-size:22px}.home-award-type-badge span{font-size:9px}.home-award-card h3{font-size:20px}}@media(max-width:700px){.home-awards-grid{display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x mandatory;padding-bottom:12px}.home-award-card{flex:0 0 85%;scroll-snap-align:start;padding:24px;gap:24px}.home-award-card>img,.home-award-primary>img{width:190px;height:190px}.home-award-pair{min-height:190px}.home-award-pair img{max-width:120px}.home-award-type-badge{width:190px;min-height:190px}.home-awards-head h2{font-size:34px}.home-award-card h3{font-size:23px}}

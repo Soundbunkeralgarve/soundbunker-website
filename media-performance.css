@@ -1,11 +1,14 @@
-/* Keep a still image visible while desktop video loads and on smaller screens. */
+/* Keep the still image underneath until video playback actually starts. */
 .hero-media picture,
 .hero-media video { position:absolute; inset:0; width:100%; height:100%; }
 .hero-media picture img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 /* The media must never paint above the shade, headline or booking links. */
 .hero { isolation:isolate; }
 .hero-media { z-index:0; overflow:hidden; }
-.hero-media video { z-index:1; object-fit:cover; }
+.hero-media video { z-index:1; object-fit:cover; opacity:0; }
+.hero-media.media-video-ready video { opacity:1; }
+.hero-video-control { display:inline-flex; align-items:center; justify-content:center; min-height:44px; margin-top:18px; padding:10px 14px; border:1px solid #c8b2d8; border-radius:6px; background:#100d14bd; color:#fff; font:600 14px/1.2 "DM Sans",sans-serif; cursor:pointer; }
+.hero-video-control:focus-visible { outline:3px solid #e1b4ff; outline-offset:3px; }
 .hero-shade { z-index:1; pointer-events:none; }
 .hero-content,.hero-meta { z-index:2; }
 .hero-media picture { z-index:0; }
@@ -18,7 +21,7 @@
 .hub-logo-only img { max-height:300px; }
 .latest-release-mini img,.release-card img { height:auto; }
 @media (max-width:767px) {
-  .hero-media video { display:none; }
+  .hero-media video { display:block; }
   .hero { height:auto; min-height:100svh; padding-block:105px 90px; }
   .hero-content { padding-top:0; }
   .hero-content h1 { font-size:clamp(42px,11vw,64px)!important; line-height:.96!important; overflow-wrap:normal; }
