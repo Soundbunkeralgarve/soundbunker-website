@@ -1,0 +1,17 @@
+{
+  "design": "Tactile virtual studio",
+  "updated": "2026-12-14",
+  "source": "tactile-preview/styles.css",
+  "cssCustomProperties": {
+    "--ink": "#f3eee4",
+    "--muted": "#c1b6a4",
+    "--accent": "#a9e0ca",
+    "--amber": "#eac48b",
+    "--red": "#f19291",
+    "--panel": "#1a1b1a",
+    "--line": "#615a4c",
+    "--wood": "#5d3520",
+    "--shadow": "#050504",
+    "--room-art": "none"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "created": "2026-12-14",
-  "generator": "Built-in image generation; format/size optimisation only for WebP exports",
-  "note": "No artwork depicts the actual private studio or real clients. All production UI controls are separate from decorative art.",
+  "generator": "Built-in image generation; format/size optimisation only for delivered WebP",
+  "note": "No artwork depicts the actual private studio or real clients. Foreground UI is implemented separately from decorative imagery.",
   "assets": [
     {
       "file": "assets/collaboration-lounge-mobile.webp",
@@ -9,7 +9,7 @@
       "height": 473,
       "bytes": 54938,
       "sha256": "a77973039f538f8045dda53353cc4c88168459407bc63aff962725c6c2fb15cd",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": true,
       "focal_point": "50% 50%"
     },
@@ -19,7 +19,27 @@
       "height": 941,
       "bytes": 273094,
       "sha256": "04e00a50d2fd42b4d7bb0d55a6915e4e6b8fa18e11229549728dc5f6eced42aa",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/console-leather.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 127344,
+      "sha256": "54b986fd31316ef6a5e25ac1f84393defddc315704740b51ee2477f174ae86aa",
+      "role": "interface material texture",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/console-metal.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 31794,
+      "sha256": "95092aa574351021c8f3d20962bf96aea48fed6e0c9ef03b50444790db99ff26",
+      "role": "interface material texture",
       "mobile_derivative": false,
       "focal_point": "50% 50%"
     },
@@ -29,7 +49,7 @@
       "height": 473,
       "bytes": 52238,
       "sha256": "d8f27028f07e66bbcbd0dc1c9e64041e9170f3f30ccec7c835e3bba824bd2ebb",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": true,
       "focal_point": "50% 50%"
     },
@@ -39,7 +59,7 @@
       "height": 941,
       "bytes": 262804,
       "sha256": "75a7dd309a5247d08261ff6dda1438a279314c99839bdf55bc7c331c72c54fe1",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": false,
       "focal_point": "50% 50%"
     },
@@ -49,7 +69,7 @@
       "height": 473,
       "bytes": 58718,
       "sha256": "88880995c382911816c8588fc546ddfb41b10a99ea8cbce588697e2d15464a95",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": true,
       "focal_point": "50% 50%"
     },
@@ -59,7 +79,7 @@
       "height": 941,
       "bytes": 255814,
       "sha256": "649b4e1e3e7d6309bd43aa623312443e5d0f52a9d29bfa7283e19b6eaa25b79a",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": false,
       "focal_point": "50% 50%"
     },
@@ -109,7 +129,7 @@
       "height": 473,
       "bytes": 53184,
       "sha256": "c8f5020b35a1ffae4b953b759affe539562a74edb61de912d142ed9591178a8c",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
       "mobile_derivative": true,
       "focal_point": "50% 50%"
     },
@@ -119,7 +139,17 @@
       "height": 941,
       "bytes": 252640,
       "sha256": "8c442fc1aca7c1b8b993ed498b4fffc9f882ca2ab1dd8705b0c55d7900a4836b",
-      "role": "decorative fictional virtual room artwork",
+      "role": "decorative fictional room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "concepts/tactile-studio-direction.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 424980,
+      "sha256": "00a5ce5e2caa18e56ab588c76501c9af476948f8b64936ac720af4c03a129e89",
+      "role": "approved tactile art-direction reference; not interactive UI",
       "mobile_derivative": false,
       "focal_point": "50% 50%"
     }

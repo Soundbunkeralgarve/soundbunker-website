@@ -17,7 +17,7 @@ source = (ROOT / 'preview/index.html').read_text(encoding='utf-8')
 css = (ROOT / 'preview/styles.css').read_text(encoding='utf-8')
 js = (ROOT / 'preview/preview.js').read_text(encoding='utf-8')
 assets = {p.name: 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode()
-          for p in sorted((ROOT / 'assets').glob('*.webp'))}
+          for p in sorted((ROOT / 'assets').glob('*.webp')) if not p.name.startswith('console-')}
 if len(assets) != 12:
     raise SystemExit('Expected four room masters, four phone derivatives and four portraits.')
 source = source.replace('<link rel="stylesheet" href="styles.css">', '<style>\n' + css + '\n</style>')

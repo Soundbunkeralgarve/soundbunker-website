@@ -54,3 +54,14 @@ Use these portraits only as clearly identified example content. Production camer
 ## Integration
 
 `ASSETS.json` records dimensions, bytes and SHA-256 for each delivered export. `DESIGN-SYSTEM.md` defines how real controls sit over the scenery and how desktop, tablet and phone layouts adapt. No text or functioning control is baked into the room artwork. Colour presets are CSS/native interface themes, not extra photographic room renders.
+
+
+## Approved tactile studio concept and material textures
+
+The owner approved a new realistic, plush console direction on 14 December. `concepts/tactile-studio-direction.webp` is a generated UI art-direction reference, not a screenshot of a working app. Generation `exec-d0a73845-3520-4763-9012-44393dfa12d3` used the Control Room and two fictional portrait images as supporting references. The brief requested a complete luxury virtual recording studio screen: edge-to-edge room, four large physical webcam monitors, one continuous charcoal/walnut console with leather armrest, six fader strips, knurled rotary controls, illuminated mechanical keys, inset LED meters, two warm amber VU meters, substantial transport keys and an integrated chat/lyrics screen. Exact short labels included STUDIO, POWERED BY SOUNDBUNKER, DESIGN PREVIEW, CONTROL, WRITE, LIVE, LOUNGE, VOCAL, GUITAR, KEYS, RETURN, TALK, PLAY, STOP and REC. It explicitly excluded sidebar/dashboard cards, marketing hero headings, page galleries and flat generic buttons. Preserve that spatial hierarchy in real components; painted controls are never an interactive implementation.
+
+`assets/console-metal.webp`: built-in generation `exec-05effa4b-aa49-42ba-bb41-6b44f895bfa5`. Prompt: repeatable low-contrast material texture for a luxury virtual mixing console; perfectly flat front-facing finely brushed dark charcoal anodized metal, subtle horizontal machining grain, restrained realistic satin finish, deep graphite, even illumination; square full-bleed seamless surface; no perspective, edges, panels, screws, controls, labels, text, hotspots or vignette.
+
+`assets/console-leather.webp`: built-in generation `exec-03afd0a9-3315-4221-865b-ceb2f4eb99eb`. Prompt: repeatable low-contrast material texture for a padded studio console armrest; flat front-facing macro plush dark espresso-black leather, fine natural pebbled grain, realistic supple premium upholstery, warm near-black, even illumination; square full-bleed seamless surface; no perspective, objects, boundaries, stitching, seams, logos, text, highlights or vignette.
+
+The two textures were proportionally resized to 768px and exported to WebP. The approved visual reference was exported at its generated composition. Original generated images remain separate; no manual creative retouch was performed.

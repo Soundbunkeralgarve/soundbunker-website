@@ -1,5 +1,7 @@
 # Virtual studio — imagery, styling and platform handoff
 
+> Current visual composition: use [TACTILE-DIRECTION.md](TACTILE-DIRECTION.md) and `tactile-preview/`. The prior sidebar/card arrangement and three preset skins below are superseded; retain the platform, accessibility and true-state contracts where applicable.
+
 Prepared 14 December 2026. Design package for web, the Mac desktop app, iPhone, Android phones and iPad/tablet layouts. The product’s public name and logo remain undecided; use **Studio** as a neutral preview title and **Powered by SoundBunker** as the endorsement.
 
 ## What this package establishes
