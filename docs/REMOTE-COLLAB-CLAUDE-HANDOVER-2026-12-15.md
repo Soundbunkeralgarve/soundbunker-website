@@ -164,3 +164,14 @@ Demonstrate the full journey: invited singer/instrumentalist joins through the s
 Also test removal/permission revocation, expired/reused invitations, closed rooms, older-device invalidation, simultaneous document edits, interrupted uploads and changed split proposals. Verify room isolation and who can receive camera/audio/files after each change. Test comfortable operation at laptop sizes, keyboard access and reduced motion. Do not describe untested routing or remote control as complete.
 
 Return the branch/PR and exact commit, changes delivered, actual setup performed, validator/test results, artifact URLs/checksums, physical DAW/WAN evidence, remaining blockers and the next concrete action. Keep implemented, configured, automatically tested and physically verified states separate. A visual mockup, a successful installer build and a client-ready studio are different milestones.
+
+
+## Created design kit — 14 December
+
+The requested room imagery and styling are now available in [draft PR #237](https://github.com/Soundbunkeralgarve/soundbunker-website/pull/237), branch `design/virtual-studio-20261214`, design commit `5f85f1d29cafb95c8f81f72f16a03b62eb42548c`.
+
+Start visual implementation from `design/virtual-studio/README.md` in that branch. The kit contains four coordinated architectural room artworks (Control Room, Writing Room, Live Room and Collaboration Lounge), smaller phone exports, fictional camera portraits, three appearance presets, portable design tokens, a responsive interactive preview and platform specifications for Mac/web, iPad and iPhone/Android. Read `DESIGN-SYSTEM.md`, `ASSETS.json` and `QA.md` before adapting it. Run `python design/virtual-studio/build-preview.py /absolute/output/path` to produce the standalone preview, device comparison and full handoff ZIP.
+
+The preview demonstrates room/skin switching, camera expansion and compact camera access, writing, local sample chat, channel controls, simulated recording, approved engineer handover and the connection walkthrough. Its controls are local design examples; they do not capture media, connect users, record production takes or verify safe audio routing. Browser width checks covered 320–1440px with no horizontal app overflow. Real native-device, DAW and network tests are still required. The kit does not fix or supersede the verified engineering blockers above.
+
+The design is intentionally separate from the running app and public website. Use its assets/components for the agreed virtual-studio implementation and keep the new public name/logo pending Steven’s choice, endorsed “Powered by SoundBunker.” The PR is a reviewable starting point, not a released Mac, phone or tablet application.
