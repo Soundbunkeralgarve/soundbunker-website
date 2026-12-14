@@ -18,8 +18,9 @@ const pageText = html => {
 const pages = [
   ['Homepage', 'index.html'],
   ['Online mixing and mastering', 'mixing-mastering.html'],
-  ['Remote production, tuition and remixes', 'production.html'],
-  ['Photography', 'photography.html'],
+  ['Remote production and remixes', 'production.html'],
+  ['Learn & Produce', 'one-to-one.html'],
+  ['Creative services and The Bunker', 'creative-services.html'],
   ['Using an existing voucher', 'redeem.html'],
   ['Plug-ins', 'plugins.html'],
 ];

@@ -1,6 +1,26 @@
 {
   "redirects": [
     {
+      "source": "/:page(photography){.html}?{/}?",
+      "destination": "/creative-services#location",
+      "permanent": true
+    },
+    {
+      "source": "/:page(experiences-parties|parties){.html}?{/}?",
+      "destination": "/creative-services#events",
+      "permanent": false
+    },
+    {
+      "source": "/creative-services.html",
+      "destination": "/creative-services",
+      "permanent": true
+    },
+    {
+      "source": "/creative-services/",
+      "destination": "/creative-services",
+      "permanent": true
+    },
+    {
       "source": "/one-to-one.html",
       "destination": "/one-to-one",
       "permanent": true
@@ -106,8 +126,8 @@
       "permanent": false
     },
     {
-      "source": "/:page(recording|voiceover|experiences-parties|parties){.html}?{/}?",
-      "destination": "/#relocation",
+      "source": "/:page(recording|voiceover){.html}?{/}?",
+      "destination": "/creative-services#private-recording",
       "permanent": false
     },
     {
@@ -117,11 +137,11 @@
     },
     {
       "source": "/book/recording-studio{/}?",
-      "destination": "/#relocation",
+      "destination": "/creative-services#private-recording",
       "permanent": false
     },
     {
-      "source": "/:page(production|photography|blog|record-label){/}?",
+      "source": "/:page(production|blog|record-label){/}?",
       "destination": "/:page.html",
       "permanent": false
     },
@@ -142,6 +162,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/creative-services",
+      "destination": "/creative-services.html"
+    },
     {
       "source": "/one-to-one",
       "destination": "/one-to-one.html"

@@ -37,7 +37,7 @@ test('ticket media uploads require owner, safe file type and unpublished event',
 });
 test('client portal offers four sections, signed QR links and practical sharing',()=>{
  const page=file('client.html'),client=file('client.js'),api=file('api/my-event-tickets.js');
- for(const text of ['Studio bookings','My Photography','Gift Vouchers','My Tickets',
+ for(const text of ['Studio bookings','My files','Gift Vouchers','My Tickets',
   'id="myEventTickets"'])assert.ok(page.includes(text));
  assert.match(client,/loadMyEventTickets/);
  assert.match(client,/next === '\/organiser'/);

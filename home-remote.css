@@ -1,0 +1,50 @@
+/* Remote creative services: a clear homepage hierarchy using the established SoundBunker palette. */
+.home-page .hero-copy{max-width:660px;font-size:18px;line-height:1.65}
+.home-page .hero-proof{font-size:14px}
+.home-page .home-shortcuts a{font-size:14px}
+.home-page .home-plugins{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;margin-top:32px;margin-bottom:0;border:1px solid #463a4b;border-radius:12px}
+.home-page .home-plugins picture{display:block;min-width:0;height:100%;overflow:hidden}
+.home-page .home-plugins picture img{width:100%;height:100%;object-fit:contain;object-position:center;background:#10100e}
+.home-page .home-plugins-copy{padding:32px;max-width:none}
+.home-page .home-plugins-copy h2{font-size:clamp(30px,3vw,44px);line-height:1.08}
+.home-page .home-plugins-copy>p:not(.eyebrow){font-size:16px;line-height:1.65;color:#d9d1df}
+.home-page .home-plugins-copy .hero-actions{flex-wrap:wrap;gap:12px}
+.home-page .home-plugins-copy .button{font-size:14px;min-height:46px;padding:12px 17px}
+.home-page .home-intro p:not(.eyebrow){font-size:16px}
+.home-page .service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.home-page .service-card,.home-page .service-card:first-child{min-height:380px!important}
+.home-page .service-card h3{font-size:25px!important}
+.home-page .service-card p{font-size:16px!important;line-height:1.5!important}
+.home-page .service-card a{font-size:14px;line-height:1.45;min-height:44px}
+.home-page .service-card>div{inset:auto 20px 18px!important}
+.home-page .service-card::after{background:linear-gradient(0deg,#0a060efa 4%,#0a060ee6 44%,#0a060e22 100%)}
+.home-page .service-swipe-hint{font-size:14px;color:#c7b8d0;align-self:end;max-width:160px;text-align:right}
+.home-page .home-location{position:relative;background:#24182e;border-block:1px solid #594166}
+.home-location-heading{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:end;margin-bottom:38px}
+.home-location-heading h2{margin-bottom:0;max-width:560px}
+.home-location-lead{font-size:18px;line-height:1.75;color:#dfd2e7;margin:0}
+.home-location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid #664d71;padding-top:30px}
+.home-location-grid article{padding-right:18px}
+.home-location-grid h3{font-size:22px;line-height:1.25;margin:0 0 14px;letter-spacing:-.025em}
+.home-location-grid p{font-size:16px;line-height:1.75;color:#d4c4df;margin:0}
+.home-location-action{display:flex;align-items:center;gap:30px;margin-top:34px}
+.home-location-action .button{flex:none;font-size:15px;min-height:48px}
+.home-location-action p{font-size:14px;line-height:1.6;color:#bdaacb;max-width:550px}
+.anchor-alias{position:absolute;top:0;scroll-margin-top:100px}
+.home-page .find-us-detail h3{font-size:25px;line-height:1.25}
+.home-page .find-us-detail p{font-size:16px;line-height:1.7}
+.home-page .home-book-actions .text-link{font-size:16px;min-height:36px}
+.home-page .contact p{font-size:16px}
+@media(max-width:1100px){.home-page .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.home-page .service-card,.home-page .service-card:first-child{min-height:350px!important}.home-page .home-plugins{grid-template-columns:1fr 1fr}.home-page .home-plugins-copy{padding:26px}.home-location-heading{gap:32px}}
+@media(max-width:700px){
+.home-page .hero-copy{font-size:16px;max-width:520px}.home-page .hero-proof{font-size:13px;gap:10px 18px}.home-page .home-shortcuts a{font-size:14px;min-height:60px}.home-page .hero h1{font-size:clamp(42px,10vw,62px);line-height:1.04}
+.home-page .home-plugins{display:block;margin-top:22px}.home-page .home-plugins picture{height:190px}.home-page .home-plugins picture img{object-fit:contain;background:#10100e}.home-page .home-plugins-copy{padding:22px}.home-page .home-plugins-copy h2{font-size:32px!important}.home-page .home-plugins-copy>p:not(.eyebrow){font-size:16px}.home-page .home-plugins-copy .hero-actions .button{font-size:14px;min-height:46px}
+.home-page .home-intro p:not(.eyebrow){font-size:16px}.home-page .service-card,.home-page .service-card:first-child{min-height:380px!important}.home-page .service-card>div{inset:auto 20px 20px!important}.home-page .service-card h3{font-size:25px!important}.home-page .service-card p{font-size:16px!important}.home-page .service-card a{font-size:14px}.home-page .service-grid>*{flex-basis:86%}.home-page .service-swipe-hint{max-width:none;text-align:left;margin-top:14px}
+.home-location-heading{grid-template-columns:1fr;gap:20px;margin-bottom:28px}.home-location-lead{font-size:17px;line-height:1.7}.home-location-grid{grid-template-columns:1fr;gap:26px;padding-top:26px}.home-location-grid article{padding:0}.home-location-grid h3{font-size:22px}.home-location-grid p{font-size:16px}.home-location-action{display:block;margin-top:30px}.home-location-action p{margin-top:20px}.home-page .find-us-detail h3{font-size:25px}.home-page .home-book-actions{gap:18px}.home-page .home-book-actions .button{font-size:15px}
+}
+.home-page .home-bunker{background:#151019;border-block:1px solid #56405e}
+.home-bunker-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;align-items:center}
+.home-page .home-bunker h2{font-size:clamp(32px,3.5vw,48px);line-height:1.12;margin:0}
+.home-bunker-grid>div>p:not(.eyebrow){font-size:17px;line-height:1.8;color:#d5c6df;margin:0 0 24px}
+.home-bunker .button{font-size:15px;min-height:48px}
+@media(max-width:700px){.home-bunker-grid{grid-template-columns:1fr;gap:24px}.home-bunker-grid>div>p:not(.eyebrow){font-size:16px;line-height:1.75}}

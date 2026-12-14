@@ -24,19 +24,19 @@
  // Keep the navigation labels consistent with the existing page translator.
  const labels = {
   pt: {
-   services: 'Serviços', mixing: 'Mistura e masterização online', tuition: 'Aulas individuais online', production: 'Produção musical', remixes: 'Remixes',
-   relocation: 'Mudança de instalações', photography: 'Fotografia', retreats: 'Retiros', bookPhoto: 'Marcar sessão fotográfica', shop: 'Loja', plugins: 'Plug-ins', more: 'Mais', label: 'Editora', journal: 'Diário do estúdio',
-   redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', online: 'Serviços online',
+   services: 'Serviços', mixing: 'Mistura e masterização online', tuition: 'Aprender e Produzir', production: 'Produção musical', remixes: 'Remixes',
+   podcasts: 'Podcasts e gravação no local', jingles: 'Jingles de rádio e identidade sonora', events: 'Filmagem de eventos e DJ', bunker: 'Sessões privadas', retreats: 'Retiros', shop: 'Loja', plugins: 'Software e plug-ins', more: 'Mais', label: 'Editora', journal: 'Diário do estúdio',
+   redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', enquire: 'Planear o projeto', online: 'Serviços online',
   },
   fr: {
-   services: 'Services', mixing: 'Mixage et mastering en ligne', tuition: 'Cours individuels en ligne', production: 'Production musicale', remixes: 'Remixes',
-   relocation: 'Déménagement du studio', photography: 'Photographie', retreats: 'Séjours', bookPhoto: 'Réserver une séance photo', shop: 'Boutique', plugins: 'Plug-ins', more: 'Plus', label: 'Label', journal: 'Journal du studio',
-   redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', online: 'Services en ligne',
+   services: 'Services', mixing: 'Mixage et mastering en ligne', tuition: 'Apprendre et Produire', production: 'Production musicale', remixes: 'Remixes',
+   podcasts: 'Podcasts et enregistrement sur place', jingles: 'Jingles radio et identité sonore', events: 'Captation événementielle et DJ', bunker: 'Séances privées', retreats: 'Séjours', shop: 'Boutique', plugins: 'Logiciels et plug-ins', more: 'Plus', label: 'Label', journal: 'Journal du studio',
+   redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', enquire: 'Préparer votre projet', online: 'Services en ligne',
   },
   de: {
-   services: 'Leistungen', mixing: 'Online-Mixing und Mastering', tuition: 'Online-Einzelunterricht', production: 'Musikproduktion', remixes: 'Remixe',
-   relocation: 'Studioumzug', photography: 'Fotografie', retreats: 'Retreats', bookPhoto: 'Fotoshooting buchen', shop: 'Shop', plugins: 'Plug-ins', more: 'Mehr', label: 'Plattenlabel', journal: 'Studio-Blog',
-   redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', online: 'Online-Angebote',
+   services: 'Leistungen', mixing: 'Online-Mixing und Mastering', tuition: 'Lernen und Produzieren', production: 'Musikproduktion', remixes: 'Remixe',
+   podcasts: 'Podcasts und Aufnahmen vor Ort', jingles: 'Radio-Jingles und Audiobranding', events: 'Eventfilm und DJ-Service', bunker: 'Private Sessions', retreats: 'Retreats', shop: 'Shop', plugins: 'Software und Plug-ins', more: 'Mehr', label: 'Plattenlabel', journal: 'Studio-Blog',
+   redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', enquire: 'Projekt planen', online: 'Online-Angebote',
   },
  };
  const labelNodes = [...header.querySelectorAll('[data-nav-label]')].map(node => [node, node.textContent]);
