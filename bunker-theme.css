@@ -108,7 +108,7 @@ body.bunker-theme.home-page .hero-content h1 {
   font-family:'Barlow Condensed','Space Grotesk',sans-serif;
   font-size:clamp(6rem,10vw,9rem);
   line-height:.9; font-weight:700; letter-spacing:-.015em;
-  text-transform:uppercase; max-width:860px;
+  text-transform:uppercase; max-width:860px; overflow-wrap:anywhere;
   margin:0 0 32px; color:#f5f2f6;
   text-shadow:0 3px 24px #0003;
 }
@@ -228,7 +228,7 @@ body.bunker-theme :is(.creative-hero,.tuition-hero,.detail-hero) h1 {
   text-transform:uppercase; font-weight:600; letter-spacing:-.015em; line-height:.98;
 }
 body.bunker-theme :is(.creative-hero-media,.tuition-hero-image) img { filter:grayscale(.8) contrast(1.1); }
-body.bunker-theme :is(.creative-digital-band,.creative-podcast-band,.creative-radio-band,.creative-bunker-band,.tuition-session-band) {
+body.bunker-theme :is(.creative-digital-band,.creative-podcast-band,.creative-bunker-band,.tuition-session-band) {
   background:radial-gradient(ellipse at 90% 0,#82409a29,transparent 60%),var(--bunker-grain),#19151e;
   border-color:#66506f;
 }
@@ -240,7 +240,7 @@ body.bunker-theme .creative-location-statement { background:linear-gradient(135d
 body.bunker-theme .creative-enquiry-shell { background:#201b26; }
 body.bunker-theme .creative-feature-photo img { filter:saturate(.7); }
 body.bunker-theme :is(.creative-remote-grid,.creative-digital-services) article { border-color:#826193; }
-body.bunker-theme .tuition-hero:after { background:linear-gradient(90deg,#120d19ee,#271436bb 55%,#3a1c4d33); }
+body.bunker-theme .tuition-hero-image:after { background:linear-gradient(90deg,#120d19ee,#271436bb 55%,#3a1c4d33); }
 @media (max-width:1000px) {
   body.bunker-theme.home-page .hero-content h1 { font-size:clamp(5.5rem,11vw,7.5rem); max-width:740px; }
   .bunker-hero-sign { display:none; }
@@ -257,7 +257,7 @@ body.bunker-theme .tuition-hero:after { background:linear-gradient(90deg,#120d19
 @media (max-width:560px) {
   body.bunker-theme.home-page .hero { min-height:760px; padding-block:128px 70px; }
   body.bunker-theme.home-page .hero-content h1 {
-    font-size:clamp(4.5rem,17vw,6rem)!important;
+    font-size:clamp(3.5rem,16.5vw,6rem)!important;
     line-height:.94!important; letter-spacing:-.015em; max-width:100%;
     margin-bottom:26px; font-weight:700;
   }
@@ -284,3 +284,8 @@ body.bunker-theme .tuition-hero:after { background:linear-gradient(90deg,#120d19
 @media (prefers-reduced-motion:reduce) {
   body.bunker-theme *,body.bunker-theme *:before,body.bunker-theme *:after { scroll-behavior:auto!important; transition:none!important; }
 }
+
+/* Light concrete bands retain their dark, readable type. */
+body.bunker-theme.creative-services-page .creative-radio-band,
+body.bunker-theme.tuition-page .tuition-light { background-image:var(--bunker-grain); }
+body.bunker-theme :is(.creative-radio-band,.tuition-light,.remote-spotlight) .eyebrow { color:#69477e; }
