@@ -1,0 +1,127 @@
+{
+  "created": "2026-12-14",
+  "generator": "Built-in image generation; format/size optimisation only for WebP exports",
+  "note": "No artwork depicts the actual private studio or real clients. All production UI controls are separate from decorative art.",
+  "assets": [
+    {
+      "file": "assets/collaboration-lounge-mobile.webp",
+      "width": 840,
+      "height": 473,
+      "bytes": 54938,
+      "sha256": "a77973039f538f8045dda53353cc4c88168459407bc63aff962725c6c2fb15cd",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": true,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/collaboration-lounge.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 273094,
+      "sha256": "04e00a50d2fd42b4d7bb0d55a6915e4e6b8fa18e11229549728dc5f6eced42aa",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/control-room-mobile.webp",
+      "width": 840,
+      "height": 473,
+      "bytes": 52238,
+      "sha256": "d8f27028f07e66bbcbd0dc1c9e64041e9170f3f30ccec7c835e3bba824bd2ebb",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": true,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/control-room.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 262804,
+      "sha256": "75a7dd309a5247d08261ff6dda1438a279314c99839bdf55bc7c331c72c54fe1",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/live-room-mobile.webp",
+      "width": 840,
+      "height": 473,
+      "bytes": 58718,
+      "sha256": "88880995c382911816c8588fc546ddfb41b10a99ea8cbce588697e2d15464a95",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": true,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/live-room.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 255814,
+      "sha256": "649b4e1e3e7d6309bd43aa623312443e5d0f52a9d29bfa7283e19b6eaa25b79a",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/participant-01.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 29386,
+      "sha256": "74046a11be333ebb156fbaca13bedcc2d05b5e6a22a1a5520dfdb1906970462f",
+      "role": "fictional participant demo portrait",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/participant-02.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 30538,
+      "sha256": "ef3fab4e7cf52c0330b43cf8f0659e943ac0795fc471547ebf8c9744e2ce35b9",
+      "role": "fictional participant demo portrait",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/participant-03.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 34464,
+      "sha256": "b76f564c514d305cfa29357bd8c4607936733a8d8f01a3ac5229523f16e3d31e",
+      "role": "fictional participant demo portrait",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/participant-04.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 37816,
+      "sha256": "f66caf733cc410fa4bc78873bd2908881e8c93fb90f5a5bda85c4cfbd6d2b5ec",
+      "role": "fictional participant demo portrait",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/writing-room-mobile.webp",
+      "width": 840,
+      "height": 473,
+      "bytes": 53184,
+      "sha256": "c8f5020b35a1ffae4b953b759affe539562a74edb61de912d142ed9591178a8c",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": true,
+      "focal_point": "50% 50%"
+    },
+    {
+      "file": "assets/writing-room.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 252640,
+      "sha256": "8c442fc1aca7c1b8b993ed498b4fffc9f882ca2ab1dd8705b0c55d7900a4836b",
+      "role": "decorative fictional virtual room artwork",
+      "mobile_derivative": false,
+      "focal_point": "50% 50%"
+    }
+  ]
+}
