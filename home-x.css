@@ -539,3 +539,11 @@
 .sbx .x-glitch{display:none}
 .sbx .x-screen-frame .hero-media img,.sbx .x-screen-frame video{filter:brightness(.68) contrast(1.18) saturate(.85)}
 .sbx .x-screen-frame .hero-media:after{opacity:.65}
+/* Ticker: all words solid (no see-through outline); every third word in SoundBunker purple */
+.sbx .x-ticker span:nth-child(3n+2){color:#b98cf0;-webkit-text-stroke:0;text-shadow:0 0 24px #a97be055}
+.sbx .x-ticker span{color:#ece7f1}
+.sbx .x-ticker span:after{background:var(--x-purple);border:0;width:7px;height:7px;box-shadow:0 0 10px #a97be0aa}
+/* Ticker v2: outlined words with a crisp white outline */
+.sbx .x-ticker span:nth-child(3n+2){color:transparent;-webkit-text-stroke:1.6px #ffffff;text-shadow:none}
+/* Ticker v3: every word solid white */
+.sbx .x-ticker span,.sbx .x-ticker span:nth-child(3n+2){color:#ffffff;-webkit-text-stroke:0;text-shadow:none}
