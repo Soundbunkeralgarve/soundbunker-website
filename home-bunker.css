@@ -468,10 +468,6 @@ body.sb-home.bunker-theme .sb-hero-video .hero-content h1 {font-size:clamp(80px,
 }
 
 /* ===== Rugged pass: worn stencil paint, riveted plates, welded seams. ===== */
-body.sb-home.bunker-theme :is(.sb-hero-video h1,.sb-door-content h2,main h2,.sb-ops-name,.sb-digital-copy h3) {
-  -webkit-mask-image:url('/assets/bunker-distress.png');mask-image:url('/assets/bunker-distress.png');
-  -webkit-mask-size:400px 200px;mask-size:400px 200px;
-}
 .sb-home :is(.sp-card,.sb-tool-card,.sb-digital-card,.sb-digital-feature,.sb-intel-readout) {
   background-image:
     radial-gradient(circle at 9px calc(100% - 9px),#8e8796 0 1.6px,#2a272f 2.2px,transparent 3px),
