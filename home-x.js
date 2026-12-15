@@ -167,3 +167,19 @@
     }
   }, { rootMargin: '120px 0px' }).observe(video);
 })();
+
+/* Coastal drone loop: loads and plays only on screen. */
+(() => {
+  'use strict';
+  const v = document.querySelector('[data-x-coast]');
+  if (!v) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let loaded = false;
+  new IntersectionObserver(entries => {
+    const on = entries.some(e => e.isIntersecting);
+    if (on && !reduce.matches && navigator.connection?.saveData !== true) {
+      if (!loaded) { loaded = true; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.load(); }
+      Promise.resolve(v.play()).catch(() => {});
+    } else v.pause();
+  }, { rootMargin: '120px 0px' }).observe(v);
+})();
