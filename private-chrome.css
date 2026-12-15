@@ -193,7 +193,7 @@ body.sb-home.private-studio .ask-studio-dot::after {
   transform: skewY(-35deg);
 }
 
-body.sb-home.private-studio :is(.sb-app-nav, .sb-app-install) {
+body.sb-home.private-studio .sb-app-install {
   display: none;
 }
 
@@ -328,3 +328,9 @@ body.sb-home.private-studio .sb-consent strong {font-size:12px;letter-spacing:.0
 body.sb-home.private-studio .sb-consent button {background:#25202c;border-color:#776882;color:#e3dce9;font-size:10px;line-height:1.3}
 body.sb-home.private-studio .sb-consent button:last-child {background:#d8c6e7;border-color:#d8c6e7;color:#201329}
 @media(max-width:720px){body.sb-home.private-studio .sb-consent{left:12px;right:12px;padding:14px;gap:12px}body.sb-home.private-studio .sb-consent-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}body.sb-home.private-studio .sb-consent button{padding:10px 6px}}
+
+/* The app bar is also present at the private-studio entrance. */
+@media(max-width:767px){
+ body.sb-home.private-studio.sb-app-enabled .ask-studio:not(.is-open){bottom:calc(var(--sb-app-inset) + 52px)}
+ body.sb-home.private-studio.sb-app-enabled .sb-cookie-settings,body.sb-home.private-studio.sb-app-enabled .sb-consent{bottom:calc(var(--sb-app-inset) + 12px)}
+}

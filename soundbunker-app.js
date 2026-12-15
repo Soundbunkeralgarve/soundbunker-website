@@ -2,8 +2,8 @@
   'use strict';
   // Enhance only these known site screens. Checkout, invoices, admin and callback
   // pages keep their existing UI and navigation without an app overlay.
-  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-  const pages = new Set(['/', '/index', '/creative-services', '/one-to-one', '/mixing-mastering', '/production', '/plugins', '/retreats', '/record-label', '/blog', '/shop', '/client', '/redeem', '/terms', '/privacy']);
+  const path = location.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
+  const pages = new Set(['/', '/index', '/creative-services', '/one-to-one', '/mixing-mastering', '/production', '/plugins', '/retreats', '/record-label', '/blog', '/shop', '/client', '/community', '/redeem', '/terms', '/privacy', '/recon-privacy', '/connect', '/digital-services', '/digital-demos']);
   if (!pages.has(path) || document.querySelector('.sb-app-nav')) return;
 
   const labels = {
@@ -18,8 +18,19 @@
     '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-11 5 2 2 4-4"/>',
     '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
   ];
-  const privateStudio = document.body.classList.contains('bunker-theme');
-  const links = ['/', '/creative-services', privateStudio ? '/creative-services#enquire' : '/#book', '/client'];
+  // Keep the four destinations and labels consistent; booking stays relevant to the current service.
+  const booking = {
+    '/mixing-mastering': '#book',
+    '/production': '#booking',
+    '/one-to-one': '#book-session',
+    '/creative-services': '#enquire',
+    '/connect': '/creative-services?service=connect#enquire',
+    '/digital-services': '/creative-services?service=digital#enquire',
+    '/digital-demos': '/creative-services?service=digital#enquire',
+    '/retreats': '#join'
+  };
+  const services = new Set(['/creative-services','/mixing-mastering','/production','/one-to-one','/connect','/digital-services','/digital-demos','/plugins','/retreats','/record-label','/shop']);
+  const links = ['/', '/creative-services', booking[path] || '/#book', '/client'];
   const nav = document.createElement('nav');
   nav.className = 'sb-app-nav';
   nav.setAttribute('aria-label', 'SoundBunker quick navigation');
@@ -33,11 +44,10 @@
   document.body.classList.add('sb-app-enabled');
   function refresh() {
     const language = document.documentElement.lang.slice(0, 2);
-    const text = [...(labels[language] || labels.en)];
-    if (privateStudio) text[2] = ({ en: 'Enquire', pt: 'Contactar', fr: 'Contact', de: 'Anfragen' })[language] || 'Enquire';
-    let active = path === '/client' ? 3 : path === '/creative-services' ? 1 : (path === '/' || path === '/index') ? 0 : -1;
+    const text = labels[language] || labels.en;
+    let active = path === '/client' || path === '/community' || path === '/redeem' ? 3 : services.has(path) ? 1 : (path === '/' || path === '/index') ? 0 : -1;
     if ((path === '/' || path === '/index') && location.hash === '#book') active = 2;
-    if (privateStudio && path === '/creative-services' && location.hash === '#enquire') active = 2;
+    if (booking[path]?.startsWith('#') && location.hash === booking[path]) active = 2;
     [...nav.children].forEach((link, index) => {
       link.querySelector('span').textContent = text[index];
       if (index === active) link.setAttribute('aria-current', 'page');
@@ -63,7 +73,7 @@
   let installEvent;
   let installCard;
   function offerInstall() {
-    if (standalone || authQuery || installCard) return;
+    if (standalone || authQuery || installCard || !['/', '/index'].includes(path)) return;
     installCard = document.createElement('section');
     installCard.className = 'sb-app-install wrap';
     installCard.setAttribute('aria-label', 'SoundBunker on your Home Screen');

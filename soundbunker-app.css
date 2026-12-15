@@ -68,3 +68,22 @@
   }
   .sb-app-install { padding: 24px 21px; }
 }
+
+/* Exactly one app bar across every SoundBunker mobile page. */
+@media(max-width:767px){
+  body.sb-app-enabled{--sb-app-nav-size:72px!important;--sb-app-inset:calc(var(--sb-app-nav-size) + env(safe-area-inset-bottom,0px));padding-bottom:var(--sb-app-inset)!important}
+  body.sb-app-enabled .sb-app-nav{box-sizing:border-box;position:fixed;inset:auto 0 0;z-index:95;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;margin:0;min-height:var(--sb-app-inset);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:#100a17f7;border:0;border-top:1px solid #bb72df;box-shadow:0 -10px 32px #08040d80}
+  body.sb-app-enabled .sb-app-nav a{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;min-width:0;padding:5px 3px;margin:0;border:0;border-radius:11px;text-align:center;text-decoration:none!important;color:#e1d2e9;background:transparent;font:700 13px/1.2 "DM Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;gap:4px;box-shadow:none}
+  body.sb-app-enabled .sb-app-nav a[aria-current]{background:#d88aff;color:#18091f;box-shadow:0 3px 16px #b13ee529}
+  body.sb-app-enabled .sb-app-nav a svg{width:23px;height:23px;max-width:none;flex:none;stroke-width:2}
+  body.sb-app-enabled .sb-app-nav a span{text-decoration:none;color:inherit}
+  body.sb-app-enabled .ask-studio:not(.is-open){bottom:calc(var(--sb-app-inset) + 52px)}
+  body.sb-app-enabled .sb-cookie-settings,body.sb-app-enabled .sb-consent{bottom:calc(var(--sb-app-inset) + 12px)}
+  body.sb-app-enabled .shop-mobile-basket{bottom:var(--sb-app-inset);padding-bottom:12px}
+  body.sb-app-enabled.merch-shop.has-basket{padding-bottom:calc(var(--sb-app-inset) + 65px)!important}
+  body.sb-app-enabled.merch-shop .shop-feedback{bottom:calc(var(--sb-app-inset) + 16px)}
+  body.sb-app-enabled.merch-shop.has-basket .shop-feedback{bottom:calc(var(--sb-app-inset) + 75px)}
+  body.sb-app-enabled.merch-shop.has-basket .ask-studio:not(.is-open){bottom:calc(var(--sb-app-inset) + 114px)}
+  body.sb-app-enabled.merch-shop.has-basket .sb-cookie-settings{bottom:calc(var(--sb-app-inset) + 72px)}
+  body.sb-app-enabled.sb-app-editing .sb-app-nav,html.navigation-open body.sb-app-enabled .sb-app-nav{visibility:hidden;pointer-events:none}
+}

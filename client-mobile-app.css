@@ -98,3 +98,25 @@
  .client-page .client-community-feature{margin-bottom:30px}
 }
 @media(max-width:380px){.client-page .client-account-categories>a{padding:13px 10px;min-height:138px}.client-page .client-account-categories>a strong{font-size:16px}}
+
+/* Account links belong inside the authenticated dashboard, never above sign-in. */
+.client-page .client-shortcuts{margin:12px 0 18px;border:1px solid #5b4568;border-radius:12px;background:#17101e;overflow:hidden}
+.client-page .client-shortcuts summary{cursor:pointer;padding:15px 16px;color:#f6edf9;font-size:15px;font-weight:700}
+.client-page .client-shortcuts nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.client-page .client-shortcuts nav a{min-width:0;display:flex;align-items:center;gap:5px;min-height:44px;padding:9px 11px;color:#f3e7f8;text-decoration:none;border:1px solid #584665;border-radius:8px;font-size:13px;font-weight:600;line-height:1.35}
+.client-page .client-shortcuts nav a:hover{background:#332143}
+.client-page .client-shortcuts nav a:focus-visible{outline:2px solid #d88aff;outline-offset:2px}
+.client-page #authPanel[hidden],.client-page #portalPanel[hidden]{display:none!important}
+@media(max-width:767px){
+ .client-page .client-shell{width:100%;max-width:none;padding-bottom:15px;min-width:0}
+ .client-page .client-auth{display:flex;flex-direction:column;min-height:0;margin:0;padding:0 0 18px}
+ .client-page .client-auth-visual{display:block;min-height:0;grid-template-rows:auto;overflow:visible}
+ .client-page .client-auth-copy{padding:24px 20px 20px}
+ .client-page .client-auth-copy h1{font-size:clamp(28px,7vw,39px);line-height:1.08;margin:10px 0 12px}
+ .client-page .client-auth-copy>p:last-child{font-size:14px;line-height:1.55;margin-bottom:0}
+ .client-page .client-auth-images{display:none}
+ .client-page .client-auth-form-wrap{order:0;padding:10px 14px 20px;align-items:flex-start}
+ .client-page .client-login-card{padding:20px 16px}
+ .client-page .client-shortcuts nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .client-page .client-shortcuts nav a{font-size:13px}
+}

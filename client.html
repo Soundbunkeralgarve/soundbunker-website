@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="client-dashboard.css?v=20261108-affiliates">
   <link rel="stylesheet" href="client-tickets.css?v=20261103">
   <link rel="stylesheet" href="plugins.css?v=20261103b">
-  <link rel="stylesheet" href="client-mobile-app.css">
+  <link rel="stylesheet" href="client-mobile-app.css?v=20261215-unified-tabs">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="client.js?v=20261207-tuition" defer></script>
 <link rel="stylesheet" href="calendar-picker.css">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="client-music.css?v=20261126-delivery">
   <script src="client-music.js?v=20261126-delivery" defer></script>
 <link rel="stylesheet" href="site-navigation.css?v=20261102b-nav"><script src="site-navigation.js?v=20261214-family" defer></script><link rel="stylesheet" href="ask-studio.css?v=20261208-free"><script src="ask-studio.js?v=20261215-brand" defer></script><link rel="stylesheet" href="site-polish.css?v=20261103c"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="one-to-one.css?v=20261207"><script src="tuition-portal.js?v=20261207" defer></script><link rel="manifest" href="/soundbunker-app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SoundBunker"><link rel="apple-touch-icon" href="/assets/soundbunker-app/apple-touch-icon.png"><link rel="stylesheet" href="/soundbunker-app.css?v=20261214"><script src="/soundbunker-app.js?v=20261214" defer></script><link rel="stylesheet" href="/premium-studio.css?v=20261214"></head>
+<link rel="stylesheet" href="one-to-one.css?v=20261207"><script src="tuition-portal.js?v=20261207" defer></script><link rel="manifest" href="/soundbunker-app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SoundBunker"><link rel="apple-touch-icon" href="/assets/soundbunker-app/apple-touch-icon.png"><link rel="stylesheet" href="/soundbunker-app.css?v=20261215-unified-tabs"><script src="/soundbunker-app.js?v=20261215-unified-tabs" defer></script><link rel="stylesheet" href="/premium-studio.css?v=20261214"></head>
 <body class="portal-bg client-page">
   <header class="site-header unified-header" id="top">
 <a class="brand" href="/" aria-label="SoundBunker Algarve home"><img src="soundbunker-logo-white.png" alt="SoundBunker Algarve" width="1100" height="160"></a>
@@ -35,10 +35,7 @@
 <div class="nav-mobile-actions"><a class="nav-client" href="/client" data-nav-label="client">Client area</a></div>
 </nav><div class="header-actions"><a class="header-utility" href="/client" data-nav-label="client">Client area</a><a class="header-book" href="/creative-services#enquire" data-nav-label="enquire">Start a project</a></div></header>
 <main class="client-shell">
-    <header class="client-nav">
-      <a href="/" class="client-logo" aria-label="SoundBunker Algarve home"><img src="soundbunker-logo.png" alt="SoundBunker Algarve"></a>
-      <nav aria-label="Client shortcuts"><a href="#my-tickets">My Tickets</a><a href="#my-plugins">My Plug-ins</a><a href="#plugin-affiliates">Affiliates</a><a href="shop.html">Merch Shop</a><a href="/redeem">Redeem voucher</a><a href="/community">SoundBunker Social</a><a href="#inbox">Inbox <span id="inboxBadge"></span></a><a href="#notifications">Updates <span id="noticeBadge"></span></a></nav>
-    </header>
+    
 
     <section id="authPanel" class="client-auth" hidden>
       <div class="client-auth-visual">
@@ -87,6 +84,7 @@
         <div><span>Signed in as</span><strong id="clientEmail"></strong></div>
         <div class="client-account-actions"><span id="roleBadge" class="role-badge">Client</span><button id="signOut" class="ghost-button">Sign out</button></div>
       </div>
+      <details class="client-shortcuts"><summary>Account shortcuts</summary><nav aria-label="Client shortcuts"><a href="#my-tickets">My Tickets</a><a href="#my-plugins">My Plug-ins</a><a href="#plugin-affiliates">Affiliates</a><a href="shop.html">Merch Shop</a><a href="/redeem">Redeem voucher</a><a href="/community">SoundBunker Social</a><a href="#inbox">Inbox <span id="inboxBadge"></span></a><a href="#notifications">Updates <span id="noticeBadge"></span></a></nav></details>
       <p id="pluginAccountMessage" class="client-inline-message" role="status" hidden>Check your inbox and verify your SoundBunker email address to continue.</p>
       <form id="pluginProfileForm" class="client-email-preferences" hidden>
         <h2>Complete your SoundBunker account</h2>
@@ -235,12 +233,7 @@
       </section>
     </section>
   </main>
-<nav class="sb-mobile-nav" aria-label="SoundBunker mobile account">
- <a href="#portalPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
- <a href="#my-tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 7v12" stroke-dasharray="2 2"/></svg><span>My Tickets</span></a>
- <a href="#manage-sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>Studio</span></a>
- <a href="#my-vouchers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-5-2-5-7-2-7 2 0 3 3 2 7M12 9c5-2 5-7 2-7-2 0-3 3-2 7"/></svg><span>Gifts</span></a>
-</nav>
+
 </body>
 </html>
 
