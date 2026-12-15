@@ -106,3 +106,5 @@ body.connect-page a:focus-visible { outline: 2px solid #d5b5f0; outline-offset: 
 @media (prefers-reduced-motion: reduce) {
  body.connect-page *, body.connect-page *::before, body.connect-page *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+body.connect-page .connect-button svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
