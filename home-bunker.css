@@ -547,3 +547,9 @@ body.sb-home.bunker-theme .sb-hero-video .hero-content h1 {font-size:clamp(80px,
 @keyframes sb-zone-march {to{stroke-dashoffset:-18}}
 @media(prefers-reduced-motion:reduce){.sb-home .sb-zone-edge{animation:none}}
 .sb-home .sb-intel-map {overflow:hidden}
+/* Real brand marks and uncropped product art. */
+.sb-home .sb-logo-head {margin:12px 0 16px!important;line-height:0}
+.sb-home .sb-logo-head .sb-brand-logo {width:min(100%,280px);height:auto;display:block}
+.sb-home .sb-work-copy .sb-logo-head .sb-brand-logo {width:min(100%,200px)}
+.sb-home .sb-digital-shot img.is-contain {object-fit:contain;background:#0a090c;filter:none}
+.sb-home .sb-digital-card:hover .sb-digital-shot img.is-contain {transform:none}
