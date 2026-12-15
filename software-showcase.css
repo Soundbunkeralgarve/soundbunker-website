@@ -185,3 +185,14 @@ body.plugin-store .home-connect-ad { width:100%; margin-top:90px; }
 @media (prefers-reduced-motion:reduce) { body.plugin-store *,body.plugin-store *:before,body.plugin-store *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
 /* The whole finder tile is a link; keep its editorial text clean. */
 body.plugin-store .software-family-nav a { text-decoration:none; }
+/* This page does not load the legacy global reset. Keep every public panel contained. */
+body.plugin-store,body.plugin-store *,body.plugin-store *:before,body.plugin-store *:after { box-sizing:border-box; }
+body.plugin-store img { max-width:100%; }
+body.plugin-store .gift-footer { display:flex;flex-direction:column;gap:26px;padding:45px clamp(20px,4vw,48px);border-top:1px solid #c8a9d52b;background:#0c0a10; }
+body.plugin-store .gift-footer>div { display:flex;flex-wrap:wrap;gap:12px 28px;max-width:1248px;width:100%;margin-inline:auto; }
+body.plugin-store .gift-footer img { display:block;width:220px;max-width:100%;height:auto; }
+body.plugin-store .gift-footer a { display:inline-flex;align-items:center;min-height:40px;color:#c5b0d5;font:400 .875rem/1.6 'DM Sans',sans-serif;text-decoration:none;overflow-wrap:anywhere; }
+body.plugin-store .gift-footer a:hover { color:#eee0f8; }
+body.plugin-store .gift-footer .footer-company { max-width:1248px;width:100%;margin:0 auto; }
+body.plugin-store .merch-mini-promo { width:100%; }
+body.plugin-store .crude-poster { width:100%;min-width:0;max-width:100%;aspect-ratio:auto; }
