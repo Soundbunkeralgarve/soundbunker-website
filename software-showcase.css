@@ -111,7 +111,7 @@ body.plugin-store .plugin-faq p { max-width:950px; font-size:1rem; line-height:1
 body.plugin-store .software-fallback { border:1px solid #8a6c9c; padding:28px; background:#21182a; margin-top:20px; }
 body.plugin-store .software-fallback p { max-width:750px; line-height:1.8; }
 body.plugin-store .software-fallback a { text-decoration:underline; text-underline-offset:4px; color:#e5c4ff; }
-body.plugin-store .home-connect-ad { width:100%; margin-top:90px; }
+body.plugin-store .connect-ad { width:100%; margin-top:90px; }
 @media (max-width:1100px) {
  body.plugin-store .software-hero { grid-template-columns:1fr 1fr; gap:20px; }
  body.plugin-store .software-hero h1 { font-size:clamp(5rem,9vw,7.5rem); }
@@ -180,6 +180,6 @@ body.plugin-store .home-connect-ad { width:100%; margin-top:90px; }
  body.plugin-store .plugin-steps li { padding:23px 20px; }
  body.plugin-store .plugin-faq summary { font-size:1rem; }
  body.plugin-store .plugin-faq p { font-size:.9375rem; }
- body.plugin-store .home-connect-ad { margin-top:65px; }
+ body.plugin-store .connect-ad { margin-top:65px; }
 }
 @media (prefers-reduced-motion:reduce) { body.plugin-store *,body.plugin-store *:before,body.plugin-store *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
