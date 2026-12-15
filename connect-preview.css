@@ -77,7 +77,7 @@ body.connect-page a:focus-visible { outline: 2px solid #d5b5f0; outline-offset: 
  body.connect-page .connect-wordmark { margin-bottom: 26px; }
  body.connect-page .connect-wordmark h1 { font-size: clamp(45px, 10vw, 68px); }
  body.connect-page .connect-copy > h2 { font-size: clamp(40px, 8vw, 60px); margin-bottom: 16px; }
- body.connect-page .connect-copy > h2 br { display: none; }
+ body.connect-page .connect-copy > h2 br { display: block; }
  body.connect-page .connect-lead { max-width: 430px; font-size: 14px; line-height: 1.75; }
  body.connect-page .connect-preview { margin-inline: -7px; }
  body.connect-page .connect-hero-actions .connect-button { width: 100%; }
