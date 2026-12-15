@@ -1,0 +1,99 @@
+/* Homepage interactions: service index, work rail, hero screen, parallax, reveals.
+   Everything works as plain links and scrollable content without JavaScript. */
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(hover: hover) and (min-width: 1101px)');
+
+  // Service index: the row under the pointer or keyboard focus shows its image.
+  const rows = [...document.querySelectorAll('[data-x-row]')];
+  const open = row => rows.forEach(r => r.classList.toggle('is-open', r === row));
+  rows.forEach(row => {
+    row.addEventListener('pointerenter', () => wide.matches && open(row));
+    row.addEventListener('focusin', () => open(row));
+  });
+
+  // Work rail: drag, buttons and a progress bar.
+  const rail = document.querySelector('[data-x-rail]');
+  if (rail) {
+    const bar = document.querySelector('[data-x-rail-bar]');
+    const step = dir => {
+      const card = rail.querySelector('.x-case');
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 20;
+      rail.scrollBy({ left: dir * ((card?.offsetWidth || 400) + gap), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    document.querySelector('[data-x-rail-prev]')?.addEventListener('click', () => step(-1));
+    document.querySelector('[data-x-rail-next]')?.addEventListener('click', () => step(1));
+    const sync = () => {
+      if (!bar) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      const ratio = rail.clientWidth / rail.scrollWidth;
+      bar.style.width = (Math.max(ratio, .12) * 100) + '%';
+      bar.style.transform = `translateX(${max > 0 ? (rail.scrollLeft / max) * ((1 / Math.max(ratio, .12)) - 1) * 100 : 0}%)`;
+    };
+    rail.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+    rail.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+    let down = false, startX = 0, startLeft = 0, moved = false;
+    rail.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; moved = false; startX = e.clientX; startLeft = rail.scrollLeft;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) { moved = true; rail.classList.add('is-drag'); }
+      rail.scrollLeft = startLeft - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      rail.classList.remove('is-drag');
+      if (moved) step(0);
+    });
+    rail.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
+
+  // Hero screen opens up as you scroll; the studio photo drifts slowly.
+  const screen = document.querySelector('.x-screen-frame');
+  const doorImg = document.querySelector('.x-door-media img');
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    if (reduce.matches) return;
+    if (screen) {
+      const r = screen.getBoundingClientRect();
+      const p = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 1.1), 0), 1);
+      screen.style.transform = `scale(${(0.94 + p * 0.06).toFixed(4)})`;
+    }
+    if (doorImg) {
+      const r = doorImg.parentElement.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        const p = (innerHeight - r.top) / (innerHeight + r.height);
+        doorImg.style.setProperty('--x-par', `${(-p * 14).toFixed(2)}%`);
+      }
+    }
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  frame();
+
+  // Soft reveals for headings and blocks below the fold.
+  if (!reduce.matches && 'IntersectionObserver' in window) {
+    const targets = document.querySelectorAll('.x-head, .x-row, .x-case, .x-steps li, .x-award-row figure, .x-door-copy, .sb-intel-copy, .sb-intel-screen, .x-contact .wrap > *');
+    const io = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    targets.forEach((el, i) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.setAttribute('data-x-reveal', '');
+      el.style.transitionDelay = `${(i % 4) * 70}ms`;
+      io.observe(el);
+    });
+  }
+})();
