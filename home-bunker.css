@@ -492,3 +492,16 @@ body.sb-home.bunker-theme :is(.sb-hero-video h1,.sb-door-content h2,main h2,.sb-
 /* Stencilled section numbers on the main headlines. */
 .sb-home main {counter-reset:sbsec}
 .sb-home main > .sb-section .sb-section-head .eyebrow::after,.sb-home .sb-intel-copy .eyebrow::after {counter-increment:sbsec;content:'/ ' counter(sbsec,decimal-leading-zero);margin-left:4px;color:#5f5868}
+/* Golden Triangle: a restricted zone, never a pin. */
+.sb-home .sb-zone-fill {fill:#d8b05a1f}
+.sb-home .sb-zone-edge {fill:none;stroke:#e2c178;stroke-width:1.6;stroke-dasharray:5 4;animation:sb-zone-march 1.2s linear infinite}
+.sb-home .sb-zone-q {font:700 15px 'Barlow Condensed',sans-serif;fill:#f2dca4}
+.sb-home .sb-zone-tag line {stroke:#e2c17899}
+.sb-home .sb-zone-tag text {font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.24em;fill:#f2dca4}
+.sb-home .sb-zone-tag .sb-zone-sub {font:500 8.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;fill:#bfa774}
+.sb-home .sb-intel-screen.is-locked .sb-zone-fill {fill:#d8b05a3d;transition:fill .4s}
+.sb-home .sb-intel-screen.is-locked .sb-zone-edge {stroke-width:2.4;filter:drop-shadow(0 0 6px #e2c178)}
+.sb-home .sb-intel-screen:not(.is-live) .sb-zone-edge {animation-play-state:paused}
+@keyframes sb-zone-march {to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){.sb-home .sb-zone-edge{animation:none}}
+.sb-home .sb-intel-map {overflow:hidden}
