@@ -183,3 +183,5 @@ body.plugin-store .home-connect-ad { width:100%; margin-top:90px; }
  body.plugin-store .home-connect-ad { margin-top:65px; }
 }
 @media (prefers-reduced-motion:reduce) { body.plugin-store *,body.plugin-store *:before,body.plugin-store *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+/* The whole finder tile is a link; keep its editorial text clean. */
+body.plugin-store .software-family-nav a { text-decoration:none; }
