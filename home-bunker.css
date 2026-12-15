@@ -359,3 +359,136 @@ body.sb-home.bunker-theme main h2 {font-family:'Barlow Condensed',sans-serif;fon
 @media(max-width:760px){.sb-home .sb-hero-rec{top:auto;bottom:36px;right:26px}body.sb-home.bunker-theme .sb-hero-video .hero-video-control{min-height:34px;padding:7px 11px;font-size:.55rem}}
 /* "Create without compromise." — shorter lines, so the headline goes bigger. */
 body.sb-home.bunker-theme .sb-hero-video .hero-content h1 {font-size:clamp(80px,10.4vw,176px)}
+
+/* ===== Intel map: undisclosed location under drone surveillance. ===== */
+.sb-home .sb-intel {position:relative;background:radial-gradient(60% 70% at 75% 50%,#5b2fa01f,transparent 70%),#09090c;border-block:1px solid #ffffff16}
+.sb-home .sb-intel-grid {display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(36px,5vw,80px);align-items:center}
+.sb-home .sb-intel-copy h2 {font-size:clamp(2.8rem,4.8vw,4.8rem)!important;max-width:560px}
+.sb-home .sb-intel-copy>p:not(.eyebrow) {color:#a9a1b2;font-size:.98rem;line-height:1.8;max-width:430px}
+.sb-home .sb-intel-readout {display:grid;grid-template-columns:1fr 1fr;gap:0;margin:28px 0 32px;border:1px solid #ffffff1c;background:#0d0d11}
+.sb-home .sb-intel-readout div {padding:14px 16px;border-bottom:1px solid #ffffff12}
+.sb-home .sb-intel-readout div:nth-child(odd) {border-right:1px solid #ffffff12}
+.sb-home .sb-intel-readout div:nth-last-child(-n+2) {border-bottom:0}
+.sb-home .sb-intel-readout dt {font:500 .58rem/1.4 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#7e768a;margin-bottom:6px}
+.sb-home .sb-intel-readout dd {margin:0;font:500 .82rem/1.4 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#e4dcec}
+.sb-home .sb-intel-readout .sb-ok {color:#9ee6b0}
+.sb-home .sb-intel-readout .sb-ok:before {content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#7fdc98;box-shadow:0 0 10px #7fdc98}
+.sb-home .sb-intel-screen {position:relative;margin:0;padding:48px 18px 56px;background:linear-gradient(180deg,#0e0c13,#08070b);border:1px solid #a97be040;box-shadow:inset 0 0 80px #000,0 30px 80px -30px #7a46c966}
+.sb-home .sb-intel-screen:after {content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000002e 2px 3px);mix-blend-mode:multiply}
+.sb-home .sb-intel-screen .sb-hero-frame {inset:8px}
+.sb-home .sb-intel-hud,.sb-home .sb-intel-status {position:absolute;left:24px;right:24px;display:flex;justify-content:space-between;gap:16px;font:500 .6rem/1.3 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#bfb2cf}
+.sb-home .sb-intel-hud {top:18px}
+.sb-home .sb-intel-status {bottom:18px}
+.sb-home .sb-intel-live {display:flex;align-items:center;gap:8px;color:#f0a39c}
+.sb-home .sb-intel-live b {width:7px;height:7px;border-radius:50%;background:#e2483d;box-shadow:0 0 10px #e2483d}
+.sb-home .sb-intel-screen.is-live .sb-intel-live b {animation:sb-rec 1.4s ease-in-out infinite}
+.sb-home .sb-intel-verdict {color:#8f879b}
+.sb-home .sb-intel-verdict.is-final {color:#e9d6ff;text-shadow:0 0 12px #a97be0;padding:3px 8px;border:1px solid #a97be0aa;background:#a97be01f}
+.sb-home .sb-intel-map {display:block;width:100%;height:auto;overflow:visible}
+.sb-home .sb-map-grid line {stroke:#a97be01c;stroke-width:1}
+.sb-home .sb-map-grid text,.sb-home .sb-tgt text {font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:#8e82a0}
+.sb-home .sb-map-land {stroke:none}
+.sb-home .sb-map-coast {fill:none;stroke:#b78ef0;stroke-width:1.6;stroke-linejoin:round;opacity:.9}
+.sb-home .sb-map-sea {font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.5em;fill:#6f6680}
+.sb-home .sb-map-radar circle {fill:none;stroke:#a97be026;stroke-dasharray:3 6}
+.sb-home .sb-map-sweep line {stroke:#c8a2f5;stroke-opacity:.5}
+.sb-home .sb-map-route {fill:none;stroke:#c8a2f5;stroke-opacity:.35;stroke-width:1.2;stroke-dasharray:2 7}
+.sb-home .sb-tgt-dot {fill:#e9dcf8}
+.sb-home .sb-tgt-ping {fill:none;stroke:#c8a2f5;stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:sb-ping 3.2s ease-out infinite;animation-delay:var(--d)}
+.sb-home .sb-tgt-x {stroke:#c8a2f5;stroke-width:1.4;opacity:0;transition:opacity .3s}
+.sb-home .sb-tgt .sb-tgt-name {fill:#d9cfe6;font-size:11px}
+.sb-home .sb-tgt.is-scanning .sb-tgt-x {opacity:1}
+.sb-home .sb-tgt.is-scanning .sb-tgt-dot {fill:#e2483d}
+.sb-home .sb-tgt.is-scanning text {fill:#fff}
+@keyframes sb-ping {0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(5.5);opacity:0}}
+.sb-home .sb-drone-scan {fill:#b98cf01a;stroke:#c8a2f5;stroke-opacity:.6;stroke-dasharray:4 4}
+.sb-home .sb-drone-body path {stroke:#f3ecfb;stroke-width:2}
+.sb-home .sb-drone-body circle {fill:#0b0a0e;stroke:#f3ecfb;stroke-width:1.4}
+.sb-home .sb-drone-body rect {fill:#c8a2f5}
+.sb-home .sb-drone {filter:drop-shadow(0 0 6px #b98cf0)}
+.sb-home .sb-intel-screen:not(.is-live) .sb-tgt-ping {animation-play-state:paused}
+@media(max-width:900px){
+ .sb-home .sb-intel-grid {grid-template-columns:1fr}
+ .sb-home .sb-intel-screen {order:-1;margin-inline:-8px;padding:40px 6px 48px}
+ .sb-home .sb-intel-hud,.sb-home .sb-intel-status {left:14px;right:14px;font-size:.5rem}
+}
+@media(prefers-reduced-motion:reduce){.sb-home .sb-tgt-ping{animation:none;opacity:.5}}
+
+/* ===== More than a studio: audio & media operations board. ===== */
+.sb-home .sb-ops-list {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff1c;border-left:1px solid #ffffff1c}
+.sb-home .sb-ops-list li {border-right:1px solid #ffffff1c;border-bottom:1px solid #ffffff1c}
+.sb-home .sb-ops-list a {position:relative;display:flex;flex-direction:column;gap:12px;height:100%;min-height:210px;padding:26px 26px 30px;color:inherit;background:linear-gradient(160deg,#141318,#0d0d10);transition:background .3s}
+.sb-home .sb-ops-list a:before {content:'';position:absolute;left:0;right:0;top:0;height:2px;background:#a97be0;box-shadow:0 0 16px #a97be0;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.sb-home .sb-ops-list a:hover {background:linear-gradient(160deg,#1d1825,#0f0d13)}
+.sb-home .sb-ops-list a:hover:before {transform:scaleX(1)}
+.sb-home .sb-ops-code {font:500 .6rem/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#a98fc4;text-transform:uppercase;margin:0}
+.sb-home .sb-ops-name {font:700 clamp(1.6rem,2.3vw,2.2rem)/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#f0ecf3;letter-spacing:.005em;margin-top:auto}
+.sb-home .sb-ops-desc {font-size:.86rem;line-height:1.65;color:#958d9f;max-width:300px}
+.sb-home .sb-ops-arrow {position:absolute;top:24px;right:24px;width:12px;height:12px;background:#a98fc4;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 18 18 6M6 6h12v12' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:900px){.sb-home .sb-ops-list{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.sb-home .sb-ops-list{grid-template-columns:1fr}.sb-home .sb-ops-list a{min-height:0;padding:22px 20px}.sb-home .sb-ops-name{margin-top:6px}}
+
+/* ===== Digital division: web, apps and software showcase. ===== */
+.sb-home .sb-digital {border-top:1px solid #ffffff14;background:radial-gradient(50% 60% at 20% 30%,#5b2fa024,transparent 70%)}
+.sb-home .sb-digital-feature {display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(30px,5vw,70px);align-items:center;padding:clamp(28px,4vw,54px);margin-bottom:22px;background:linear-gradient(150deg,#16141b,#0c0b0f);border:1px solid #ffffff1c;position:relative;overflow:hidden}
+.sb-home .sb-digital-feature:before {content:'';position:absolute;inset:auto -10% -40% 10%;height:70%;background:radial-gradient(closest-side,#00d6a033,transparent);pointer-events:none}
+.sb-home .sb-phones {position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;min-height:420px}
+.sb-home .sb-phones img {width:clamp(130px,15vw,210px);height:auto;border-radius:22px;border:6px solid #1d1c22;box-shadow:0 0 0 1px #ffffff26,0 30px 60px -20px #000e;background:#000}
+.sb-home .sb-phones img:nth-child(1) {transform:translate(28px,18px) rotate(-7deg);z-index:1;filter:brightness(.8)}
+.sb-home .sb-phones img:nth-child(2) {z-index:2;width:clamp(150px,17vw,240px)}
+.sb-home .sb-phones img:nth-child(3) {transform:translate(-28px,18px) rotate(7deg);z-index:1;filter:brightness(.8)}
+.sb-home .sb-digital-copy h3 {font:700 clamp(2rem,3.4vw,3.2rem)/.92 'Barlow Condensed',sans-serif!important;text-transform:uppercase;letter-spacing:0!important;margin:12px 0 16px}
+.sb-home .sb-digital-copy>p:not(.sb-ops-code) {color:#a59eaf;font-size:.92rem;line-height:1.75;margin-bottom:18px}
+.sb-home .sb-spec {list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0}
+.sb-home .sb-spec li {padding:6px 10px;border:1px solid #a97be055;background:#a97be012;font:500 .62rem/1.2 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#d8c8ea}
+.sb-home .sb-digital-link {display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#e7dcf3;font-size:.82rem;border-bottom:1px solid #a97be088}
+.sb-home .sb-digital-link:after {content:'↗';color:#a97be0}
+.sb-home .sb-digital-link:hover {color:#fff;border-color:#c9a4f2}
+.sb-home .sb-digital-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sb-home .sb-digital-card {display:flex;flex-direction:column;background:#111015;border:1px solid #ffffff1c;transition:border-color .25s,box-shadow .3s}
+.sb-home .sb-digital-card:hover {border-color:#a97be080;box-shadow:0 24px 50px -24px #8c55d499}
+.sb-home .sb-digital-shot {display:block;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid #ffffff14;background:#0a090c}
+.sb-home .sb-digital-shot img {width:100%;height:100%;object-fit:cover;filter:saturate(.85);transition:transform .6s}
+.sb-home .sb-digital-card:hover .sb-digital-shot img {transform:scale(1.04)}
+
+.sb-home .sb-digital-card .sb-digital-copy {padding:24px 24px 26px;display:flex;flex-direction:column;flex:1}
+.sb-home .sb-digital-card .sb-digital-copy h3 {font-size:clamp(1.6rem,2.2vw,2.1rem)!important}
+.sb-home .sb-digital-card .sb-digital-link {margin-top:auto;align-self:flex-start}
+@media(max-width:900px){
+ .sb-home .sb-digital-feature {grid-template-columns:1fr}
+ .sb-home .sb-phones {min-height:0;padding-top:6px}
+ .sb-home .sb-digital-grid {grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .sb-home .sb-phones img {width:31%;border-width:4px;border-radius:14px}
+ .sb-home .sb-phones img:nth-child(2) {width:36%}
+ .sb-home .sb-phones img:nth-child(1) {transform:translate(14px,12px) rotate(-6deg)}
+ .sb-home .sb-phones img:nth-child(3) {transform:translate(-14px,12px) rotate(6deg)}
+ .sb-home .sb-digital-feature {padding:22px 18px 26px}
+}
+
+/* ===== Rugged pass: worn stencil paint, riveted plates, welded seams. ===== */
+body.sb-home.bunker-theme :is(.sb-hero-video h1,.sb-door-content h2,main h2,.sb-ops-name,.sb-digital-copy h3) {
+  -webkit-mask-image:url('/assets/bunker-distress.png');mask-image:url('/assets/bunker-distress.png');
+  -webkit-mask-size:400px 200px;mask-size:400px 200px;
+}
+.sb-home :is(.sp-card,.sb-tool-card,.sb-digital-card,.sb-digital-feature,.sb-intel-readout) {
+  background-image:
+    radial-gradient(circle at 9px calc(100% - 9px),#8e8796 0 1.6px,#2a272f 2.2px,transparent 3px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#8e8796 0 1.6px,#2a272f 2.2px,transparent 3px),
+    linear-gradient(150deg,#18171c,#0e0e11);
+}
+.sb-home .sb-digital-feature {background-image:
+    radial-gradient(circle at 12px 12px,#8e8796 0 1.8px,#2a272f 2.4px,transparent 3.2px),
+    radial-gradient(circle at calc(100% - 12px) 12px,#8e8796 0 1.8px,#2a272f 2.4px,transparent 3.2px),
+    radial-gradient(circle at 12px calc(100% - 12px),#8e8796 0 1.8px,#2a272f 2.4px,transparent 3.2px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#8e8796 0 1.8px,#2a272f 2.4px,transparent 3.2px),
+    linear-gradient(150deg,#16141b,#0c0b0f)}
+/* Welded seams between major sections. */
+.sb-home main > :is(.sb-section,.service-paths,.sb-door-band) {
+  border-top:3px solid!important;
+  border-image:repeating-linear-gradient(90deg,#24222a 0 46px,#3b3842 46px 48px,#24222a 48px 52px,#0b0b0e 52px 54px) 3!important;
+}
+/* Stencilled section numbers on the main headlines. */
+.sb-home main {counter-reset:sbsec}
+.sb-home main > .sb-section .sb-section-head .eyebrow::after,.sb-home .sb-intel-copy .eyebrow::after {counter-increment:sbsec;content:'/ ' counter(sbsec,decimal-leading-zero);margin-left:4px;color:#5f5868}
