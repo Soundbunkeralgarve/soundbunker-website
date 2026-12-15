@@ -56,3 +56,5 @@ body.bunker-theme .ask-studio-launcher { border-radius:6px;background:linear-gra
  body.bunker-theme .sb-app-nav svg { stroke-width:1.55; }
  body.bunker-theme .sb-app-install { background:linear-gradient(135deg,#241a2d,#131016);border-color:#ad8fc144;border-radius:6px; }
 }
+body.bunker-theme .skip-link { position:fixed;left:16px;top:10px;z-index:300;padding:12px 18px;background:#eee1f6;color:#24152f;border-radius:4px;transform:translateY(-200%);font:500 1rem/1.5 'DM Sans',sans-serif; }
+body.bunker-theme .skip-link:focus { transform:translateY(0); }
