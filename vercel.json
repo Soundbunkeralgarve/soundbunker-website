@@ -163,6 +163,10 @@
   ],
   "rewrites": [
     {
+      "source": "/connect",
+      "destination": "/connect.html"
+    },
+    {
       "source": "/creative-services",
       "destination": "/creative-services.html"
     },

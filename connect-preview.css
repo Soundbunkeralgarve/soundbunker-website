@@ -1,0 +1,108 @@
+/* CONNECT: an invitation to the private desktop beta, with a static design preview. */
+body.connect-page {
+  margin: 0;
+  background: #0b0c0e;
+  color: #eeeaf2;
+  font: 400 16px/1.65 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body.connect-page *, body.connect-page *::before, body.connect-page *::after { box-sizing: border-box; }
+body.connect-page img { max-width: 100%; height: auto; }
+body.connect-page a { color: inherit; text-decoration: none; }
+body.connect-page button { font: inherit; }
+body.connect-page .connect-wrap { width: min(1280px, calc(100% - 80px)); margin-inline: auto; }
+body.connect-page main { overflow: clip; }
+body.connect-page main h1, body.connect-page main h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 500; }
+body.connect-page main p { margin: 0; }
+body.connect-page .connect-hero { padding-block: 72px 80px; }
+body.connect-page .connect-layout { display: grid; grid-template-columns: .9fr 1.15fr; grid-template-areas: 'copy preview' 'actions preview'; gap: 30px 64px; align-items: center; }
+body.connect-page .connect-copy { grid-area: copy; }
+body.connect-page .connect-eyebrow { display: flex; align-items: center; gap: 10px; color: #b6a6c5; font: 400 10px/1.6 'IBM Plex Mono', monospace; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 24px; }
+body.connect-page .connect-eyebrow > span { width: 5px; height: 5px; background: #b193d5; border-radius: 50%; box-shadow: 0 0 12px #a567d466; }
+body.connect-page .connect-wordmark { margin-bottom: 36px; }
+body.connect-page .connect-wordmark h1 { margin: 0 0 6px; font-size: clamp(40px, 5.3vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -.055em; }
+body.connect-page .connect-wordmark p { display: flex; align-items: center; gap: 9px; color: #a49bab; font: 400 11px/1.5 'DM Sans', sans-serif; }
+body.connect-page .connect-wordmark img { display: block; width: 110px; height: auto; opacity: .8; }
+body.connect-page .connect-copy > h2 { margin: 0 0 24px; color: #f0edf4; font-size: clamp(48px, 5.5vw, 76px); line-height: 1.03; letter-spacing: -.06em; }
+body.connect-page .connect-copy > h2 span { color: #b99ad7; }
+body.connect-page .connect-lead { max-width: 360px; color: #b9b1c2; font-size: 16px; line-height: 1.8; }
+body.connect-page .connect-hero-actions { grid-area: actions; align-self: start; }
+body.connect-page .connect-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 54px; padding: 15px 20px; color: #1b1223; background: linear-gradient(120deg, #ddc9ec, #bba1d2); border: 1px solid #ddc7ef; border-radius: 3px; box-shadow: inset 0 1px 0 #ffffff66; font-size: 14px; font-weight: 600; transition: background .2s, border-color .2s; }
+body.connect-page .connect-button:hover { background: #e2d2ef; border-color: #f3e5ff; }
+body.connect-page .connect-button > span { font-size: 20px; font-weight: 400; line-height: 1; }
+body.connect-page .connect-hero-actions > p { margin-top: 16px; color: #95899f; font-size: 11px; line-height: 1.8; }
+body.connect-page .connect-preview { grid-area: preview; min-width: 0; margin: 0; padding: 10px; background: linear-gradient(130deg, #222027, #101013 60%); border: 1px solid #bbaac23d; border-radius: 5px; box-shadow: 0 35px 75px #0005, inset 0 1px 0 #ffffff0a; }
+body.connect-page .connect-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 4px 8px 13px; color: #b8aebf; font: 400 9px/1.5 'IBM Plex Mono', monospace; letter-spacing: .09em; text-transform: uppercase; }
+body.connect-page .connect-beta { display: inline-flex; align-items: center; gap: 7px; color: #c9b3dd; }
+body.connect-page .connect-beta::before { content: ''; width: 4px; height: 4px; background: #ac87ca; border-radius: 50%; }
+/* Show only the monitor artwork. The source poster's launch text and phone mockups are outside this crop. */
+body.connect-page .connect-preview-art { position: relative; overflow: hidden; aspect-ratio: 1.65; background: #121016; border: 1px solid #5b486b4d; border-radius: 2px; }
+body.connect-page .connect-preview-art > img { display: block; position: absolute; width: 218%; height: auto; max-width: none; left: -100%; top: -10.3%; object-fit: initial; }
+body.connect-page .connect-preview figcaption { padding: 13px 8px 3px; color: #a595b2; font: 400 9px/1.7 'IBM Plex Mono', monospace; letter-spacing: .04em; }
+body.connect-page .connect-capabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; padding-block: 0 80px; }
+body.connect-page .connect-capabilities article { border-top: 1px solid #c0b0cc35; padding-top: 25px; }
+body.connect-page .connect-index { display: block; margin-bottom: 20px; color: #9c87ad; font: 400 10px/1.5 'IBM Plex Mono', monospace; letter-spacing: .1em; }
+body.connect-page .connect-capabilities h2 { margin: 0 0 14px; color: #dfd6e7; font-size: 22px; line-height: 1.2; letter-spacing: -.035em; }
+body.connect-page .connect-capabilities p { max-width: 340px; color: #a59aac; font-size: 14px; line-height: 1.8; }
+body.connect-page .connect-invitation { padding-block: 70px; border-block: 1px solid #ba9bcc26; background: #121015; }
+body.connect-page .connect-invitation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+body.connect-page .connect-invitation h2 { margin: 0; color: #e8dfef; font-size: clamp(36px, 4vw, 54px); line-height: 1.08; letter-spacing: -.055em; }
+body.connect-page .connect-invitation-copy > p { color: #b3a5bf; font-size: 15px; line-height: 1.85; }
+body.connect-page .connect-invitation-copy .connect-button { margin-top: 24px; }
+body.connect-page .connect-invitation-copy .connect-status-note { margin-top: 24px; color: #93859f; font-size: 11px; line-height: 1.8; }
+body.connect-page .connect-footer { background: #090a0b; padding-block: 40px; border: 0; }
+body.connect-page .connect-footer > div { display: flex; align-items: center; flex-wrap: wrap; gap: 25px 40px; }
+body.connect-page .connect-footer-brand { flex: 0 0 170px; }
+body.connect-page .connect-footer-brand img { display: block; width: 170px; height: auto; opacity: .75; }
+body.connect-page .connect-footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-left: auto; }
+body.connect-page .connect-footer nav a { display: inline-flex; align-items: center; min-height: 44px; color: #a599ae; font-size: 11px; }
+body.connect-page .connect-footer nav a:hover { color: #e1ccec; }
+body.connect-page .connect-footer p { width: 100%; margin: 0; color: #7f7488; font: 400 10px/1.8 'IBM Plex Mono', monospace; }
+body.connect-page a:focus-visible { outline: 2px solid #d5b5f0; outline-offset: 5px; }
+
+@media (max-width: 1000px) {
+ body.connect-page .connect-wrap { width: calc(100% - 48px); }
+ body.connect-page .connect-layout { gap: 28px 32px; }
+ body.connect-page .connect-copy > h2 { font-size: 50px; }
+ body.connect-page .connect-wordmark h1 { font-size: 48px; }
+ body.connect-page .connect-capabilities { gap: 28px; }
+ body.connect-page .connect-capabilities h2 { font-size: 20px; }
+ body.connect-page .connect-invitation-grid { gap: 40px; }
+}
+@media (max-width: 760px) {
+ body.connect-page .connect-hero { padding-block: 35px 50px; }
+ body.connect-page .connect-layout { grid-template-columns: 1fr; grid-template-areas: 'copy' 'preview' 'actions'; gap: 25px; }
+ body.connect-page .connect-copy { max-width: 520px; }
+ body.connect-page .connect-eyebrow { margin-bottom: 20px; font-size: 9px; }
+ body.connect-page .connect-wordmark { margin-bottom: 26px; }
+ body.connect-page .connect-wordmark h1 { font-size: clamp(45px, 10vw, 68px); }
+ body.connect-page .connect-copy > h2 { font-size: clamp(40px, 8vw, 60px); margin-bottom: 16px; }
+ body.connect-page .connect-copy > h2 br { display: none; }
+ body.connect-page .connect-lead { max-width: 430px; font-size: 14px; line-height: 1.75; }
+ body.connect-page .connect-preview { margin-inline: -7px; }
+ body.connect-page .connect-hero-actions .connect-button { width: 100%; }
+ body.connect-page .connect-hero-actions > p { font-size: 10px; }
+ body.connect-page .connect-hero-actions > p br { display: none; }
+ body.connect-page .connect-capabilities { grid-template-columns: 1fr; gap: 28px; padding-bottom: 45px; }
+ body.connect-page .connect-capabilities article { padding-top: 20px; }
+ body.connect-page .connect-index { margin-bottom: 12px; }
+ body.connect-page .connect-capabilities h2 { font-size: 22px; margin-bottom: 10px; }
+ body.connect-page .connect-capabilities p { max-width: 510px; font-size: 14px; }
+ body.connect-page .connect-invitation { padding-block: 45px; }
+ body.connect-page .connect-invitation-grid { grid-template-columns: 1fr; gap: 25px; }
+ body.connect-page .connect-invitation h2 { font-size: 40px; }
+ body.connect-page .connect-invitation-copy > p { font-size: 14px; }
+ body.connect-page .connect-invitation-copy .connect-button { width: 100%; }
+ body.connect-page .connect-footer { padding-block: 30px; }
+ body.connect-page .connect-footer > div { gap: 20px; }
+ body.connect-page .connect-footer nav { width: 100%; margin-left: 0; gap: 0 20px; }
+}
+@media (max-width: 390px) {
+ body.connect-page .connect-wrap { width: calc(100% - 40px); }
+ body.connect-page .connect-copy > h2 { font-size: 38px; }
+ body.connect-page .connect-preview-bar, body.connect-page .connect-preview figcaption { padding-inline: 3px; font-size: 8px; }
+ body.connect-page .connect-button { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ body.connect-page *, body.connect-page *::before, body.connect-page *::after { transition: none !important; scroll-behavior: auto !important; }
+}

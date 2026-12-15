@@ -232,3 +232,20 @@ body.sb-home.bunker-theme footer {background:#08090b;background-image:none;paddi
 }
 @media(max-width:760px){body.sb-home:lang(de) .hero-content h1,body.sb-home:lang(fr) .hero-content h1{font-size:clamp(44px,13.5vw,95px)!important;line-height:.9!important}}
 @media(prefers-reduced-motion:reduce){.sb-home *, .sb-home *:before,.sb-home *:after {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Connect is an invitation-led session; software gets a separate, focused feature. */
+.sb-home .sb-connect-invitation {font:500 .69rem/1.5 'IBM Plex Mono',monospace!important;letter-spacing:.04em!important;text-transform:uppercase;color:#b49ac7!important}
+.sb-home .sb-tools-single {grid-template-columns:1fr}
+.sb-home .sb-tools-single .sb-tool-card {display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch}
+.sb-home .sb-tools-single .sb-tool-image {height:100%;aspect-ratio:auto;min-height:320px;border-right:1px solid #ffffff16;border-bottom:0}
+.sb-home .sb-tools-single .sb-tool-image img {object-fit:contain;background:#0a090c}
+@media(max-width:760px){.sb-home .sb-tools-single .sb-tool-card{display:flex}.sb-home .sb-tools-single .sb-tool-image{min-height:0;aspect-ratio:2.1;height:auto;border-right:0;border-bottom:1px solid #ffffff16}.sb-home .sb-connect-session-media{aspect-ratio:1.45}}
+
+/* Show the actual new studio-interface design without the poster's future platform copy. */
+.sb-home .sb-connect-session-media{min-height:0;aspect-ratio:1.65;background:#0b0c0e}
+.sb-home .sb-connect-session-media img{position:absolute;inset:auto;width:218%;height:auto;max-width:none;left:-100%;top:-10.3%;object-fit:initial;filter:none}
+.sb-home .sb-connect-session-media:after{background:linear-gradient(0deg,#08090b99,transparent 35%)}
+.sb-home .sb-connect-session-media .sb-session-stamp{font-size:.52rem;left:15px;bottom:13px;letter-spacing:.03em}
+
+.sb-home .sp-tab-arrow svg {width:15px;height:15px;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+body.sb-home.bunker-theme .service-paths .sp-action:after{content:'';flex:none;width:10px;height:10px;margin-left:auto;padding:0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 18 18 6M6 6h12v12' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
