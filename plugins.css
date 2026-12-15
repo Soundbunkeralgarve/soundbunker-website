@@ -89,7 +89,6 @@
 .plugin-addon-pick { padding-left: 24px; }
 .plugin-pick { border-color: rgba(200, 162, 74, .5); }
 @media (min-width: 860px) { .plugin-bundle.plugin-pick { display: flex; flex-direction: column; } }
-@media (max-width: 760px) { 
 /* Free first, then the upsell */
 .plugin-start, .plugin-upsell, .plugin-try { margin-top: 48px; scroll-margin-top: 110px; }
 .plugin-try[hidden], .plugin-upgrade[hidden] { display: none; }

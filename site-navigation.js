@@ -1,7 +1,9 @@
 (() => {
  const header=document.querySelector('.unified-header'),nav=header?.querySelector('#site-nav'),toggle=header?.querySelector('.menu-toggle');
  if(!header||!nav||!toggle)return;
- const narrow=matchMedia('(max-width:1100px)');
+ // Follow the rendered header, including page-specific responsive breakpoints.
+ const isCompact=()=>toggle.getClientRects().length>0;
+ let compact=isCompact();
  const groups=[...nav.querySelectorAll('.navigation-group')];
  const setGroup=(group,open)=>{group.classList.toggle('is-open',open);group.querySelector('.navigation-group-toggle').setAttribute('aria-expanded',String(open));};
  const closeGroups=()=>groups.forEach(group=>setGroup(group,false));
@@ -15,25 +17,32 @@
  document.addEventListener('click',event=>{if(!header.contains(event.target)){setOpen(false);}});
  document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){const open=toggle.getAttribute('aria-expanded')==='true';const group=groups.find(group=>group.classList.contains('is-open'));if(open){event.preventDefault();setOpen(false,{restoreFocus:true});}else if(group){event.preventDefault();setGroup(group,false);group.querySelector('button').focus();}return;}
-  if(event.key==='Tab'&&narrow.matches&&toggle.getAttribute('aria-expanded')==='true'){
+  if(event.key==='Tab'&&isCompact()&&toggle.getAttribute('aria-expanded')==='true'){
    const items=[toggle,...nav.querySelectorAll('a,button')].filter(node=>node.getClientRects().length&&!node.disabled);const first=items[0],last=items.at(-1);
    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   }
  });
- narrow.addEventListener('change',()=>setOpen(false));
+ window.addEventListener('resize',()=>{const next=isCompact();if(next!==compact){compact=next;setOpen(false);}});
  // Keep the navigation labels consistent with the existing page translator.
  const labels = {
+  en: { privateEnquiry: 'Enquire privately' },
   pt: {
+   privateEnquiry: 'Contactar em privado',
+   soundStudio: 'Som e música', creativeStudio: 'Criativo e digital',
    services: 'Serviços', digital: 'Design de websites e apps', platforms: 'Plataformas de merchandising e bilheteira', ourPlatforms: 'As nossas marcas', mixing: 'Mistura e masterização online', tuition: 'Aprender e Produzir', production: 'Produção musical', remixes: 'Remixes',
    podcasts: 'Podcasts e gravação no local', jingles: 'Jingles de rádio e identidade sonora', events: 'Filmagem de eventos e DJ', bunker: 'Sessões privadas', retreats: 'Retiros', shop: 'Loja', plugins: 'Software e plug-ins', more: 'Mais', label: 'Editora', journal: 'Diário do estúdio',
    redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', enquire: 'Iniciar um projeto', online: 'Serviços online',
   },
   fr: {
+   privateEnquiry: 'Demande privée',
+   soundStudio: 'Son et musique', creativeStudio: 'Création et digital',
    services: 'Services', digital: 'Création de sites et d’applications', platforms: 'Plateformes de merchandising et billetterie', ourPlatforms: 'Nos marques', mixing: 'Mixage et mastering en ligne', tuition: 'Apprendre et Produire', production: 'Production musicale', remixes: 'Remixes',
    podcasts: 'Podcasts et enregistrement sur place', jingles: 'Jingles radio et identité sonore', events: 'Captation événementielle et DJ', bunker: 'Séances privées', retreats: 'Séjours', shop: 'Boutique', plugins: 'Logiciels et plug-ins', more: 'Plus', label: 'Label', journal: 'Journal du studio',
    redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', enquire: 'Démarrer un projet', online: 'Services en ligne',
   },
   de: {
+   privateEnquiry: 'Diskret anfragen',
+   soundStudio: 'Sound und Musik', creativeStudio: 'Kreativ und Digital',
    services: 'Leistungen', digital: 'Web- und Appdesign', platforms: 'Merch- und Ticketing-Plattformen', ourPlatforms: 'Unsere Marken', mixing: 'Online-Mixing und Mastering', tuition: 'Lernen und Produzieren', production: 'Musikproduktion', remixes: 'Remixe',
    podcasts: 'Podcasts und Aufnahmen vor Ort', jingles: 'Radio-Jingles und Audiobranding', events: 'Eventfilm und DJ-Service', bunker: 'Private Sessions', retreats: 'Retreats', shop: 'Shop', plugins: 'Software und Plug-ins', more: 'Mehr', label: 'Plattenlabel', journal: 'Studio-Blog',
    redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', enquire: 'Projekt starten', online: 'Online-Angebote',

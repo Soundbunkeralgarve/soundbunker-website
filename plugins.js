@@ -91,7 +91,7 @@
       <div class="plugin-upgrade-options">
         <div class="plugin-upgrade-best"><span class="plugin-badge">Best offer</span>
           <h3>${esc(best.name)} · ${price(best.price_cents)}</h3>
-          <p>All ${best.includes.length} SoundBunker plug-ins, ${esc(p.name)} included${separately(best) > best.price_cents ? `: ${price(separately(best))} bought one by one, you save ${price(separately(best) - best.price_cents)}` : ''}.</p>
+          <p>The full SoundBunker collection, ${esc(p.name)} included${separately(best) > best.price_cents ? `: ${price(separately(best))} bought one by one, you save ${price(separately(best) - best.price_cents)}` : ''}.</p>
           <button type="button" class="plugin-buy" data-buy="${esc(best.id)}">Get ${esc(best.name)} · ${price(best.price_cents)}</button></div>
         <div><h3>${esc(p.name)} · ${price(p.price_cents)}</h3>
           <p>Just this one${freeProduct() ? `, with ${esc(freeProduct().name)} free` : ''}.${pack ? ` Or <a href="#${esc(pack.id)}">any ${pack.pick} for ${price(pack.price_cents)}</a>.` : ''}</p>
@@ -177,7 +177,8 @@
       const r = await fetch('/api/licence?action=products');
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
-      products = d.products || [];
+      if (!Array.isArray(d.products) || !d.products.length) throw new Error('Catalogue unavailable');
+      products = d.products;
       // Free first to welcome people in; the paid plug-ins follow as the upgrade, best value first.
       $('#freeGrid').innerHTML = products.filter((p) => p.free).map(card).join('');
       $('#pluginGrid').innerHTML = [...bundles().reverse(), ...products.filter((p) => !p.free && !bundles().includes(p))].map(card).join('');
@@ -190,7 +191,11 @@
       else if (upgrade(params.get('buy') || hash)) { /* a plug-in's BUY A LICENCE */ }
       else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
     } catch {
-      $('#freeGrid').innerHTML = '<article class="plugin-card plugin-loading">The plug-ins could not be loaded just now. Please refresh in a moment.</article>';
+      // Keep the readable product showroom when the live licence service is unavailable.
+      if (!$('#freeGrid').querySelector('[data-static-product]')) {
+        $('#freeGrid').innerHTML = '<article class="plugin-card plugin-loading">The plug-ins could not be loaded just now. Please refresh in a moment.</article>';
+      }
+      $('#pluginMessage').textContent = 'Live pricing and checkout are temporarily unavailable. You can still explore every product below or email bookings@soundbunker.pt. Please try again later.';
     }
   }
 
