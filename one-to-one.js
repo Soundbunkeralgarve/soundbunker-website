@@ -18,7 +18,7 @@
    const response=await fetch('/api/tuition',{method:'POST',headers:{authorization:'Bearer '+bearer,'content-type':'application/json'},body:JSON.stringify(input)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Could not save your brief.');
    sessionStorage.setItem('sb-tuition-project',result.project.id);sessionStorage.removeItem(draftKey);
-   status.replaceChildren(document.createTextNode('Your brief is saved in your private account. '+(result.studioNotified?'Lofty has been notified. ':'The studio email alert is pending; your request is visible in the dashboard. ')));
+   status.replaceChildren(document.createTextNode('Your brief is saved in your private account. '+(result.studioNotified?'The studio has been notified. ':'The studio email alert is pending; your request is visible in the dashboard. ')));
    const link=document.createElement('a');link.href='/client#my-tuition';link.textContent='View my track and sessions';link.className='text-link';status.append(document.createElement('br'),link);
    requestForm.hidden=true;
    const booking=document.querySelector('#book-session');if(!booking.hidden){const next=document.createElement('a');next.href='#book-session';next.textContent='Book my €400 package';next.className='button';status.append(document.createElement('br'),next);}
@@ -31,7 +31,7 @@
    const available=data.services.filter(s=>s.group==='tuition'&&s.enabled===true&&!s.internalOnly);
    for(const node of document.querySelectorAll('[data-tuition-price]')){const item=available.find(s=>s.id===node.dataset.tuitionPrice);if(item)node.textContent=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(item.price);}
    document.querySelector('#book-session').hidden=!available.length;
-  }catch{const note=document.createElement('p');note.textContent='Online booking is temporarily unavailable. You can still send Lofty your brief.';status.append(note);}
+  }catch{const note=document.createElement('p');note.textContent='Online booking is temporarily unavailable. You can still send the studio your brief.';status.append(note);}
  }
  boot();
 })();

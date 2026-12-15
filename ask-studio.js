@@ -18,10 +18,10 @@
     "placeholder": "Type your question…",
     "send": "Send",
     "close": "Close chat",
-    "whatsapp": "Message Lofty on WhatsApp",
+    "whatsapp": "Message SoundBunker on WhatsApp",
     "thinking": "Finding an answer…",
-    "error": "Please email bookings@soundbunker.pt or message Lofty on WhatsApp.",
-    "note": "Automated FAQs. Contact Lofty for personal help. Book and pay through the website.",
+    "error": "Please email bookings@soundbunker.pt or message SoundBunker on WhatsApp.",
+    "note": "Automated FAQs. Contact the studio for personal help. Book and pay through the website.",
     "topics": "Help topics"
   },
   "pt": {
@@ -32,10 +32,10 @@
     "placeholder": "Escreva a sua pergunta…",
     "send": "Enviar",
     "close": "Fechar chat",
-    "whatsapp": "Contactar o Lofty no WhatsApp",
+    "whatsapp": "Contactar o estúdio no WhatsApp",
     "thinking": "A procurar uma resposta…",
-    "error": "Escreva para bookings@soundbunker.pt ou contacte o Lofty pelo WhatsApp.",
-    "note": "Perguntas frequentes automáticas. Contacte o Lofty para ajuda pessoal. Reservas e pagamentos no site.",
+    "error": "Escreva para bookings@soundbunker.pt ou contacte o estúdio pelo WhatsApp.",
+    "note": "Perguntas frequentes automáticas. Contacte o estúdio para ajuda pessoal. Reservas e pagamentos no site.",
     "topics": "Temas de ajuda"
   },
   "fr": {
@@ -46,10 +46,10 @@
     "placeholder": "Écrivez votre question…",
     "send": "Envoyer",
     "close": "Fermer le chat",
-    "whatsapp": "Contacter Lofty sur WhatsApp",
+    "whatsapp": "Contacter le studio sur WhatsApp",
     "thinking": "Recherche d’une réponse…",
-    "error": "Écrivez à bookings@soundbunker.pt ou contactez Lofty sur WhatsApp.",
-    "note": "FAQ automatiques. Contactez Lofty pour une aide personnelle. Réservations et paiements sur le site.",
+    "error": "Écrivez à bookings@soundbunker.pt ou contactez le studio sur WhatsApp.",
+    "note": "FAQ automatiques. Contactez le studio pour une aide personnelle. Réservations et paiements sur le site.",
     "topics": "Sujets d’aide"
   },
   "de": {
@@ -60,16 +60,16 @@
     "placeholder": "Deine Frage…",
     "send": "Senden",
     "close": "Chat schließen",
-    "whatsapp": "Lofty auf WhatsApp schreiben",
+    "whatsapp": "Dem Studio auf WhatsApp schreiben",
     "thinking": "Antwort wird gesucht…",
-    "error": "Schreibe an bookings@soundbunker.pt oder an Lofty auf WhatsApp.",
-    "note": "Automatische FAQs. Kontaktiere Lofty für persönliche Hilfe. Buchung und Zahlung über die Website.",
+    "error": "Schreibe an bookings@soundbunker.pt oder an das Studio auf WhatsApp.",
+    "note": "Automatische FAQs. Kontaktiere das Studio für persönliche Hilfe. Buchung und Zahlung über die Website.",
     "topics": "Hilfethemen"
   }
 };
  const language = () => (document.documentElement.lang || navigator.language || "en").slice(0, 2);
  const text = () => copy[language()] || copy.en;
- const help = import("/studio-help.js?v=20261208-free");
+ const help = import("/studio-help.js?v=20261215-brand");
  const store = (area, key, value) => { try { if (value === undefined) return window[area].getItem(key); window[area].setItem(key, value); } catch { return null; } };
  let transcript = []; try { transcript = JSON.parse(store('sessionStorage', 'sb-studio-help-log-v1') || '[]'); } catch { transcript = []; }
 
