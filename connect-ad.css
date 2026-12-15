@@ -1,0 +1,155 @@
+/* Connect campaign shared by the homepage and software catalogue. */
+.connect-ad, .connect-ad * { box-sizing:border-box; }
+.connect-ad.wrap {
+  --inset:clamp(28px,3.8vw,52px);
+  display:grid;
+  grid-template-columns:42% 58%;
+  grid-template-rows:auto auto;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin-block:32px 64px;
+  border:1px solid #73548d;
+  border-radius:4px;
+  background:radial-gradient(ellipse at 18% 0%,#38135870,transparent 58%),#0b0810;
+  color:#fff;
+  text-align:left;
+}
+.home-page .connect-ad.wrap { margin-block:0; }
+.connect-intro, .connect-details { padding-left:var(--inset); min-width:0; }
+.connect-intro { align-self:end; padding-top:var(--inset); }
+#connect-logo { display:block; width:min(100%,375px); height:auto; }
+#connect-title {
+  color:#fff;
+  font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+  font-weight:700;
+  font-size:clamp(56px,6.6vw,84px)!important;
+  line-height:.94!important;
+  text-transform:uppercase;
+  letter-spacing:-.018em;
+  margin:clamp(22px,2.4vw,36px) 0 0;
+}
+#connect-title span { display:block; }
+#connect-title span:last-child { color:#cb97ff; }
+@supports (background-clip:text) {
+  #connect-title span:last-child {
+    width:fit-content;
+    padding-bottom:.05em;
+    background:linear-gradient(105deg,#e7c7ff,#c794ff 45%,#ad5dff);
+    background-clip:text;
+    color:transparent;
+  }
+}
+.connect-studio {
+  grid-area:1 / 2 / 3;
+  position:relative;
+  z-index:-1;
+  margin-left:-8%;
+  align-self:center;
+  mask-image:linear-gradient(90deg,transparent,#000 17%);
+}
+.connect-studio img {
+  display:block;
+  width:100%;
+  height:auto;
+  mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent);
+}
+.connect-details { padding-bottom:var(--inset); }
+.connect-ad .connect-description {
+  max-width:min(40ch,96%);
+  margin:17px 0 22px;
+  font:400 clamp(1rem,1.3vw,1.125rem)/1.52 "DM Sans",sans-serif;
+  color:#dfd9e7;
+  text-wrap:pretty;
+}
+.connect-ad .connect-release {
+  margin:0 0 15px;
+  color:#f1e7ff;
+  font:600 .9rem/1.5 "DM Sans",sans-serif;
+  text-wrap:balance;
+}
+.connect-release::before {
+  content:"";
+  display:inline-block;
+  vertical-align:.1em;
+  margin-right:10px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#d395ff;
+  box-shadow:0 0 10px #bc59ff;
+}
+.connect-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; }
+.connect-actions a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:46px;
+  text-decoration:none;
+  color:#fff;
+  font:600 .9rem/1.35 "Space Grotesk",sans-serif;
+  text-align:center;
+}
+.connect-actions .connect-signup {
+  color:#160726;
+  background:linear-gradient(115deg,#dbb4ff,#b689ff);
+  border:1px solid #dec0ff;
+  border-radius:4px;
+  padding:12px 19px;
+}
+.connect-signup:hover { filter:brightness(1.12); }
+.connect-sessions::after {
+  content:"";
+  width:7px;
+  height:7px;
+  border:solid currentColor;
+  border-width:1.5px 1.5px 0 0;
+  transform:rotate(45deg);
+}
+.connect-sessions:hover { color:#d5a5ff; }
+@media (max-width:1050px) {
+  .connect-ad.wrap { grid-template-columns:44% 56%; }
+  .connect-actions { column-gap:12px; }
+  .connect-actions a { font-size:.84rem; }
+  .connect-actions .connect-signup { padding-inline:14px; }
+}
+@media (max-width:860px) {
+  .connect-ad.wrap {
+    --inset:clamp(22px,5vw,36px);
+    grid-template-columns:100%;
+    grid-template-rows:auto;
+    text-align:center;
+    margin-block:24px 48px;
+    background:radial-gradient(ellipse at top,#30134e,transparent 53%),#0b0810;
+  }
+  .connect-intro, .connect-details { padding-inline:var(--inset); }
+  #connect-logo { width:min(100%,310px); margin:auto; }
+  #connect-title { margin:20px 0 14px; font-size:clamp(40px,8.6vw,65px)!important; }
+  #connect-title span, #connect-title span:last-child { display:inline; }
+  .connect-studio { grid-area:auto; margin:0 auto; mask-image:none; width:min(100%,620px); }
+  .connect-ad .connect-description { margin:12px auto 18px; max-width:46ch; }
+  .connect-ad .connect-release { margin:0 auto 15px; }
+  .connect-actions { justify-content:center; column-gap:22px; }
+  .connect-actions a { font-size:.92rem; }
+}
+@media (max-width:560px) {
+  #connect-title { font-size:clamp(43px,14vw,66px)!important; }
+  #connect-title span, #connect-title span:last-child { display:block; margin-inline:auto; }
+  .connect-ad .connect-release { max-width:27ch; }
+  .connect-actions .connect-signup { width:100%; }
+  .connect-details { padding-bottom:10px; }
+}
+@media (forced-colors:active) {
+  #connect-title span:last-child { color:CanvasText; }
+}
+
+/* Keep both tools full width in the new homepage software section. */
+.sb-home .sb-tools-grid { grid-template-columns:minmax(0,1fr); }
+.sb-home .sb-tools-grid .connect-ad { width:100%; min-width:0; }
+.sb-home .sb-tools-grid .sb-tool-image { aspect-ratio:3; }
+.sb-home .sb-tools-grid .sb-tool-image img { object-fit:contain; }
+@media (min-width:861px) {
+  .sb-home .sb-tools-grid .sb-tool-card { flex-direction:row; align-items:center; }
+  .sb-home .sb-tools-grid .sb-tool-image { width:52%; align-self:stretch; aspect-ratio:auto; border:0; }
+}
