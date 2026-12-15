@@ -59,3 +59,48 @@
   }, { rootMargin: '60px 0px' }).observe(screen);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : visible && run()));
 })();
+
+/* Broadcast desk: the hovered, focused or auto-selected channel goes on air. */
+(() => {
+  'use strict';
+  const desk = document.querySelector('.sb-desk');
+  if (!desk) return;
+  const rows = [...desk.querySelectorAll('.sb-desk-row')];
+  const screens = [...desk.querySelectorAll('.sb-desk-screens img')];
+  const ch = desk.querySelector('.sb-desk-ch');
+  const title = desk.querySelector('.sb-desk-title');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 901px)');
+  let active = 0, timer = 0, visible = false, held = false;
+
+  function select(i) {
+    active = (i + rows.length) % rows.length;
+    rows.forEach((r, n) => r.classList.toggle('is-on', n === active));
+    screens.forEach((s, n) => s.classList.toggle('is-on', n === active));
+    const row = rows[active];
+    if (ch) ch.textContent = `CH ${String(active + 1).padStart(2, '0')} · ${row.querySelector('.sb-ops-code')?.textContent || ''}`;
+    if (title) title.textContent = row.querySelector('.sb-ops-name')?.textContent || '';
+  }
+  function stop() { clearInterval(timer); timer = 0; desk.classList.remove('is-live'); }
+  function start() {
+    if (timer || !visible || document.hidden || !wide.matches) return;
+    desk.classList.add('is-live');
+    if (reduce.matches || held) return;
+    timer = setInterval(() => select(active + 1), 3800);
+  }
+  rows.forEach((row, i) => {
+    const on = () => { held = true; stop(); select(i); start(); };
+    row.addEventListener('pointerenter', on);
+    row.addEventListener('focusin', on);
+  });
+  desk.addEventListener('pointerleave', () => { held = false; stop(); start(); });
+  desk.addEventListener('focusout', e => { if (!desk.contains(e.relatedTarget)) { held = false; stop(); start(); } });
+  new IntersectionObserver(entries => {
+    visible = entries.some(e => e.isIntersecting);
+    visible ? start() : stop();
+  }, { rootMargin: '40px 0px' }).observe(desk);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  wide.addEventListener?.('change', () => { stop(); start(); });
+  // Language changes rewrite the row names; keep the monitor caption in step.
+  new MutationObserver(() => select(active)).observe(rows[0], { subtree: true, characterData: true, childList: true });
+})();
