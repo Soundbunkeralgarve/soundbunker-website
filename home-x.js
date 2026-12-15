@@ -97,3 +97,35 @@
     });
   }
 })();
+
+/* Remote podcast panel: a running session clock and moving voice meters (decorative). */
+(() => {
+  'use strict';
+  const panel = document.querySelector('.x-pod-session');
+  if (!panel) return;
+  const clock = panel.querySelector('[data-x-pod-time]');
+  const meters = [...panel.querySelectorAll('.x-pod-meter')].map(m => [...m.children]);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0, t = 0, talker = 0;
+  const pad = n => String(n).padStart(2, '0');
+  function draw() {
+    t += 1;
+    if (t % 18 === 0) talker = Math.floor(Math.random() * meters.length);
+    meters.forEach((bars, i) => {
+      const level = i === talker ? 6 + Math.random() * 8 : Math.random() * 3;
+      bars.forEach((bar, b) => bar.classList.toggle('on', b < level));
+    });
+    if (t % 8 === 0) {
+      const s = 1460 + Math.floor(t / 8);
+      clock.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+    }
+  }
+  function still() { meters.forEach((bars, i) => bars.forEach((bar, b) => bar.classList.toggle('on', b < [9, 3, 2][i]))); clock.textContent = '00:24:20'; }
+  if (reduce.matches) { still(); return; }
+  still();
+  new IntersectionObserver(entries => {
+    const on = entries.some(e => e.isIntersecting);
+    if (on && !timer) timer = setInterval(draw, 125);
+    if (!on) { clearInterval(timer); timer = 0; }
+  }).observe(panel);
+})();
