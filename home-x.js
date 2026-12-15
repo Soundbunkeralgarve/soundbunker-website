@@ -68,7 +68,7 @@
     if (screen) {
       const r = screen.getBoundingClientRect();
       const p = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 1.1), 0), 1);
-      screen.style.transform = `scale(${(0.94 + p * 0.06).toFixed(4)})`;
+      screen.style.transform = `scale(${(0.985 + p * 0.015).toFixed(4)})`;
     }
     if (doorImg) {
       const r = doorImg.parentElement.getBoundingClientRect();
@@ -128,4 +128,42 @@
     if (on && !timer) timer = setInterval(draw, 125);
     if (!on) { clearInterval(timer); timer = 0; }
   }).observe(panel);
+})();
+
+/* Hero glitch bursts and the field-feed reel (plays only while on screen). */
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const frame = document.querySelector('.x-screen-frame');
+  if (frame && !reduce.matches) {
+    const burst = () => {
+      if (!document.hidden) {
+        frame.classList.add('is-glitch');
+        setTimeout(() => frame.classList.remove('is-glitch'), 380);
+        if (Math.random() < .4) setTimeout(() => { frame.classList.add('is-glitch'); setTimeout(() => frame.classList.remove('is-glitch'), 160); }, 520);
+      }
+      setTimeout(burst, 4500 + Math.random() * 4500);
+    };
+    setTimeout(burst, 2600);
+  }
+  const video = document.querySelector('[data-x-reel]');
+  if (!video) return;
+  const cap = document.querySelector('[data-x-reel-cap]');
+  const caps = ['CAM A · On location', 'MIC 01 · Vocal booth', 'CAM B · Studio floor', 'CH 04 · Live take', 'DECK 1 · Event set', 'Console · Mix bay', 'MIC 02 · Podcast'];
+  const saveData = navigator.connection?.saveData === true;
+  let loaded = false, capTimer = 0, i = 0;
+  const load = () => {
+    if (loaded) return; loaded = true;
+    video.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; });
+    video.load();
+  };
+  new IntersectionObserver(entries => {
+    const on = entries.some(e => e.isIntersecting);
+    if (on && !reduce.matches && !saveData) {
+      load(); Promise.resolve(video.play()).catch(() => {});
+      if (cap && !capTimer) capTimer = setInterval(() => { i = (i + 1) % caps.length; cap.textContent = caps[i]; }, 2900);
+    } else {
+      video.pause(); clearInterval(capTimer); capTimer = 0;
+    }
+  }, { rootMargin: '120px 0px' }).observe(video);
 })();
