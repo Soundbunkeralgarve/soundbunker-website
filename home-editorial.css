@@ -81,14 +81,6 @@ body.home-page .service-paths .sp-help p { color:#aaa7b1; font-size:.9375rem; }
 body.home-page .home-plugins { border-color:#ffffff24; background:#141417; box-shadow:none; border-radius:6px; margin-block:0 36px; }
 body.home-page .home-plugins picture { background:#090a09; }
 body.home-page .home-plugins-copy>p:not(.eyebrow) { color:#aaa7b1; }
-body.home-page .home-connect-ad { border:0; border-radius:6px; margin-block:0 0; padding:clamp(30px,5vw,64px); min-height:570px; }
-body.home-page .home-connect-shade { background:linear-gradient(90deg,#0c0b10fa,#0c0b10d4 38%,#0c0b1020 85%); }
-body.home-page .home-connect-status { border:0; border-radius:0; background:none; color:#dcc6eb; padding:0; font-size:.75rem; font-weight:500; letter-spacing:.15em; }
-body.home-page .home-connect-lockup { max-width:310px; margin-bottom:30px; }
-body.home-page .home-connect-lockup>img { mix-blend-mode:screen; }
-body.home-page .home-connect-copy h2 { font-weight:500; }
-body.home-page .home-connect-audience { gap:20px; }
-body.home-page .home-connect-audience li { padding:0; border:0; border-radius:0; background:none; color:#c5bbce; font-size:.8125rem; }
 body.home-page .home-project-card { border:1px solid #ffffff24; border-radius:6px; background:#131416; box-shadow:none; }
 body.home-page .home-project-body { padding:32px; }
 body.home-page .home-project-body>h3 { font-weight:500; font-size:1.2rem!important; color:#e1dde5; }
@@ -161,8 +153,6 @@ body.home-page .ask-studio-dot { background:#c7a6e3; box-shadow:none; }
   body.home-page .sp-screen-main { width:60%; top:25px; left:28%; }
   body.home-page .sp-screen-phone { top:90px; right:8%; }
   body.home-page .sp-feature-digital .sp-group-head { max-width:360px; }
-  body.home-page .home-connect-ad { min-height:540px; }
-  body.home-page .home-connect-shade { background:linear-gradient(90deg,#0c0b10f5,#0c0b10c4 55%,#0c0b1070); }
   body.home-page .home-plugins { margin-top:0; }
   body.home-page .home-book-actions { border-left:0; border-top:1px solid #ffffff25; padding:30px 0 0; }
 }
@@ -198,13 +188,6 @@ body.home-page .ask-studio-dot { background:#c7a6e3; box-shadow:none; }
   body.home-page .service-paths .sp-help { padding:25px 0; gap:22px; }
   body.home-page .home-project-body { padding:26px 23px; }
   body.home-page .home-project-media.home-brand-ad { min-height:190px; max-height:none; aspect-ratio:1.8; }
-  body.home-page .home-connect-ad { padding:30px 25px; min-height:650px; }
-  body.home-page .home-connect-image { opacity:.9; object-position:65% center; }
-  body.home-page .home-connect-shade { background:linear-gradient(180deg,#0c0b10f5,#0c0b10d5 45%,#0c0b1060); }
-  body.home-page .home-connect-lockup { max-width:270px; }
-  body.home-page .home-connect-copy h2 { font-size:2.4rem!important; }
-  body.home-page .home-connect-actions { gap:10px; }
-  body.home-page .home-connect-actions .button { width:100%; }
   body.home-page .remote-visual { height:300px; }
   body.home-page .client-logo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   body.home-page .client-logo-grid>span { font-size:.9375rem!important; }
