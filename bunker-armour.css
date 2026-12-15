@@ -1,0 +1,100 @@
+/* SoundBunker armour layer — shared by every public bunker-theme page.
+   Military, undisclosed-location detailing under purple studio light.
+   Decorative only: no layout changes to checkout, portal or booking forms. */
+body.bunker-theme {
+  --armour-purple:#a97be0;
+  --armour-purple-glow:#9b5de566;
+  --armour-steel:#16161b;
+  --armour-edge:#ffffff1a;
+  --armour-stencil:'Barlow Condensed','DM Sans',sans-serif;
+  background-color:#08080b;
+  background-image:
+    radial-gradient(70vw 50vw at 100% 0%,#6d3fb21f,transparent 60%),
+    radial-gradient(60vw 40vw at 0% 100%,#4b2a8014,transparent 60%),
+    url('/assets/bunker-grain.svg');
+  background-attachment:fixed,fixed,scroll;
+}
+
+/* Header: dark armour plate with a purple LED strip along the bottom edge. */
+body.bunker-theme .site-header.unified-header {
+  background:linear-gradient(180deg,#141418f2,#0b0b0ef2);
+  border-bottom:1px solid #ffffff14;
+  box-shadow:0 1px 0 #a97be040,0 8px 30px -10px #8c55d44d;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+body.bunker-theme .site-header.unified-header :is(.site-nav > a,.navigation-group-toggle,.header-utility) {
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+}
+body.bunker-theme .site-header.unified-header :is(.header-book,.nav-book) {
+  gap:11px;border-radius:2px;color:#ece6f3;
+  background:linear-gradient(160deg,#a97be026,#a97be00a);
+  border:1px solid #a97be08c;
+  box-shadow:inset 0 1px 0 #ffffff10,0 0 24px -6px var(--armour-purple-glow);
+  font:500 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
+}
+body.bunker-theme .site-header.unified-header :is(.header-book,.nav-book)::before {
+  content:'';width:5px;height:5px;flex:0 0 5px;background:#c79cf5;box-shadow:0 0 10px #c79cf5;
+}
+body.bunker-theme .site-header.unified-header :is(.header-book,.nav-book):hover {
+  color:#fff;background:#a97be038;border-color:#c9a4f2;
+}
+@media(max-width:1280px){
+  body.bunker-theme .site-header.unified-header :is(.site-nav > a,.navigation-group-toggle) {
+    font:400 18px/1.35 'DM Sans',sans-serif;letter-spacing:-.01em;text-transform:none;
+  }
+}
+
+/* Eyebrows read as stencilled classification labels with a lit status pip. */
+body.bunker-theme main .eyebrow {
+  display:flex;align-items:center;gap:11px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.18em!important;text-transform:uppercase;
+}
+body.bunker-theme main .eyebrow::before {
+  content:''!important;display:block!important;flex:none;width:7px!important;height:7px!important;margin:0!important;
+  background:var(--armour-purple)!important;box-shadow:0 0 10px var(--armour-purple)!important;border:0!important;
+}
+
+/* Buttons: machined, square-cornered, purple underglow. */
+body.bunker-theme main :is(.button,.rt-button,.shop-button,.connect-button) {
+  border-radius:2px!important;letter-spacing:.02em;
+  transition:background .2s,border-color .2s,box-shadow .25s,color .2s;
+}
+body.bunker-theme main .button:not(.button-outline):hover {
+  box-shadow:inset 0 1px 0 #fff9,0 10px 34px -8px var(--armour-purple-glow)!important;
+}
+body.bunker-theme main .button.button-outline:hover {
+  border-color:#c9a4f2!important;box-shadow:0 0 26px -8px var(--armour-purple-glow)!important;
+}
+
+/* Page heroes close with a hazard strip under purple light. */
+body.bunker-theme main > :is(.detail-hero,.hero,.plugin-hero,.software-hero,.shop-hero,.rt-hero,.tuition-hero,.creative-hero):first-child {
+  border-bottom:7px solid;
+  border-image:repeating-linear-gradient(-45deg,#a97be0 0 12px,#0b0b0e 12px 24px) 7;
+}
+
+/* Cards: steel plates with a lit top edge; purple light pools beneath on hover. */
+body.bunker-theme main :is(.plugin-card,.creative-platform-card,.release-card,.tuition-package-card,.sb-tool-card,.sp-card,.sb-work-image) {
+  border-radius:3px!important;
+  box-shadow:inset 0 1px 0 #ffffff12,0 1px 0 #000;
+  transition:border-color .25s,box-shadow .3s,transform .3s;
+}
+body.bunker-theme main :is(.plugin-card,.creative-platform-card,.release-card,.tuition-package-card,.sb-tool-card,.sp-card):hover {
+  border-color:#a97be080!important;
+  box-shadow:inset 0 1px 0 #ffffff1a,0 24px 50px -24px #8c55d499!important;
+}
+
+/* Redacted text: a solid bar that still exposes its meaning to assistive tech via aria-label. */
+.sb-redact {display:inline-block;min-width:4.2em;height:.95em;vertical-align:-.1em;background:#020203;border:1px solid #ffffff14;box-shadow:inset 0 0 0 1px #000}
+.sb-stamp {display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #a97be08c;color:#d9c4f2;font:600 .62rem/1 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-2deg);box-shadow:0 0 22px -8px var(--armour-purple-glow)}
+
+/* Footer: blast-wall base with hazard edge. */
+body.bunker-theme footer {
+  border-top:6px solid!important;
+  border-image:repeating-linear-gradient(-45deg,#a97be0aa 0 12px,#0b0b0e 12px 24px) 6!important;
+  background:radial-gradient(60% 120% at 50% 0%,#6d3fb21c,transparent 70%),#07070a!important;
+}
+
+@media(prefers-reduced-motion:reduce){
+  body.bunker-theme main :is(.plugin-card,.creative-platform-card,.release-card,.tuition-package-card,.sb-tool-card,.sp-card) {transition:none}
+}
+.sb-sr {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
