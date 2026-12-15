@@ -554,3 +554,7 @@
 .sbx .x-ticker span:nth-child(3n+2){color:transparent;-webkit-text-stroke:1.6px #ffffff;text-shadow:none}
 /* Ticker v3: every word solid white */
 .sbx .x-ticker span,.sbx .x-ticker span:nth-child(3n+2){color:#ffffff;-webkit-text-stroke:0;text-shadow:none}
+
+/* Brand advert calls to action: wrap cleanly at mobile widths. */
+.sbx .x-case-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.sbx .x-case-copy .x-case-no{line-height:1.45}
