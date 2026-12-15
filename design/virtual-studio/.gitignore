@@ -1,0 +1,4 @@
+dist/
+exports/
+.openai/
+__pycache__/
