@@ -9,7 +9,7 @@ body.sb-home.bunker-theme {
 .sb-home *, .sb-home *:before,.sb-home *:after { box-sizing:border-box; }
 .sb-home main { isolation:isolate; }
 .sb-home .wrap { width:var(--wrap);margin-inline:auto; }
-.sb-home main :is(h1,h2,h3,h4) { font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:-.05em;text-wrap:balance; }
+body.sb-home.bunker-theme main :is(h1,h2,h3,h4) { font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:-.05em;text-wrap:balance; }
 .sb-home main h2 { font-size:clamp(2.4rem,4.6vw,4.3rem);line-height:1.07;margin:0 0 24px; }
 .sb-home main h3 { font-size:1.65rem;line-height:1.2; }
 .sb-home main p { margin:0 0 20px; }
