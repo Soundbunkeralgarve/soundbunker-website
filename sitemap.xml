@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.soundbunker.pt/</loc></url>
-  <url><loc>https://www.soundbunker.pt/mixing-mastering.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/one-to-one</loc></url>
-  <url><loc>https://www.soundbunker.pt/production.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/creative-services</loc></url>
-  <url><loc>https://www.soundbunker.pt/plugins.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/shop.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/record-label.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/blog.html</loc></url>
-  <url><loc>https://www.soundbunker.pt/retreats</loc></url>
+  <url><loc>https://www.soundbunker.pt/</loc><lastmod>2026-12-15</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.soundbunker.pt/mixing-mastering.html</loc><lastmod>2026-12-15</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.soundbunker.pt/production.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.soundbunker.pt/one-to-one</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.soundbunker.pt/creative-services</loc><lastmod>2026-12-15</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.soundbunker.pt/connect</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.soundbunker.pt/plugins.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.soundbunker.pt/shop.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.soundbunker.pt/record-label.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.soundbunker.pt/blog.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.soundbunker.pt/retreats</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
 </urlset>
