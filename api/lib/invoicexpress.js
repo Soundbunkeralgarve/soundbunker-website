@@ -187,7 +187,13 @@ export async function sendCrudeCityInvoice(payload) {
   const netUnitPrice = Number((gross / 1.23).toFixed(6));
   const customerName = String(recipient.name || "Crude City customer").trim().slice(0, 100);
   const customerEmail = String(recipient.email || "").trim().toLowerCase().slice(0, 254);
-  const clientCode = String(customerEmail || `crude-city-${orderId}`).slice(0, 100);
+  const tax = payload.business_tax;
+  const fiscalId = tax ? String(tax.value || "").trim().replace(/^PT(?=\d{9}$)/i,"") : "";
+  const iso = String(tax?.country || "").toUpperCase();
+  if (tax && (!fiscalId || fiscalId.length > 50 || !/^[A-Z]{2}$/.test(iso) || !recipient.name)) throw Error("Incomplete business billing information");
+  const country = tax ? new Intl.DisplayNames(["en"],{type:"region"}).of(iso) : "";
+  // Use a distinct billing record so shared emails cannot reuse another company’s details.
+  const clientCode = tax ? `cc-business-${orderId}` : String(customerEmail || `crude-city-${orderId}`).slice(0, 100);
   const itemSummary = items.slice(0, 8).map(item => {
     const name = String(item?.name || "Crude City item").trim().slice(0, 120);
     const quantity = Math.max(1, Math.min(100, Number(item?.quantity || 1)));
@@ -209,6 +215,7 @@ export async function sendCrudeCityInvoice(payload) {
       client: {
         name: customerName,
         code: clientCode,
+        ...(tax ? { fiscal_id: fiscalId, country } : {}),
         ...(customerEmail ? { email: customerEmail } : {}),
         ...(recipient.address1 ? { address: [recipient.address1, recipient.address2].filter(Boolean).join(", ").slice(0, 255) } : {}),
         ...(recipient.city ? { city: String(recipient.city).slice(0, 100) } : {}),
