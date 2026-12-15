@@ -25,7 +25,7 @@ body.bunker-theme .button.button-outline {
 }
 body.bunker-theme .button.button-outline:hover { background:#5c3a6e33;border-color:#c8a9db; }
 body.bunker-theme .site-header .navigation-panel { background:linear-gradient(135deg,#24202a,#15121b);border-color:#b99ccc44;border-radius:6px;box-shadow:0 25px 70px #0008,inset 0 1px 0 #fff1; }
-body.bunker-theme .navigation-section-title { display:block;padding:13px 12px 10px;color:#cbb6d7;font:500 .75rem/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em; }
+body.bunker-theme .navigation-section-title { display:block;padding:13px 12px 10px;color:#cbb6d7;font:500 .875rem/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em; }
 body.bunker-theme .site-header .navigation-panel a { border-radius:3px; }
 body.bunker-theme .site-header .navigation-panel a:hover { background:#d2a4f014; }
 body.bunker-theme .site-header .menu-toggle { background:#ffffff04;border-color:#baa0cc55;border-radius:4px; }
