@@ -97,7 +97,7 @@
     service.value = link.dataset.enquireService; applyServicePreset();
   }));
   service.addEventListener('change', applyServicePreset);
-  const linkedServices = new Map([['connect', 'SoundBunker Connect session'], ['private', 'Private recording & production']]);
+  const linkedServices = new Map([['connect', 'SoundBunker Connect session'], ['private', 'Private recording & production'], ['podcast', 'Podcast recording & production'], ['digital', 'Website & app design']]);
   const linkedService = linkedServices.get(new URLSearchParams(location.search).get('service'));
   if (linkedService) { service.value = linkedService; applyServicePreset(); }
   form.addEventListener('input', clearFeedback);
