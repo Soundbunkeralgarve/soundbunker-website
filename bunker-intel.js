@@ -11,7 +11,9 @@
   const names = targets.map(t => t.querySelector('.sb-tgt-name')?.textContent || '');
   const order = [0, 2, 4, 3, 1, 5, 6, 7, 9, 8, 10, 11];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let step = 0, timer = 0, visible = false;
+  const button = document.querySelector('[data-x-map-toggle]');
+  let step = 0, timer = 0, visible = false, manual = null, finish = 0;
+  if (button) button.hidden = false;
 
   function tick() {
     const i = order[step % order.length];
@@ -23,7 +25,7 @@
     screen.classList.remove('is-locked');
     step++;
     if (step % order.length === 0) {
-      setTimeout(() => {
+      finish = setTimeout(() => {
         msg.textContent = 'Sector confirmed: Golden Triangle';
         verdict.textContent = 'Exact location: undisclosed';
         verdict.classList.add('is-final');
@@ -32,14 +34,16 @@
     }
   }
   function run() {
-    if (timer || reduce.matches || !visible) return;
+    if (timer || manual === false || (reduce.matches && manual !== true) || !visible || document.hidden) return;
     svg.unpauseAnimations?.();
     screen.classList.add('is-live');
     tick();
     timer = setInterval(tick, 3300);
+    if (button) button.textContent = 'Pause location scan';
   }
   function stop() {
-    clearInterval(timer); timer = 0;
+    clearInterval(timer); timer = 0; clearTimeout(finish);
+    if (button) button.textContent = 'Play location scan';
     svg.pauseAnimations?.();
     screen.classList.remove('is-live');
   }
@@ -52,11 +56,17 @@
   }
   svg.pauseAnimations?.();
   if (reduce.matches) still();
+  if (button) {
+    button.textContent = 'Play location scan';
+    button.addEventListener('click', () => { if (timer) { manual = false; stop(); } else { manual = true; visible = true; run(); } });
+  }
   reduce.addEventListener?.('change', () => (reduce.matches ? still() : run()));
-  new IntersectionObserver(entries => {
-    visible = entries.some(e => e.isIntersecting);
-    visible && !document.hidden ? run() : stop();
-  }, { rootMargin: '60px 0px' }).observe(screen);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      visible = entries.some(e => e.isIntersecting);
+      visible && !document.hidden ? run() : stop();
+    }, { rootMargin: '60px 0px' }).observe(screen);
+  } else { visible = true; run(); }
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : visible && run()));
 })();
 

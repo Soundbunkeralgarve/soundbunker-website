@@ -85,7 +85,7 @@
 
   // Soft reveals for headings and blocks below the fold.
   if (!reduce.matches && 'IntersectionObserver' in window) {
-    const targets = document.querySelectorAll('.x-head, .x-row, .x-case, .x-steps li, .x-award-row figure, .x-door-copy, .sb-intel-copy, .sb-intel-screen, .x-contact .wrap > *');
+    const targets = document.querySelectorAll('.x-head, .x-row, .x-case, .x-steps li, .x-award-row figure, .x-door-copy, .x-contact .wrap > *');
     const io = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
     }), { rootMargin: '0px 0px -8% 0px' });
@@ -156,18 +156,40 @@
   }, { rootMargin: '120px 0px' }).observe(video);
 })();
 
-/* Coastal drone loop: loads and plays only on screen. */
+/* Coastal drone loop: muted inline playback, with a manual fallback for iOS. */
 (() => {
   'use strict';
   const v = document.querySelector('[data-x-coast]');
-  if (!v) return;
+  const button = document.querySelector('[data-x-coast-toggle]');
+  if (!v || !button) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let loaded = false;
-  new IntersectionObserver(entries => {
-    const on = entries.some(e => e.isIntersecting);
-    if (on && !reduce.matches && navigator.connection?.saveData !== true) {
-      if (!loaded) { loaded = true; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.load(); }
-      Promise.resolve(v.play()).catch(() => {});
-    } else v.pause();
-  }, { rootMargin: '120px 0px' }).observe(v);
+  let loaded = false, visible = false, preference = null;
+  v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  button.hidden = false;
+  function label() { button.textContent = v.paused ? 'Play drone footage' : 'Pause drone footage'; }
+  function play() {
+    if (!loaded) {
+      loaded = true;
+      v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; });
+      v.load();
+    }
+    Promise.resolve(v.play()).catch(label);
+  }
+  function sync() {
+    if (visible && !document.hidden && (preference === true || (preference === null && !reduce.matches && navigator.connection?.saveData !== true))) play();
+    else v.pause();
+  }
+  button.addEventListener('click', () => {
+    if (v.paused) { preference = true; play(); }
+    else { preference = false; v.pause(); }
+  });
+  v.addEventListener('playing', label);
+  v.addEventListener('pause', label);
+  v.addEventListener('error', label);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); sync(); }, {threshold: .05}).observe(v);
+  } else { visible = true; sync(); }
+  document.addEventListener('visibilitychange', sync);
+  reduce.addEventListener?.('change', sync);
+  label();
 })();

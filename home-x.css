@@ -618,3 +618,12 @@
 .sbx .x-tool-media{margin-bottom:10px;aspect-ratio:16/9}
 .sbx .x-tool-no{display:none}
 }
+
+/* Location and process visual refresh. */
+.sbx .x-coast-media{background:#0b0a14 url('/assets/home-x/coast-poster.webp') 78% center/cover no-repeat}
+.sbx .x-play-control{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;margin:12px 0 0 8px;border:1px solid #c9a5ef80;border-radius:4px;background:#0d0b14cf;color:#f5eefe;font:inherit;font-size:.86rem;cursor:pointer;vertical-align:middle}
+.sbx .x-play-control[hidden]{display:none!important}.sbx .x-play-control:focus-visible{outline:2px solid #c9a5ef;outline-offset:3px}
+.sbx .x-step-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--x-line2);border-radius:8px;margin:0 0 19px}
+@media(max-width:700px){.sbx .x-play-control{margin:12px 0 0}.sbx .x-steps li{padding-block:20px}.sbx .x-step-photo{aspect-ratio:2/1}}
+
+.sbx .x-map-control-row{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:-10px}.sbx .x-map-control-row .x-play-control{margin:0}
