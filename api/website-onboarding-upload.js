@@ -20,7 +20,7 @@ export default async function handler(req,res){
   if(action==='start'){
    let filename,cat=String(req.headers['x-file-category']||''),size=Number(req.headers['x-file-size']);try{filename=validateFile(decodeURIComponent(String(req.headers['x-file-name']||'')),cat,size);}catch(e){return json(res,{error:e.message},400);}
    if(chunk.length===0||chunk.length>size)return json(res,{error:'Invalid first chunk'},400);
-   await secure(p.dropbox_path);const id=randomUUID(),stored=id+'-'+filename;
+   await secure(p.dropbox_path+'/'+categories[cat]);const id=randomUUID(),stored=id+'-'+filename;
    const {data:record,error}=await db.from('sb_digital_uploads').insert({id,project_id:p.id,user_id:uid,category:cat,original_name:filename,stored_name:stored,expected_size:size}).select('*').single();
    if(error)return json(res,{error:'Project upload limit reached or uploads unavailable.'},409); activeId=id;
    const result=await uploadClientFile({path:p.dropbox_path+'/'+categories[cat]+'/'+stored,chunk,sessionId:'',offset:0,finish:false});

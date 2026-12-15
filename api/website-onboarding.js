@@ -11,6 +11,7 @@ async function privateFolder(path){
  if(data.links?.length||data.has_more)throw Error('Dropbox has an existing sharing link. Admin review required.');
 }
 async function folder(path){try{await callDropbox('/files/create_folder_v2',{path,autorename:false});}catch(e){if(!String(e.message).includes('path/conflict/folder'))throw e;}}
+async function ensurePath(path){let cursor='';for(const segment of path.split('/').filter(Boolean)){cursor+='/'+segment;await folder(cursor);}}
 async function readFiles(admin,id){const {data,error}=await admin.from('sb_digital_uploads').select('id,category,original_name,stored_name,expected_size,completed_at').eq('project_id',id).eq('state','complete').order('completed_at',{ascending:false});if(error)throw error;return (data||[]).map(cleanUpload);}
 async function claim(ctx){
  const {error}=await ctx.admin.from('sb_digital_projects').update({owner_user_id:ctx.user.id,claimed_at:new Date().toISOString()}).eq('invite_email',normalEmail(ctx.user.email)).is('owner_user_id',null).is('claimed_at',null);
@@ -43,7 +44,7 @@ export default async function handler(req,res){
    if(p.status==='closed'||p.status==='approved')return json(res,{error:'Reopen the project first.'},409);
    const path=projectPath(p.id);if(body.confirmFolder!==path)return json(res,{error:'Confirm the exact private folder path first.'},400);
    try{
-    await folder(digitalRoot());await privateFolder(digitalRoot());await folder(path);await privateFolder(path);
+    await ensurePath(digitalRoot());await privateFolder(digitalRoot());await folder(path);await privateFolder(path);
     for(const dir of Object.values(categories))await folder(path+'/'+dir);
    }catch(e){console.error('Digital Dropbox activation:',e.message);return json(res,{error:'Private Dropbox folder could not be verified. No upload access enabled. Review the Dropbox root and sharing settings.'},502);}
    const {data,error}=await db.from('sb_digital_projects').update({dropbox_path:path,uploads_enabled:true,updated_at:new Date().toISOString()}).eq('id',p.id).select('*').single();
