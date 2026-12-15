@@ -38,7 +38,7 @@
       <p class="plugin-tagline">${esc(copy.tagline || p.tagline)}</p>
       ${copy.description ? `<p>${esc(copy.description)}</p>` : ''}
       ${copy.best_for ? `<p class="plugin-best"><b>Best for:</b> ${esc(copy.best_for)}</p>` : ''}
-      ${p.free ? '<p><a href="#armoury-effects">See all 11 effects ↓</a></p>' : ''}
+      ${p.free ? '<p><a href="#armoury-effects">See all 11 effects</a></p>' : ''}
       ${names.length ? `<p class="plugin-includes">${esc(names.join(' · '))}</p>` : ''}
       <p class="plugin-price">${p.free ? 'Free' : p.for_sale ? price(p.price_cents) : 'Coming soon'}<span>${p.for_sale ? ` · ${p.seats} computers${p.free ? '' : ' · VAT included'}` : ''}</span></p>
       ${saved}
@@ -48,7 +48,7 @@
         ${p.free && p.for_sale ? `<button type="button" class="plugin-buy" data-claim="${esc(p.id)}">Get it free</button>` : ''}
         ${!p.free && p.for_sale ? `<button type="button" class="plugin-buy" data-buy="${esc(p.id)}"${p.pick ? ' disabled' : ''}>${p.pick ? `Choose ${esc(p.pick)}` : 'Buy licence'}</button>` : ''}
       </div>
-      ${isBundle || p.free || !p.for_sale ? '' : '<p class="plugin-trial"><a href="#try-free">Try it free for 14 days ↓</a></p>'}
+      ${isBundle || p.free || !p.for_sale ? '' : '<p class="plugin-trial"><a href="#try-free">Try it free for 14 days</a></p>'}
     </article>`;
   }
 
@@ -75,7 +75,7 @@
         <a class="plugin-buy" href="client.html?next=${encodeURIComponent('/plugins#try-free')}">Sign in or create a free account</a></div>`;
       return;
     }
-    const link = (url, label) => url ? `<a class="plugin-download" href="${esc(url)}" rel="noopener">${label} ↓</a>` : '';
+    const link = (url, label) => url ? `<a class="plugin-download" href="${esc(url)}" rel="noopener">${label}</a>` : '';
     $('#tryList').innerHTML = (await r.json()).links.map((p) => `<div class="plugin-download-row"><strong>${esc(p.bundle ? `Everything (${p.name} installer)` : p.name)}</strong>${link(p.mac_download, 'macOS')}${link(p.windows_download, 'Windows')}</div>`).join('');
     if (location.hash === '#try-free') $('#try-free').scrollIntoView({ block: 'start' });
   }
