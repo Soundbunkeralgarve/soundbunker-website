@@ -535,3 +535,7 @@
 .sbx .x-tool-ic{position:absolute;top:calc(clamp(16px,1.6vw,22px) + 12px);left:calc(clamp(26px,2.8vw,40px) - clamp(10px,1.2vw,16px) + 12px);z-index:2;width:38px;height:38px;padding:8px;margin:0;border-radius:10px;background:#0a0a0cd0;backdrop-filter:blur(8px);border:1px solid var(--x-line2)}
 .sbx .x-tool-no{z-index:2;top:calc(clamp(16px,1.6vw,22px) + 22px);right:calc(clamp(22px,2.4vw,34px) - 4px);padding:6px 8px;border-radius:6px;background:#0a0a0cd0;color:#cfc7d9}
 @media(max-width:640px){.sbx .x-coast-media video{object-position:78% 50%}}
+/* Hero: no glitch; a little darker */
+.sbx .x-glitch{display:none}
+.sbx .x-screen-frame .hero-media img,.sbx .x-screen-frame video{filter:brightness(.68) contrast(1.18) saturate(.85)}
+.sbx .x-screen-frame .hero-media:after{opacity:.65}

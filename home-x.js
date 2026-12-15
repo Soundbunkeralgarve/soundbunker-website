@@ -130,22 +130,10 @@
   }).observe(panel);
 })();
 
-/* Hero glitch bursts and the field-feed reel (plays only while on screen). */
+/* Field-feed reel (plays only while on screen). */
 (() => {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const frame = document.querySelector('.x-screen-frame');
-  if (frame && !reduce.matches) {
-    const burst = () => {
-      if (!document.hidden) {
-        frame.classList.add('is-glitch');
-        setTimeout(() => frame.classList.remove('is-glitch'), 380);
-        if (Math.random() < .4) setTimeout(() => { frame.classList.add('is-glitch'); setTimeout(() => frame.classList.remove('is-glitch'), 160); }, 520);
-      }
-      setTimeout(burst, 4500 + Math.random() * 4500);
-    };
-    setTimeout(burst, 2600);
-  }
   const video = document.querySelector('[data-x-reel]');
   if (!video) return;
   const cap = document.querySelector('[data-x-reel-cap]');
