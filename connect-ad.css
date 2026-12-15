@@ -147,6 +147,8 @@
 /* Keep both tools full width in the new homepage software section. */
 .sb-home .sb-tools-grid { grid-template-columns:minmax(0,1fr); }
 .sb-home .sb-tools-grid .connect-ad { width:100%; min-width:0; }
+.sb-home .sb-tools-grid .sb-tool-image { aspect-ratio:3; }
+.sb-home .sb-tools-grid .sb-tool-image img { object-fit:contain; }
 @media (min-width:861px) {
   .sb-home .sb-tools-grid .sb-tool-card { flex-direction:row; align-items:center; }
   .sb-home .sb-tools-grid .sb-tool-image { width:52%; align-self:stretch; aspect-ratio:auto; border:0; }
