@@ -91,7 +91,7 @@
       <div class="plugin-upgrade-options">
         <div class="plugin-upgrade-best"><span class="plugin-badge">Best offer</span>
           <h3>${esc(best.name)} · ${price(best.price_cents)}</h3>
-          <p>All ${best.includes.length} SoundBunker plug-ins, ${esc(p.name)} included${separately(best) > best.price_cents ? `: ${price(separately(best))} bought one by one, you save ${price(separately(best) - best.price_cents)}` : ''}.</p>
+          <p>The full SoundBunker collection, ${esc(p.name)} included${separately(best) > best.price_cents ? `: ${price(separately(best))} bought one by one, you save ${price(separately(best) - best.price_cents)}` : ''}.</p>
           <button type="button" class="plugin-buy" data-buy="${esc(best.id)}">Get ${esc(best.name)} · ${price(best.price_cents)}</button></div>
         <div><h3>${esc(p.name)} · ${price(p.price_cents)}</h3>
           <p>Just this one${freeProduct() ? `, with ${esc(freeProduct().name)} free` : ''}.${pack ? ` Or <a href="#${esc(pack.id)}">any ${pack.pick} for ${price(pack.price_cents)}</a>.` : ''}</p>
