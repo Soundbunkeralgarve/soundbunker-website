@@ -20,12 +20,14 @@
     msg.textContent = `Scanning TGT-${String(i + 1).padStart(2, '0')} · ${names[i]}`;
     verdict.textContent = 'Signal: negative';
     verdict.classList.remove('is-final');
+    screen.classList.remove('is-locked');
     step++;
     if (step % order.length === 0) {
       setTimeout(() => {
-        msg.textContent = `${order.length} sites checked`;
-        verdict.textContent = 'Location: undisclosed';
+        msg.textContent = 'Sector confirmed: Golden Triangle';
+        verdict.textContent = 'Exact location: undisclosed';
         verdict.classList.add('is-final');
+        screen.classList.add('is-locked');
       }, 1600);
     }
   }
@@ -43,9 +45,10 @@
   }
   function still() {
     stop();
-    msg.textContent = `${order.length} sites checked`;
-    verdict.textContent = 'Location: undisclosed';
+    msg.textContent = 'Sector confirmed: Golden Triangle';
+    verdict.textContent = 'Exact location: undisclosed';
     verdict.classList.add('is-final');
+    screen.classList.add('is-locked');
   }
   svg.pauseAnimations?.();
   if (reduce.matches) still();
