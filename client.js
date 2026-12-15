@@ -83,7 +83,7 @@ function pluginCheckoutReturn(value) {
 const bookingReturns = ["/one-to-one#start","/one-to-one#book-session","/production.html#booking","/photography.html#book","/mixing-mastering.html#book"];
 
 function safeAccountReturn(next){
- if (bookingReturns.includes(next)) return next;
+ if (bookingReturns.includes(next) || next === '/website-onboarding.html') return next;
  if(['/redeem','/organiser','/client#my-tickets','/plugins#try-free','/client#plugin-affiliates'].includes(next))return next;
  if(/^\/event-scanner\?(?:invite=[a-f0-9]{64}|eventId=[a-f0-9-]{36})$/i.test(String(next||'')))return next;
  return pluginCheckoutReturn(next);
@@ -158,6 +158,8 @@ async function forgot() {
 }
 
 async function enterPortal(session) {
+  // New digital clients can enter their private project directly after email verification.
+  if (new URLSearchParams(location.search).get('next') === '/website-onboarding.html' && session.user.email_confirmed_at) { location.replace('/website-onboarding.html'); return; }
   show('#authPanel', false);
   show('#portalPanel', true);
   const profile = await refreshProfile(session, true);
