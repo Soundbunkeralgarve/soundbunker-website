@@ -1,0 +1,249 @@
+{
+  "days": [
+    {
+      "day": "Monday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "After Dark",
+          "genre": "Deep techno & dub techno",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Deep Frequencies",
+          "genre": "Downtempo & deep house",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "Underground Rotation",
+          "genre": "New underground releases",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "The Listening Room",
+          "genre": "Independent artists & demos",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Low Pressure",
+          "genre": "UK bass & garage",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Night Bus",
+          "genre": "Breakbeat & electro",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Café Curto",
+          "genre": "Balearic house & broken beat",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "Drum Tools",
+          "genre": "Percussive house & minimal",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Atlantic Connections",
+          "genre": "Portuguese electronic artists",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Under the Arches",
+          "genre": "Jungle & drum and bass",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Red Eye",
+          "genre": "Dubstep & halftime",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "First Light",
+          "genre": "Ambient & organic house",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "The Dub Plate",
+          "genre": "Dub & bass music",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Open Channels",
+          "genre": "Studio collaborations & remixes",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Warehouse Hours",
+          "genre": "Acid house & techno",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Thursday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Subterranean",
+          "genre": "Dark garage & breaks",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Coast Road",
+          "genre": "Downtempo & nu disco",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "The White Label",
+          "genre": "Promos & underground house",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Behind the Mix",
+          "genre": "Production cuts & artist stories",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Two Step",
+          "genre": "UK garage & speed garage",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Friday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Last Train",
+          "genre": "Techno & hardgroove",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Friday Frequencies",
+          "genre": "Soulful house & disco",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "Fresh Press",
+          "genre": "New releases & independent labels",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Soundcheck",
+          "genre": "Guest selectors & warm-up sets",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Peak Time",
+          "genre": "Tech house & progressive house",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Saturday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Small Hours",
+          "genre": "Neurofunk & drum and bass",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Mercado",
+          "genre": "Afro house & percussive grooves",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "Back Catalogue",
+          "genre": "Classic house & jungle",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Bunker Sessions",
+          "genre": "Guest DJ mixes & studio sessions",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "The Lock In",
+          "genre": "Club techno & rave",
+          "host": "Kit"
+        }
+      ]
+    },
+    {
+      "day": "Sunday",
+      "shows": [
+        {
+          "hour": 0,
+          "title": "Still Here",
+          "genre": "Liquid drum and bass & jungle",
+          "host": "Kit"
+        },
+        {
+          "hour": 6,
+          "title": "Slow Release",
+          "genre": "Ambient & downtempo",
+          "host": "Nova"
+        },
+        {
+          "hour": 10,
+          "title": "Sunday Service",
+          "genre": "Soulful house & broken beat",
+          "host": "Kit"
+        },
+        {
+          "hour": 16,
+          "title": "Golden Hour",
+          "genre": "Sunset mixes & melodic house",
+          "host": "Nova"
+        },
+        {
+          "hour": 20,
+          "title": "Lights Down",
+          "genre": "Deep progressive & electronica",
+          "host": "Kit"
+        }
+      ]
+    }
+  ]
+}

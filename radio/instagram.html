@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Instagram Live rehearsal · SoundBunker FM</title>
+<style>@font-face{font-family:B;src:url(/radio/barlow.woff)}*{box-sizing:border-box}body{max-width:740px;margin:0 auto;background:#101012;color:#f5f4ed;font:17px/1.5 system-ui;padding:28px 22px 80px}a{color:#c1fa63}h1{font:clamp(44px,9vw,76px)/.95 B;text-transform:uppercase;margin:30px 0 20px}p,small{color:#bfbdc6}strong{display:block;color:white}label{cursor:pointer;display:flex;align-items:start;gap:14px;padding:20px 2px;border-top:1px solid #39363d;color:#bbb9be}input{margin-top:5px;width:20px;height:20px;flex-shrink:0;accent-color:#c1fa63}nav{display:flex;justify-content:space-between;font-size:14px}button{background:#c1fa63;color:#122010;border:0;border-radius:20px;font:inherit;font-weight:650;padding:7px 17px;cursor:pointer}output{color:#c1fa63}footer{display:flex;justify-content:space-between;align-items:center;margin-top:24px}label:has(:checked) strong{color:#c1fa63}</style></head>
+<body><nav><a href="/radio-studio.html">← Studio desk</a><a href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram ↗</a></nav>
+<h1>Instagram Live<br>rehearsal</h1>
+<p>Keep the radio encoder connected. These checks stay in this tab. The camera, sound and broadcast controls are in OBS and Instagram.</p>
+<form>
+<label><input type="checkbox"><span><strong>Confirm the account and material</strong>Check Live video in the public profile’s Create menu. Use Practice if available. Use a studio performance cleared for live video. Keep private screens out of shot.</span></label>
+<label><input type="checkbox"><span><strong>Set the portrait frame</strong>Use a separate OBS profile and scene collection. Set 720 × 1280 at 30 fps. Make one scene for the presenter and another for the decks. Preview both before switching.</span></label>
+<label><input type="checkbox"><span><strong>Route a clean stereo mix</strong>Take a separate feed from the programme bus. Disable camera mic and desktop capture. Check lip sync and both channels with a local recording.</span></label>
+<label><input type="checkbox"><span><strong>Load the presenter titles</strong>Start the local graphics desk from the Instagram folder. Add http://127.0.0.1:8786/overlay as a 720 × 1280 browser source above the camera and test Show and Hide.</span></label>
+<label><input type="checkbox"><span><strong>Check the Instagram preview</strong>Enter the session URL and key directly in OBS. Start the OBS feed. Check the preview and audience in Live Producer before choosing Go live. Keep the key off screen.</span></label>
+<label><input type="checkbox"><span><strong>End the rehearsal</strong>End the session in Instagram first, then stop streaming in OBS. Verify the radio on a separate device with headphones.</span></label>
+<footer><output aria-live="polite"></output><button type="reset">Reset checks</button></footer></form>
+<script>const f=document.querySelector('form');function count(){f.querySelector('output').textContent=f.querySelectorAll(':checked').length+' of 6 checked'}f.onchange=count;f.onreset=()=>setTimeout(count);count()</script></body></html>

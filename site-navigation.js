@@ -53,6 +53,14 @@
  if(!shopLink&&merchLink){shopLink=document.createElement('a');shopLink.href='/pro-audio.html';shopLink.dataset.navLabel='equipmentShop';merchLink.before(shopLink);}
  if(shopLink){shopLink.classList.add('nav-equipment-shop');shopLink.textContent='Shop';}
  if(merchLink){merchLink.dataset.navLabel='merchShop';merchLink.textContent='Merch';}
+ // A dedicated player tab keeps listening alive while the multi-page site navigates.
+ const panel=nav.querySelector('#services-submenu [data-nav-label="soundStudio"]')?.parentElement || nav.querySelector('#more-submenu');
+ if(panel && !nav.querySelector('[data-station-link]')){
+  const radio=document.createElement('a');
+  radio.href='/radio/';radio.target='_blank';radio.rel='noopener';
+  radio.dataset.stationLink='';radio.textContent='SoundBunker FM ↗';
+  panel.append(radio);
+ }
  const labelNodes = [...header.querySelectorAll('[data-nav-label]')].map(node => [node, node.textContent]);
  function localise() {
   const language = document.documentElement.lang.slice(0, 2);

@@ -1,0 +1,43 @@
+{
+  "enabled": false,
+  "messagingEnabled": true,
+  "streams": {
+    "hq": "https://radio.soundbunker.pt/listen/soundbunker_radio/hq.mp3",
+    "mobile": "https://radio.soundbunker.pt/listen/soundbunker_radio/mobile.mp3"
+  },
+  "nowPlayingUrl": "https://radio.soundbunker.pt/api/nowplaying/soundbunker_radio",
+  "shows": [
+    {
+      "hour": 0,
+      "title": "After Dark",
+      "genre": "Techno, breaks & drum and bass",
+      "host": "Kit"
+    },
+    {
+      "hour": 6,
+      "title": "Deep Frequencies",
+      "genre": "Deep house & downtempo",
+      "host": "Nova"
+    },
+    {
+      "hour": 10,
+      "title": "Underground Rotation",
+      "genre": "Independent releases & promos",
+      "host": "Kit"
+    },
+    {
+      "hour": 16,
+      "title": "Bunker Sessions",
+      "genre": "Guest mixes & studio sets",
+      "host": "Nova"
+    },
+    {
+      "hour": 20,
+      "title": "Peak Time",
+      "genre": "Tech house & progressive",
+      "host": "Kit"
+    }
+  ],
+  "studioStart": null,
+  "daysOff": 0
+}

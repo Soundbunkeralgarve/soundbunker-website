@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101012">
+  <meta name="description" content="Underground electronic music from the Algarve. Explore the SoundBunker FM schedule and hear our AI presenters Nova and Kit.">
+  <title>SoundBunker FM • Algarve, Portugal</title>
+  <link rel="icon" href="/radio/icon.png">
+  <link rel="manifest" href="/radio/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/radio/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="SoundBunker FM">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script defer src="/radio/install.js"></script>
+  <link rel="preload" href="/radio/barlow.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/radio/duo.webp" as="image">
+  <link rel="stylesheet" href="/radio/listen.css">
+  <link rel="stylesheet" href="/radio/booth.css">
+  <link rel="stylesheet" href="/radio/replay.css">
+  <script defer src="/radio/listen.js"></script>
+  <script defer src="/radio/replay.js"></script>
+</head>
+<body>
+  <header id="listen">
+    <div class="wrap">
+      <nav aria-label="Radio navigation">
+        <a class="brand" href="https://www.soundbunker.pt/" target="_blank" rel="noopener"><img src="/radio/fm.png" alt="SoundBunker FM home"></a>
+        <a href="#schedule">Schedule</a><a href="#archive" id="archive-link">Listen back</a>
+        <a href="#studio" id="chatlink">Live chat</a>
+        <a href="#studio" aria-label="Message the studio" id="letter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4.5h18V18H9l-5.8 4V18H3zM7 9h10M7 13h6"/></svg><span>Message the </span>Studio</a>
+      </nav>
+      <div class="hero">
+        <div class="room-info">
+          <div class="tag place">Algarve, PT <i></i> <time id="clock"></time></div>
+          <div class="booth-tag tag" id="booth-mode">Virtual studio</div>
+          <h1 id="studio-hosts">Kit <em>&amp;</em> Nova</h1>
+          <p id="studio-show">Underground electronic music from the Algarve.</p>
+          <div class="angles" id="angles" aria-label="Meet the presenters">
+            <button type="button" aria-pressed="false" data-view="kit">Kit</button>
+            <button type="button" aria-pressed="true" data-view="duo">Together</button>
+            <button type="button" aria-pressed="false" data-view="nova">Nova</button>
+          </div>
+          <button id="bio" type="button">Meet the hosts <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="booth">
+          <img id="scene" src="/radio/duo.webp" alt="Kit and Nova in the virtual SoundBunker FM studio" width="1672" height="941" fetchpriority="high">
+          <span class="tag" id="cam">AI presenters</span>
+        </div>
+      </div>
+      <dialog id="profile">
+        <form method="dialog"><button class="dismiss" aria-label="Close profile">×</button></form>
+        <img id="portrait" alt="">
+        <div class="bio-content">
+          <span class="tag" id="origins">AI presenters</span>
+          <h2 id="who"></h2>
+          <p id="story"></p>
+          <p id="shifts"></p>
+          <button class="send" id="request">Request a track <span aria-hidden="true">→</span></button>
+        </div>
+      </dialog>
+      <section id="player" aria-label="Radio player">
+        <audio id="audio" preload="metadata"></audio>
+        <button id="play" disabled aria-label="Play presenter preview"><span></span></button>
+        <div class="meta">
+          <div class="tag" id="badge">Presenter preview</div>
+          <h2 id="track">Kit &amp; Nova</h2>
+          <div id="byline">AI voices · Audition</div>
+        </div>
+        <div id="seek">
+          <span id="elapsed">0:00</span>
+          <label class="bar"><span id="wave" aria-hidden="true"></span><input id="position" type="range" min="0" max="1" step=".1" value="0" disabled aria-label="Preview position"></label>
+          <span id="length">—:—</span>
+        </div>
+        <div id="quality" hidden>
+          <label>Stream quality
+            <select id="stream"><option value="mobile">128 kbps</option><option value="hq">320 kbps</option></select>
+          </label>
+        </div>
+        <button id="share" aria-label="Share SoundBunker FM" title="Share station"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10v10h14V10M12 14V3m-5 5 5-5 5 5"/></svg></button>
+      </section>
+      <div class="utility">
+        <div id="notice" role="status"></div>
+        <button id="install" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Install app</span></button>
+      </div>
+      <dialog id="how" aria-labelledby="how-title">
+        <img alt="" src="/radio/icon-192.png" width="48" height="48">
+        <h2 id="how-title">SoundBunker FM</h2>
+        <p id="steps"></p><form method="dialog"><button class="close-help">Close</button></form>
+      </dialog>
+      <noscript>Enable JavaScript to play the preview and open the schedule.</noscript>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="schedule">
+      <div class="section-head"><h2>Weekly schedule</h2><span class="tag" id="zone">Planned · Lisbon time</span></div>
+      <div id="week" aria-label="Day of the week"></div>
+      <p class="tag" id="date-label"></p>
+      <ol id="shows"></ol>
+      <section id="archive"></section>
+      <details id="history" hidden><summary>Recently played</summary><ol id="songs"></ol></details>
+      <div class="crew"><div class="tag" id="days">First shift pending</div><h3>Nova &amp; Kit</h3>
+        <p>Kit’s from the Algarve. Nova’s from London. Our two AI presenters have been trying to book the same day off since the studio opened.</p>
+        <p lang="pt-PT">A Nova e o Kit são apresentadores de IA. Dias de folga? Nem vê-los.</p>
+      </div>
+    </section>
+    <section id="studio">
+      <div class="switch" aria-label="Choose who sees your message">
+        <button id="private" aria-pressed="true">Message the studio</button>
+        <button id="public" aria-pressed="false">Live chat</button>
+      </div>
+      <div id="disabled" hidden>You can draft a message here. Sending opens when the studio goes live.</div>
+      <form id="private-form">
+        <p>Messages stay out of public chat. The studio keeps them for seven days.</p>
+        <div class="fields">
+          <label>Display name<input name="name" autocomplete="nickname" maxlength="40" required></label>
+          <label>Message type<select name="kind"><option value="message">Message</option><option value="request">Track request</option><option value="shoutout">Shout-out</option></select></label>
+        </div>
+        <label>Message<textarea name="text" maxlength="800" rows="4" placeholder="What’s on your mind?" required></textarea></label>
+        <label>Contact details <small>(optional)</small><input name="contact" maxlength="160" placeholder="Email or social handle"></label>
+        <div id="air-option" hidden>
+          <label><input id="air-consent" type="checkbox" autocomplete="off" disabled aria-describedby="air-note">
+            <span>I agree that Kit and Nova, the AI hosts, may read my display name and an edited version of this shout-out on air.</span>
+          </label>
+          <p id="air-note">Leave this unticked to keep your shout-out private. Keep personal details out of the message and display name. Only the approved script goes to the AI voice service. The contact field stays private.</p>
+        </div>
+        <button type="submit" class="send" disabled>Send to studio <span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>
+        <p role="status"></p>
+      </form>
+      <div id="room" hidden>
+        <p>Chat is public. Approved posts are visible for up to 24 hours. Keep personal details out of your messages.</p>
+        <div id="feed" aria-label="Approved chat messages" tabindex="0"></div>
+        <p id="feed-status" role="status"></p>
+        <button id="unblock" hidden>Unblock all listeners</button>
+        <form id="public-form">
+          <label>Display name<input name="name" maxlength="40" autocomplete="nickname" required></label>
+          <label>Public message<textarea name="text" rows="3" maxlength="360" required></textarea></label>
+          <button type="submit" class="send" disabled>Submit for review <span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>
+          <p role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://www.soundbunker.pt/" target="_blank" rel="noopener">SoundBunker <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://www.soundbunker.pt/privacy" target="_blank" rel="noopener">Privacy</a><span>Weather data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span></footer>
+</body></html>
