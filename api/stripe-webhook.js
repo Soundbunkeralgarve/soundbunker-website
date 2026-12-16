@@ -1,4 +1,5 @@
 import { linkTuitionBooking } from './lib/tuition.js';
+import { fulfilGearCheckout } from './lib/gear-orders.js';
 import { fulfillShopCheckout } from './lib/printful-shop.js';
 import { fulfilPluginCheckout, revokeForPayment, reversePluginAffiliatePayment } from './lib/plugin-licences.js';
 import { fulfillEventCheckout } from './lib/events.js';
@@ -63,6 +64,10 @@ export default async function handler(request, response) {
     if (metadata.purchase_type === "plugin_licence") {
       const result = await fulfilPluginCheckout(checkout);
       return json(response, { received: true, plugin_licence: result.status });
+    }
+    if (metadata.purchase_type === "pro_audio") {
+      const result = await fulfilGearCheckout(checkout);
+      return json(response, { received: true, pro_audio: result.status });
     }
     if (metadata.purchase_type === "merchandise") {
       await sendSoundBunkerShopInvoice(checkout);

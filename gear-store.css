@@ -1,0 +1,42 @@
+.gs{padding-block:clamp(48px,7vw,96px)}
+.gs .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gs-head{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end;margin-bottom:28px}
+.gs-head h2{font-size:clamp(34px,5vw,64px);letter-spacing:-.04em;margin:10px 0 0;line-height:1}
+.gs-head p{margin:0;color:#b9b6c2;line-height:1.6}
+.gs-thanks{border:1px solid #6fd39a66;background:#0f2a1d;color:#d6f5e3;border-radius:12px;padding:16px 18px;margin-bottom:20px}
+.gs-controls{display:grid;grid-template-columns:1fr 220px 200px;gap:10px}
+.gs-controls input,.gs-controls select,.gs-field select,.gs-field input{width:100%;background:#121016;border:1px solid #ffffff24;color:#fff;border-radius:10px;padding:13px 14px;font:inherit}
+.gs-controls input:focus,.gs-controls select:focus,.gs-field :focus{outline:2px solid #a97be0;outline-offset:1px}
+.gs-cats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.gs-cats button{background:#141218;border:1px solid #ffffff22;color:#ddd;border-radius:999px;padding:8px 14px;font:500 13px/1 inherit;cursor:pointer}
+.gs-cats button[aria-pressed=true]{background:#a97be0;border-color:#a97be0;color:#0b0b0e}
+.gs-count{color:#8f8b99;font-size:13px;margin:8px 0 14px}
+.gs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gs-card{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,#16131c,#0d0c10);border:1px solid #ffffff1a;border-radius:14px;padding:18px;min-height:190px;transition:border-color .2s,transform .2s}
+.gs-card:hover{border-color:#a97be088;transform:translateY(-2px)}
+.gs-brand{font:600 11px/1.2 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#c9a6f5}
+.gs-card h3{font-size:15px;line-height:1.35;margin:0;color:#fff;font-weight:600}
+.gs-cat{font-size:12px;color:#8f8b99}
+.gs-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gs-foot strong{font-size:18px;color:#fff}
+.gs-add{background:#fff;color:#0b0b0e;border:0;border-radius:999px;padding:9px 13px;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.gs-add:hover{background:#c9a6f5}
+.gs-more{text-align:center;margin:22px 0}
+.gs-bag-btn{position:fixed;right:18px;bottom:88px;z-index:60;background:#a97be0;color:#0b0b0e;border:0;border-radius:999px;padding:13px 18px;font:700 14px/1 inherit;box-shadow:0 10px 30px -10px #a97be0;cursor:pointer}
+.gs-bag-btn b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;border-radius:999px;background:#0b0b0e;color:#fff;font-size:12px}
+.gs-pulse{animation:gsp .5s}@keyframes gsp{50%{transform:scale(1.12)}}
+.gs-bag{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);z-index:70;background:#0e0c12;border-left:1px solid #ffffff22;box-shadow:-30px 0 60px #000a;overflow:auto}
+.gs-bag[hidden]{display:none}
+.gs-bag-in{padding:22px;display:flex;flex-direction:column;gap:14px}
+.gs-bag-top{display:flex;justify-content:space-between;align-items:center}.gs-bag-top h3{margin:0}
+.gs-bag-top button{background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+.gs-line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.gs-qty{display:inline-flex;align-items:center;gap:6px}.gs-qty button{width:26px;height:26px;border-radius:50%;border:1px solid #ffffff33;background:none;color:#fff;cursor:pointer}
+.gs-empty{color:#8f8b99}
+.gs-field{display:grid;gap:6px;font-size:13px;color:#b9b6c2}
+.gs-sum{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:4px 0}.gs-sum dd{margin:0;text-align:right}.gs-total{font-weight:700;color:#fff;font-size:17px}
+.gs-pay{width:100%;justify-content:center}.gs-pay:disabled{opacity:.5;cursor:not-allowed}
+.gs-err{color:#ff9a9a;font-size:13px;margin:0}.gs-small{color:#8f8b99;font-size:12px;margin:0}
+@media(max-width:1100px){.gs-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.gs-head,.gs-controls{grid-template-columns:1fr}.gs-grid{grid-template-columns:1fr 1fr}.gs-card{padding:14px;min-height:170px}.gs-foot{flex-direction:column;align-items:flex-start}}
+@media(max-width:420px){.gs-grid{grid-template-columns:1fr}}
