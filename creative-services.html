@@ -106,7 +106,12 @@
   const packageName = new Map([['essential','Essential (€475 + IVA)'],['professional','Professional (€795 + IVA)'],['restaurant','Restaurant Pro (€1,295 + IVA)'],['commerce','Business & Commerce (from €2,495 + IVA)']]).get(new URLSearchParams(location.search).get('package'));
   if (linkedService === 'Website & app design' && packageName && !form.elements.brief.value) form.elements.brief.value = 'I’m interested in the ' + packageName + ' website package.\n\n';
   if (linkedService === 'Website & app design' && new URLSearchParams(location.search).get('review')==='1' && !form.elements.brief.value) form.elements.brief.value='I would like an initial review of my current website.\nWebsite URL: \nMain goals: ';
-  if (['Pro Audio & Studio equipment','DJ, PA & Lighting equipment'].includes(linkedService) && !form.elements.brief.value) form.elements.brief.value='Please advise on a tailored equipment package.\nIntended use: \nExisting equipment: \nBudget range: \nDelivery location: ';
+  if (['Pro Audio & Studio equipment','DJ, PA & Lighting equipment'].includes(linkedService) && !form.elements.brief.value) {
+    const params=new URLSearchParams(location.search);
+    const gear=new Map([["microphones","Studio microphones"],["interfaces","Audio interfaces"],["monitors","Studio monitors"],["headphones","Studio headphones"],["midi","MIDI controllers & synths"],["outboard","Outboard & processors"],["controllers","DJ controllers & decks"],["mixers","DJ mixers"],["pa","PA speakers & subwoofers"],["lighting","Stage & DJ lighting"],["accessories","Cables & accessories"],["podcast","Podcast & recording kits"]]).get(params.get('gear'));
+    const equipment=(params.get('equipment')||'').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,160).trim();
+    form.elements.brief.value=(gear?'I’m interested in the upcoming '+gear+' range.':equipment?'Please advise on sourcing: '+equipment:'Please advise on a tailored equipment package.')+'\nIntended use: \nExisting equipment: \nBudget range: \nDelivery location: ';
+  }
   if (linkedService === 'SoundBunker partner & creator network' && !form.elements.brief.value) form.elements.brief.value='I would like to introduce myself to the SoundBunker partner network.\nSpecialism / services: \nLocation and coverage: \nPortfolio or website: \nExperience and relevant credits: \nAvailability and typical rates: \n';
   form.addEventListener('input', clearFeedback);
   form.addEventListener('submit', async event => {

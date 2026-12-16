@@ -25,29 +25,33 @@
  window.addEventListener('resize',()=>{const next=isCompact();if(next!==compact){compact=next;setOpen(false);}});
  // Keep the navigation labels consistent with the existing page translator.
  const labels = {
-  en: { commerce: 'Merch & e-commerce', privateEnquiry: 'Enquire privately', invitation: 'Request an invitation', connect: 'Connect sessions' },
+  en: { equipmentShop: 'Equipment', commerce: 'Merch & e-commerce', privateEnquiry: 'Enquire privately', invitation: 'Request an invitation', connect: 'Connect sessions' },
   pt: {
-   privateEnquiry: 'Contactar em privado', invitation: 'Pedir um convite', connect: 'Sessões Connect',
+   equipmentShop: 'Equipamento', privateEnquiry: 'Contactar em privado', invitation: 'Pedir um convite', connect: 'Sessões Connect',
    soundStudio: 'Som e música', creativeStudio: 'Criativo e digital',
    services: 'Serviços', digital: 'Design de websites e apps', platforms: 'Plataformas de merchandising e bilheteira', commerce: 'Merchandising e e-commerce', ourPlatforms: 'As nossas marcas', mixing: 'Mistura e masterização online', tuition: 'Aprender e Produzir', production: 'Produção musical', remixes: 'Remixes',
    podcasts: 'Podcasts e gravação no local', jingles: 'Jingles de rádio e identidade sonora', events: 'Filmagem de eventos e DJ', bunker: 'Sessões privadas', retreats: 'Retiros', shop: 'Loja', plugins: 'Software e plug-ins', more: 'Mais', label: 'Editora', journal: 'Diário do estúdio',
    redeem: 'Usar um vale', contact: 'Contacto', client: 'Área de cliente', order: 'Encomendar online', enquire: 'Iniciar um projeto', online: 'Serviços online',
   },
   fr: {
-   privateEnquiry: 'Demande privée', invitation: 'Demander une invitation', connect: 'Sessions Connect',
+   equipmentShop: 'Matériel', privateEnquiry: 'Demande privée', invitation: 'Demander une invitation', connect: 'Sessions Connect',
    soundStudio: 'Son et musique', creativeStudio: 'Création et digital',
    services: 'Services', digital: 'Création de sites et d’applications', platforms: 'Plateformes de merchandising et billetterie', commerce: 'Merchandising et e-commerce', ourPlatforms: 'Nos marques', mixing: 'Mixage et mastering en ligne', tuition: 'Apprendre et Produire', production: 'Production musicale', remixes: 'Remixes',
    podcasts: 'Podcasts et enregistrement sur place', jingles: 'Jingles radio et identité sonore', events: 'Captation événementielle et DJ', bunker: 'Séances privées', retreats: 'Séjours', shop: 'Boutique', plugins: 'Logiciels et plug-ins', more: 'Plus', label: 'Label', journal: 'Journal du studio',
    redeem: 'Utiliser un bon', contact: 'Contact', client: 'Espace client', order: 'Commander en ligne', enquire: 'Démarrer un projet', online: 'Services en ligne',
   },
   de: {
-   privateEnquiry: 'Diskret anfragen', invitation: 'Einladung anfragen', connect: 'Connect-Sessions',
+   equipmentShop: 'Equipment', privateEnquiry: 'Diskret anfragen', invitation: 'Einladung anfragen', connect: 'Connect-Sessions',
    soundStudio: 'Sound und Musik', creativeStudio: 'Kreativ und Digital',
    services: 'Leistungen', digital: 'Web- und Appdesign', platforms: 'Merch- und Ticketing-Plattformen', commerce: 'Merch & E-Commerce', ourPlatforms: 'Unsere Marken', mixing: 'Online-Mixing und Mastering', tuition: 'Lernen und Produzieren', production: 'Musikproduktion', remixes: 'Remixe',
    podcasts: 'Podcasts und Aufnahmen vor Ort', jingles: 'Radio-Jingles und Audiobranding', events: 'Eventfilm und DJ-Service', bunker: 'Private Sessions', retreats: 'Retreats', shop: 'Shop', plugins: 'Software und Plug-ins', more: 'Mehr', label: 'Plattenlabel', journal: 'Studio-Blog',
    redeem: 'Gutschein einlösen', contact: 'Kontakt', client: 'Kundenbereich', order: 'Online bestellen', enquire: 'Projekt starten', online: 'Online-Angebote',
   },
  };
+ const shopLink=nav.querySelector('a[data-nav-label="shop"]');
+ if(shopLink&&!nav.querySelector('a[data-nav-label="equipmentShop"]')){
+  const equipment=document.createElement('a');equipment.href='/pro-audio.html';equipment.dataset.navLabel='equipmentShop';equipment.textContent='Equipment';shopLink.before(equipment);
+ }
  const labelNodes = [...header.querySelectorAll('[data-nav-label]')].map(node => [node, node.textContent]);
  function localise() {
   const language = document.documentElement.lang.slice(0, 2);

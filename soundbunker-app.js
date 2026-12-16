@@ -28,7 +28,7 @@
     '/digital-services': '/creative-services?service=digital#enquire',
     '/digital-demos': '/creative-services?service=digital#enquire',
     '/hub': '/creative-services#enquire',
-    '/pro-audio': '/pro-audio.html#ranges',
+    '/pro-audio': '/creative-services?service=pro-audio#enquire',
     '/retreats': '#join'
   };
   const services = new Set(['/creative-services','/mixing-mastering','/production','/one-to-one','/connect','/digital-services','/digital-demos','/plugins','/retreats','/record-label','/shop','/hub','/pro-audio']);
