@@ -675,3 +675,17 @@
 /* Coast drone on phones: taller, copy at the bottom so the cliffs show */
 @media(max-width:640px){.sbx .x-coast{min-height:92svh!important;align-items:flex-end!important;padding-bottom:56px}.sbx .x-coast-media video{object-position:74% 50%!important}.sbx .x-coast-shade{background:linear-gradient(0deg,#0a0a0cf2 0%,#0a0a0caa 38%,transparent 62%),linear-gradient(180deg,var(--x-bg),transparent 14%)!important}.sbx .x-coast-copy h2{font-size:clamp(2.6rem,12vw,3.4rem)}}
 .sbx .x-contact-grid{grid-template-columns:1fr!important;gap:28px}.sbx .x-contact-grid .x-lead{max-width:40rem}.sbx .x-contact-links{justify-content:flex-start!important}
+/* Awards near the top: compact */
+.sbx .x-awards-top{padding-block:clamp(56px,7vw,96px)}
+.sbx .x-awards-top .x-award-row{margin-bottom:24px}
+.sbx .x-awards-top .x-award-row img{width:min(150px,100%)}
+/* Studio archive rail */
+.sbx .x-archive{margin-top:clamp(56px,7vw,96px)}
+.sbx .x-archive-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 30px;margin-bottom:24px}
+.sbx .x-archive-head .x-kicker{width:100%;margin-bottom:0}
+.sbx .x-archive-head h3{font-family:var(--x-cond);font-weight:700;text-transform:uppercase;font-size:clamp(2rem,3.6vw,3.2rem);line-height:.95}
+.sbx .x-archive-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(180px,19vw,260px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#a97be055 transparent}
+.sbx .x-archive-rail figure{position:relative;margin:0;scroll-snap-align:start;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--x-line2)}
+.sbx .x-archive-rail img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transition:transform .6s}
+.sbx .x-archive-rail figure:hover img{transform:scale(1.05)}
+.sbx .x-archive-rail figcaption{position:absolute;left:10px;bottom:10px;padding:6px 9px;border-radius:6px;background:#0a0a0cc8;font:500 10.5px/1 var(--x-mono);letter-spacing:.14em;color:#e9e2f1}
