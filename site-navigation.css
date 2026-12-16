@@ -73,3 +73,8 @@ html.navigation-open{overflow:hidden}
 .site-header.unified-header .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .site-header.unified-header .nav-external span[aria-hidden]{font-size:.85em;opacity:.7}
 .site-header.unified-header,.site-header.unified-header *{box-sizing:border-box}
+
+/* Keep the actual equipment shop an explicit primary navigation destination. */
+.site-header.unified-header .site-nav>a.nav-equipment-shop{color:#ead3ff;font-weight:800;text-decoration:none}
+.site-header.unified-header .site-nav>a.nav-equipment-shop:hover{color:#fff}
+@media(min-width:1101px){.site-header.unified-header .site-nav>a.nav-equipment-shop{border:1px solid #855ca5;border-radius:5px;min-height:36px;padding:7px 13px;background:#39244d}}

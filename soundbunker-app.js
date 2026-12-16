@@ -7,18 +7,19 @@
   if (!pages.has(path) || document.querySelector('.sb-app-nav')) return;
 
   const labels = {
-    en: ['Home', 'Services', 'Book', 'Account'],
-    pt: ['Início', 'Serviços', 'Reservar', 'Conta'],
-    fr: ['Accueil', 'Services', 'Réserver', 'Compte'],
-    de: ['Start', 'Services', 'Buchen', 'Konto']
+    en: ['Home', 'Services', 'Shop', 'Book', 'Account'],
+    pt: ['Início', 'Serviços', 'Loja', 'Reservar', 'Conta'],
+    fr: ['Accueil', 'Services', 'Boutique', 'Réserver', 'Compte'],
+    de: ['Start', 'Services', 'Shop', 'Buchen', 'Konto']
   };
   const symbols = [
     '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    '<path d="M5 8h14l1.5 13h-17L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
     '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-11 5 2 2 4-4"/>',
     '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
   ];
-  // Keep the four destinations and labels consistent; booking stays relevant to the current service.
+  // Keep the five destinations and labels consistent; booking stays relevant to the current service.
   const booking = {
     '/mixing-mastering': '#book',
     '/production': '#booking',
@@ -32,9 +33,10 @@
     '/retreats': '#join'
   };
   const services = new Set(['/creative-services','/mixing-mastering','/production','/one-to-one','/connect','/digital-services','/digital-demos','/plugins','/retreats','/record-label','/shop','/hub','/pro-audio']);
-  const links = ['/', '/creative-services', booking[path] || '/#book', '/client'];
+  const links = ['/', '/creative-services', '/pro-audio.html', booking[path] || '/#book', '/client'];
   const nav = document.createElement('nav');
-  nav.className = 'sb-app-nav';
+  nav.className = 'sb-app-nav sb-app-nav-five';
+  nav.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
   nav.setAttribute('aria-label', 'SoundBunker quick navigation');
   links.forEach((href, index) => {
     const link = document.createElement('a');
@@ -47,9 +49,9 @@
   function refresh() {
     const language = document.documentElement.lang.slice(0, 2);
     const text = labels[language] || labels.en;
-    let active = path === '/client' || path === '/community' || path === '/redeem' ? 3 : services.has(path) ? 1 : (path === '/' || path === '/index') ? 0 : -1;
-    if ((path === '/' || path === '/index') && location.hash === '#book') active = 2;
-    if (booking[path]?.startsWith('#') && location.hash === booking[path]) active = 2;
+    let active = path === '/client' || path === '/community' || path === '/redeem' ? 4 : ['/pro-audio','/shop'].includes(path) ? 2 : services.has(path) ? 1 : (path === '/' || path === '/index') ? 0 : -1;
+    if ((path === '/' || path === '/index') && location.hash === '#book') active = 3;
+    if (booking[path]?.startsWith('#') && location.hash === booking[path]) active = 3;
     [...nav.children].forEach((link, index) => {
       link.querySelector('span').textContent = text[index];
       if (index === active) link.setAttribute('aria-current', 'page');
