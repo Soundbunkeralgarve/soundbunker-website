@@ -43,7 +43,7 @@ function header(page, { languages, basket }) {
 <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
 <nav aria-label="Main navigation" class="site-nav" id="site-nav">
 <div class="nav-services navigation-group"><button class="navigation-group-toggle" type="button" aria-controls="services-submenu" aria-expanded="false"><span data-nav-label="services">Services</span>${chevron}</button><div class="navigation-panel" id="services-submenu"><div class="navigation-section">${services.map(menuLink).join('')}</div><div class="navigation-section">${creativeServices.map(menuLink).join('')}</div></div></div>
-${menuLink(['/plugins', 'plugins', 'Software &amp; plug-ins'])}${menuLink(['/retreats', 'retreats', 'Retreats'])}${menuLink(['/shop.html', 'shop', 'Shop'])}${menuLink(['/#platforms', 'ourPlatforms', 'Our brands'])}
+${menuLink(['/plugins', 'plugins', 'Software &amp; plug-ins'])}${menuLink(['/shop.html', 'shop', 'Shop'])}${menuLink(['/#platforms', 'ourPlatforms', 'Our brands'])}
 <div class="nav-more navigation-group"><button class="navigation-group-toggle" type="button" aria-controls="more-submenu" aria-expanded="false"><span data-nav-label="more">More</span>${chevron}</button><div class="navigation-panel" id="more-submenu">${more.map(menuLink).join('')}</div></div>
 ${languageGroup}
 <div class="nav-mobile-actions"><a class="nav-client" href="/client" data-nav-label="client">Client area</a></div>

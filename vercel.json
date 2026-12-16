@@ -1,6 +1,21 @@
 {
   "redirects": [
     {
+      "source": "/retreats{.html}?{/}?",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/:page(photography){.html}?{/}?",
       "destination": "/creative-services#location",
       "permanent": true
@@ -91,11 +106,6 @@
       "permanent": false
     },
     {
-      "source": "/about",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/rules",
       "destination": "/terms.html",
       "permanent": true
@@ -162,6 +172,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
     {
       "source": "/connect",
       "destination": "/connect.html"
