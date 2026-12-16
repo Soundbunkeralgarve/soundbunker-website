@@ -52,3 +52,4 @@
 .gs-tiles{grid-template-columns:repeat(4,1fr)}@media(max-width:1100px){.gs-tiles{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.gs-tiles{grid-template-columns:1fr 1fr}}
 .gs-bundle{border-color:#a97be066;background:radial-gradient(120% 120% at 100% 0,#a97be033,transparent 60%),#16131c}.gs-save{font:600 12px/1.3 Inter,sans-serif;color:#7fe0a6}
 .gs-link{color:inherit;text-decoration:none}.gs-link:hover{text-decoration:underline;text-decoration-color:#a97be0}
+.gs-upsell{margin-top:6px;background:none;border:1px dashed #a97be088;color:#c9a6f5;border-radius:10px;padding:8px 10px;font:500 12px/1.3 Inter,sans-serif;cursor:pointer;text-align:left}.gs-upsell:hover{background:#a97be01a}

@@ -10,6 +10,7 @@ export const DELIVERY = {
   ES: { cents: 2142, label: 'Delivery to Spain · DPD', min: 3, max: 4 }
 };
 const MAX_LINES = 10, MAX_QTY = 5;
+export const isService = id => String(id).startsWith('SVC-');
 const site = () => (process.env.SITE_URL || 'https://www.soundbunker.pt').replace(/\/$/, '');
 const studio = () => process.env.GEAR_ORDER_EMAIL || process.env.BOOKING_NOTIFICATION_EMAIL || 'bookings@soundbunker.pt';
 const euro = cents => `€${(cents / 100).toFixed(2)}`;
@@ -31,10 +32,11 @@ export function priceBasket(input) {
 }
 
 export async function createGearCheckout({ items, country, email }) {
-  const rate = DELIVERY[String(country || '').toUpperCase()];
-  if (!rate) throw Object.assign(Error('We currently deliver the Pro Audio range to Portugal and Spain.'), { user: true });
-  const cc = String(country).toUpperCase();
   const lines = priceBasket(items);
+  const servicesOnly = lines.every(l => isService(l.id));
+  const rate = DELIVERY[String(country || '').toUpperCase()] || (servicesOnly ? DELIVERY.PT : null);
+  if (!rate) throw Object.assign(Error('We currently deliver the Pro Audio range to Portugal and Spain.'), { user: true });
+  const cc = DELIVERY[String(country || '').toUpperCase()] ? String(country).toUpperCase() : 'PT';
   const body = new URLSearchParams({
     mode: 'payment', locale: 'auto',
     success_url: `${site()}/pro-audio.html?order=thanks&ref={CHECKOUT_SESSION_ID}#store`,
@@ -57,6 +59,7 @@ export async function createGearCheckout({ items, country, email }) {
     'payment_intent_data[description]': 'SoundBunker Pro Audio order',
     'custom_text[submit][message]': 'Prices include VAT. We confirm availability within one working day; if an item is unavailable you get a full refund for it.'
   });
+  if (servicesOnly) { for (const k of [...body.keys()]) if (k.startsWith('shipping_')) body.delete(k); }
   if (email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) body.set('customer_email', String(email).slice(0, 200));
   lines.forEach((l, i) => {
     body.set(`line_items[${i}][quantity]`, String(l.qty));
@@ -86,7 +89,7 @@ export async function fulfilGearCheckout(checkout) {
   const items = itemsOf(checkout), ship = shippingOf(checkout), cust = checkout.customer_details || {};
   const ref = checkout.id.slice(-10).toUpperCase(), test = checkout.livemode !== true;
   const total = euro(checkout.amount_total || 0);
-  const lines = items.map(i => i.parts.length ? `• ${i.qty} × ${i.name} (bundle) — ${euro(i.cents * i.qty)}. Add these to your Huss cart:\n${i.parts.map(p => `    - ${p.qty} × ${p.name} (Huss item ${p.id})\n      ${HUSS(p.id)}`).join('\n')}` : `• ${i.qty} × ${i.name} (Huss item ${i.id}) — ${euro(i.cents * i.qty)}\n  ${HUSS(i.id)}`).join('\n');
+  const lines = items.map(i => isService(i.id) ? `• ${i.qty} × ${i.name} — ${euro(i.cents * i.qty)}\n  SOUNDBUNKER SERVICE (not Huss): email the customer to book a time.` : i.parts.length ? `• ${i.qty} × ${i.name} (bundle) — ${euro(i.cents * i.qty)}. Add these to your Huss cart:\n${i.parts.map(p => `    - ${p.qty} × ${p.name} (Huss item ${p.id})\n      ${HUSS(p.id)}`).join('\n')}` : `• ${i.qty} × ${i.name} (Huss item ${i.id}) — ${euro(i.cents * i.qty)}\n  ${HUSS(i.id)}`).join('\n');
   const address = [ship.name, ship.line1, ship.line2, `${ship.postcode} ${ship.city}`, ship.country].filter(Boolean).join('\n');
   await sendTransactionalEmail({
     to: studio(), key: `gear-studio-${checkout.id}`,

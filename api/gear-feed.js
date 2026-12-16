@@ -15,7 +15,7 @@ function items(all) {
   return Object.keys(GEAR).map(sku => {
     const [cents] = GEAR[sku]; const [brand = 'SoundBunker', cat = '', gtin = '', img = ''] = INFO[sku] || [];
     return { sku, cents, brand, cat, gtin, image: img ? `${SITE}${img}` : '', title: productTitle(sku), desc: productDescription(sku), url: productUrl(sku), bundle: !!BUNDLES[sku] };
-  }).filter(i => all || i.image);
+  }).filter(i => !i.sku.startsWith('SVC-') && (all || i.image));
 }
 
 export default function handler(req, res) {
