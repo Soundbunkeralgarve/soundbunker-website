@@ -15,7 +15,7 @@
   function card(p) {
     const el = document.createElement('article'); el.className = 'gs-card';
     const b = document.createElement('span'); b.className = 'gs-brand'; b.textContent = p.b;
-    const h = document.createElement('h3'); h.textContent = p.n.replace(new RegExp('^' + p.b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '');
+    const h = document.createElement('h3'); const hl = document.createElement('a'); hl.href = `/gear/${encodeURIComponent(p.id)}`; hl.className = 'gs-link'; h.append(hl); hl.textContent = p.n.replace(new RegExp('^' + p.b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '');
     const c = document.createElement('span'); c.className = 'gs-cat'; c.textContent = p.c;
     const f = document.createElement('div'); f.className = 'gs-foot';
     const pr = document.createElement('strong'); pr.textContent = euro(p.p);
@@ -110,6 +110,7 @@
     const u = new URL(location.href); cat ? u.searchParams.set('cat', cat) : u.searchParams.delete('cat'); history.replaceState(null, '', u);
   }
   const params = new URLSearchParams(location.search);
+  if (params.get('bag') === 'open') setTimeout(() => openBag(true), 400);
   if (params.get('order') === 'thanks') { $('gs-thanks').hidden = false; bag.clear(); save(); }
   fetch('/assets/gear/catalog.json?v=20261216b').then(r => r.json()).then(d => {
     all = d.products;
