@@ -4,7 +4,7 @@
   const grid = $('gs-grid'); if (!grid) return;
   const euro = c => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(c / 100);
   const DELIVERY = { PT: 3213, ES: 2142 };
-  const ORDER = ['Bundles', 'Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Turntables & vinyl', 'Wireless', 'PA speakers', 'Stands & DJ tables', 'Accessories', 'Cables'];
+  const ORDER = ['Bundles', 'Setup services', 'Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Turntables & vinyl', 'Wireless', 'PA speakers', 'Stands & DJ tables', 'Accessories', 'Cables'];
   const FEATURED = ['Neumann', 'Shure', 'Sennheiser', 'Allen & Heath', 'AKG', 'Audio-Technica', 'Beyerdynamic', 'RØDE', 'Rode', 'Yamaha'];
   const PAGE = 48;
   let all = [], view = [], shown = PAGE, cat = '';
@@ -23,6 +23,8 @@
     add.setAttribute('aria-label', `Add ${p.n} to basket`);
     add.onclick = () => { bag.set(p.id, Math.min(5, (bag.get(p.id) || 0) + 1)); save(); add.textContent = 'In basket ✓'; renderBag(); pulse(); };
     f.append(pr, add); el.append(b, h, c, f);
+    if (p.svc) { el.classList.add('gs-bundle'); const n = document.createElement('a'); n.className = 'gs-save'; n.href = '/creative-services?service=studio-build#enquire'; n.textContent = 'Need it installed in the Algarve? Ask for an on-site quote →'; c.after(n); }
+    if (p.was) { const up = document.createElement('button'); up.type = 'button'; up.className = 'gs-upsell'; up.textContent = '+ Add a 1-hour setup session with Lofty (€100)'; up.onclick = () => { bag.set('SVC-SETUP-REMOTE', 1); save(); renderBag(); pulse(); up.textContent = 'Setup session added ✓'; }; el.append(up); }
     if (p.was) { el.classList.add('gs-bundle'); const sv = document.createElement('span'); sv.className = 'gs-save'; sv.textContent = `Save ${euro(p.was - p.p)} vs buying separately · one delivery`; c.after(sv); }
     return el;
   }
@@ -39,7 +41,7 @@
     $('gs-count').textContent = `${view.length.toLocaleString('en')} product${view.length === 1 ? '' : 's'}`;
     $('gs-more').hidden = view.length <= shown;
   }
-  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound', 'Bundles': 'Ready-made kits, one delivery', 'Turntables & vinyl': 'Turntables, cartridges & styli', 'Stands & DJ tables': 'Mic arms, stands & DJ tables', 'Accessories': 'Pop filters, shock mounts, DI boxes', 'Cables': 'XLR, jack & instrument cables' };
+  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound', 'Bundles': 'Ready-made kits, one delivery', 'Setup services': 'Lofty sets up your new gear with you', 'Turntables & vinyl': 'Turntables, cartridges & styli', 'Stands & DJ tables': 'Mic arms, stands & DJ tables', 'Accessories': 'Pop filters, shock mounts, DI boxes', 'Cables': 'XLR, jack & instrument cables' };
   function tiles() {
     const box = $('gs-tiles'); if (!box) return;
     box.replaceChildren(...ORDER.filter(c => all.some(p => p.c === c)).map(c => {
@@ -47,7 +49,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-tile';
       const t = document.createElement('strong'); t.textContent = c === 'DJ' ? 'DJ gear' : c;
       const d = document.createElement('span'); d.textContent = BLURB[c] || '';
-      const m = document.createElement('em'); m.textContent = `${items.length} products · from ${euro(min)}`;
+      const m = document.createElement('em'); m.textContent = `${items.length} product${items.length === 1 ? "" : "s"} · from ${euro(min)}`;
       b.append(t, d, m); b.onclick = () => { setCat(c); $('gs-count').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       return b;
     }));
@@ -74,7 +76,8 @@
       r.append(n, q, pr); return r;
     }).filter(Boolean);
     lines.replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('p'), { className: 'gs-empty', textContent: 'Your basket is empty.' })]));
-    const del = count ? DELIVERY[$('gs-country').value] : 0;
+    const physical = [...bag.keys()].some(id => !String(id).startsWith('SVC-'));
+    const del = count && physical ? DELIVERY[$('gs-country').value] : 0;
     $('gs-sub').textContent = euro(sub); $('gs-del').textContent = euro(del); $('gs-tot').textContent = euro(sub + del);
     $('gs-bag-count').textContent = count; $('gs-pay').disabled = !count;
     save();
@@ -112,7 +115,7 @@
   const params = new URLSearchParams(location.search);
   if (params.get('bag') === 'open') setTimeout(() => openBag(true), 400);
   if (params.get('order') === 'thanks') { $('gs-thanks').hidden = false; bag.clear(); save(); }
-  fetch('/assets/gear/catalog.json?v=20261216b').then(r => r.json()).then(d => {
+  fetch('/assets/gear/catalog.json?v=20261216c').then(r => r.json()).then(d => {
     all = d.products;
     const brands = [...new Set(all.map(p => p.b))].sort((a, b) => a.localeCompare(b));
     $('gs-brand').append(...brands.map(b => new Option(b, b)));
