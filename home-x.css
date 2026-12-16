@@ -655,3 +655,23 @@
 .sbx .x-facts dd{margin:0;font:500 16px/1.5 var(--x-sans);color:#ece7f1}
 @media(max-width:900px){.sbx .x-about-grid,.sbx .x-facts{grid-template-columns:1fr}.sbx .x-timeline{grid-template-columns:1fr}.sbx .x-about-photo{position:relative;top:0}}
 .sbx .x-history{flex-basis:100%;margin:0;font:500 11px/1.6 var(--x-mono);letter-spacing:.12em;text-transform:uppercase;color:#a39dab}.sbx .x-history a{color:var(--x-purple-hi)}
+
+/* ---------- Social links ---------- */
+.sbx .x-social{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-top:26px;padding-bottom:6px;border-top:1px solid var(--x-line)}
+.sbx .x-social-label{font:500 10.5px/1 var(--x-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--x-dim);margin-right:8px}
+.sbx .x-social a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--x-line2);font:500 13.5px/1 var(--x-sans);color:#e3dde9;text-decoration:none;transition:border-color .2s,background .2s}
+.sbx .x-social a:hover{border-color:var(--x-purple);background:#a97be01a}
+.sbx .x-social svg{width:17px;height:17px;fill:none;stroke:var(--x-purple-hi);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- Studio design & build ---------- */
+.sbx .x-studio-build{border-top:1px solid var(--x-line);background:radial-gradient(50% 60% at 85% 40%,#4a238030,transparent 70%),var(--x-bg)}
+.sbx .x-sb-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(40px,6vw,96px);align-items:center}
+.sbx .x-sb-copy h2{font-family:var(--x-cond);font-weight:700;text-transform:uppercase;font-size:clamp(2.8rem,5.6vw,5.4rem);line-height:.9}
+.sbx .x-sb-copy .x-lead{margin:24px 0 28px}
+.sbx .x-studio-build .x-actions{align-items:center;gap:18px 26px}
+.sbx .x-sb-photo{position:relative;margin:0;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--x-line2),0 40px 100px -40px #6b3fb0aa}
+.sbx .x-sb-photo img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover}
+.sbx .x-sb-photo figcaption{position:absolute;left:18px;bottom:16px;z-index:3;padding:8px 12px;border-radius:999px;background:#0a0a0cc0;font:500 10.5px/1 var(--x-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9e2f1}
+@media(max-width:1000px){.sbx .x-sb-grid{grid-template-columns:1fr}.sbx .x-sb-photo{order:-1}}
+/* Coast drone on phones: taller, copy at the bottom so the cliffs show */
+@media(max-width:640px){.sbx .x-coast{min-height:92svh!important;align-items:flex-end!important;padding-bottom:56px}.sbx .x-coast-media video{object-position:74% 50%!important}.sbx .x-coast-shade{background:linear-gradient(0deg,#0a0a0cf2 0%,#0a0a0caa 38%,transparent 62%),linear-gradient(180deg,var(--x-bg),transparent 14%)!important}.sbx .x-coast-copy h2{font-size:clamp(2.6rem,12vw,3.4rem)}}
+.sbx .x-contact-grid{grid-template-columns:1fr!important;gap:28px}.sbx .x-contact-grid .x-lead{max-width:40rem}.sbx .x-contact-links{justify-content:flex-start!important}
