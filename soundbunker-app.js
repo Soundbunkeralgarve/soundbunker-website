@@ -3,7 +3,7 @@
   // Enhance only these known site screens. Checkout, invoices, admin and callback
   // pages keep their existing UI and navigation without an app overlay.
   const path = location.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
-  const pages = new Set(['/', '/index', '/creative-services', '/one-to-one', '/mixing-mastering', '/production', '/plugins', '/retreats', '/record-label', '/blog', '/shop', '/client', '/community', '/redeem', '/terms', '/privacy', '/recon-privacy', '/connect', '/digital-services', '/digital-demos', '/hub', '/pro-audio']);
+  const pages = new Set(['/', '/index', '/creative-services', '/one-to-one', '/mixing-mastering', '/production', '/plugins', '/retreats', '/record-label', '/blog', '/shop', '/client', '/community', '/redeem', '/terms', '/privacy', '/recon-privacy', '/connect', '/digital-services', '/digital-demos', '/hub', '/pro-audio', '/partners', '/weddings-events']);
   if (!pages.has(path) || document.querySelector('.sb-app-nav')) return;
 
   const labels = {
@@ -30,9 +30,10 @@
     '/digital-demos': '/creative-services?service=digital#enquire',
     '/hub': '/creative-services#enquire',
     '/pro-audio': '/creative-services?service=pro-audio#enquire',
+    '/weddings-events': '#event-enquiry',
     '/retreats': '#join'
   };
-  const services = new Set(['/creative-services','/mixing-mastering','/production','/one-to-one','/connect','/digital-services','/digital-demos','/plugins','/retreats','/record-label','/shop','/hub','/pro-audio']);
+  const services = new Set(['/creative-services','/mixing-mastering','/production','/one-to-one','/connect','/digital-services','/digital-demos','/plugins','/retreats','/record-label','/shop','/hub','/pro-audio','/partners','/weddings-events']);
   const links = ['/', '/creative-services', '/pro-audio.html', booking[path] || '/#book', '/client'];
   const nav = document.createElement('nav');
   nav.className = 'sb-app-nav sb-app-nav-five';
