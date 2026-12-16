@@ -704,3 +704,5 @@
 .sbx .x-merch-price{display:block;padding:0 12px 14px;font:500 .8rem/1.4 var(--x-mono);color:var(--x-purple-hi)}
 @media(max-width:1100px){.sbx .x-merch-rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(170px,30vw,240px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#a97be055 transparent}.sbx .x-merch-card{scroll-snap-align:start}}
 @media(max-width:600px){.sbx .x-merch-rail{grid-auto-columns:62vw}}
+
+.sbx .x-merch-img{background:#fff}.sbx .x-merch-img img{object-fit:contain;filter:none}
