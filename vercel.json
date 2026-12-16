@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/retreats{.html}?{/}?",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/about.html",
       "destination": "/about",
       "permanent": true
