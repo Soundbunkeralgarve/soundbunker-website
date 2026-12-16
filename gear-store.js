@@ -4,7 +4,7 @@
   const grid = $('gs-grid'); if (!grid) return;
   const euro = c => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(c / 100);
   const DELIVERY = { PT: 3213, ES: 2142 };
-  const ORDER = ['Bundles', 'Setup services', 'Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Turntables & vinyl', 'Wireless', 'PA speakers', 'Stands & DJ tables', 'Accessories', 'Cables'];
+  const ORDER = ['Bundles', 'Setup services', 'Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Turntables & vinyl', 'Wireless', 'PA speakers', 'Musician accessories', 'Stands & DJ tables', 'Accessories', 'Cables'];
   const FEATURED = ['Neumann', 'Shure', 'Sennheiser', 'Allen & Heath', 'AKG', 'Audio-Technica', 'Beyerdynamic', 'RØDE', 'Rode', 'Yamaha'];
   const PAGE = 48;
   let all = [], view = [], shown = PAGE, cat = '';
@@ -41,7 +41,7 @@
     $('gs-count').textContent = `${view.length.toLocaleString('en')} product${view.length === 1 ? '' : 's'}`;
     $('gs-more').hidden = view.length <= shown;
   }
-  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound', 'Bundles': 'Ready-made kits, one delivery', 'Setup services': 'Lofty sets up your new gear with you', 'Turntables & vinyl': 'Turntables, cartridges & styli', 'Stands & DJ tables': 'Mic arms, stands & DJ tables', 'Accessories': 'Pop filters, shock mounts, DI boxes', 'Cables': 'XLR, jack & instrument cables' };
+  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound', 'Bundles': 'Ready-made kits, one delivery', 'Setup services': 'Lofty sets up your new gear with you', 'Turntables & vinyl': 'Turntables, cartridges & styli', 'Stands & DJ tables': 'Mic arms, stands & DJ tables', 'Accessories': 'Pop filters, shock mounts, DI boxes', 'Cables': 'XLR, jack & instrument cables', 'Musician accessories': 'Guitar & music stands, seats, synth & DJ covers' };
   function tiles() {
     const box = $('gs-tiles'); if (!box) return;
     box.replaceChildren(...ORDER.filter(c => all.some(p => p.c === c)).map(c => {
@@ -115,7 +115,7 @@
   const params = new URLSearchParams(location.search);
   if (params.get('bag') === 'open') setTimeout(() => openBag(true), 400);
   if (params.get('order') === 'thanks') { $('gs-thanks').hidden = false; bag.clear(); save(); }
-  fetch('/assets/gear/catalog.json?v=20261216c').then(r => r.json()).then(d => {
+  fetch('/assets/gear/catalog.json?v=20261216d').then(r => r.json()).then(d => {
     all = d.products;
     const brands = [...new Set(all.map(p => p.b))].sort((a, b) => a.localeCompare(b));
     $('gs-brand').append(...brands.map(b => new Option(b, b)));
