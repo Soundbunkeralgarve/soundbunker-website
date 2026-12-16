@@ -689,3 +689,18 @@
 .sbx .x-archive-rail img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transition:transform .6s}
 .sbx .x-archive-rail figure:hover img{transform:scale(1.05)}
 .sbx .x-archive-rail figcaption{position:absolute;left:10px;bottom:10px;padding:6px 9px;border-radius:6px;background:#0a0a0cc8;font:500 10.5px/1 var(--x-mono);letter-spacing:.14em;color:#e9e2f1}
+
+/* Merch strip (16 Dec) */
+.sbx .x-merch{padding-top:clamp(40px,6vw,80px)}
+.sbx .x-merch-all{display:inline-block;margin-top:12px;color:var(--x-purple-hi);font-weight:600;text-decoration:none}
+.sbx .x-merch-all:hover{text-decoration:underline}
+.sbx .x-merch-rail{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.sbx .x-merch-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:12px;overflow:hidden;background:#0d0b11;box-shadow:0 0 0 1px var(--x-line2);transition:transform .35s,box-shadow .35s}
+.sbx .x-merch-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px #a97be0aa,0 18px 40px -20px #a97be0}
+.sbx .x-merch-img{display:block;aspect-ratio:4/5;overflow:hidden;background:#17121d}
+.sbx .x-merch-img img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.04);transition:transform .6s}
+.sbx .x-merch-card:hover img{transform:scale(1.05)}
+.sbx .x-merch-name{display:block;padding:12px 12px 2px;font-size:.86rem;line-height:1.35;color:#fff}
+.sbx .x-merch-price{display:block;padding:0 12px 14px;font:500 .8rem/1.4 var(--x-mono);color:var(--x-purple-hi)}
+@media(max-width:1100px){.sbx .x-merch-rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(170px,30vw,240px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#a97be055 transparent}.sbx .x-merch-card{scroll-snap-align:start}}
+@media(max-width:600px){.sbx .x-merch-rail{grid-auto-columns:62vw}}
