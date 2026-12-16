@@ -37,9 +37,22 @@
     $('gs-count').textContent = `${view.length.toLocaleString('en')} product${view.length === 1 ? '' : 's'}`;
     $('gs-more').hidden = view.length <= shown;
   }
+  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound' };
+  function tiles() {
+    const box = $('gs-tiles'); if (!box) return;
+    box.replaceChildren(...ORDER.filter(c => all.some(p => p.c === c)).map(c => {
+      const items = all.filter(p => p.c === c), min = Math.min(...items.map(p => p.p));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-tile';
+      const t = document.createElement('strong'); t.textContent = c === 'DJ' ? 'DJ gear' : c;
+      const d = document.createElement('span'); d.textContent = BLURB[c] || '';
+      const m = document.createElement('em'); m.textContent = `${items.length} products · from ${euro(min)}`;
+      b.append(t, d, m); b.onclick = () => { setCat(c); $('gs-count').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      return b;
+    }));
+  }
   function chips() {
     const box = $('gs-cats'); const cats = ['', ...ORDER.filter(c => all.some(p => p.c === c))];
-    box.replaceChildren(...cats.map(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c || 'All'; b.setAttribute('aria-pressed', String(c === cat)); b.onclick = () => { cat = c; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); apply(); }; return b; }));
+    box.replaceChildren(...cats.map(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c || 'All'; b.setAttribute('aria-pressed', String(c === cat)); b.onclick = () => setCat(c); return b; }));
   }
   function renderBag() {
     const lines = $('gs-lines'); let sub = 0, count = 0;
@@ -81,6 +94,19 @@
       location.href = d.url;
     } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'Checkout securely'; }
   };
+  function syncBar() {
+    document.querySelectorAll('.sb-storebar a[href^="/pro-audio.html"]').forEach(a => {
+      const c = new URL(a.href, location.href).searchParams.get('cat') || '';
+      if (a.classList.contains('sb-storebar-title')) return;
+      a.toggleAttribute('aria-current', c === cat); if (c === cat) a.setAttribute('aria-current', 'page');
+    });
+  }
+  function setCat(c) {
+    cat = all.some(p => p.c === c) ? c : '';
+    [...$('gs-cats').children].forEach(x => x.setAttribute('aria-pressed', String((x.textContent === 'All' ? '' : x.textContent) === cat)));
+    apply(); syncBar();
+    const u = new URL(location.href); cat ? u.searchParams.set('cat', cat) : u.searchParams.delete('cat'); history.replaceState(null, '', u);
+  }
   const params = new URLSearchParams(location.search);
   if (params.get('order') === 'thanks') { $('gs-thanks').hidden = false; bag.clear(); save(); }
   fetch('/assets/gear/catalog.json?v=20261216').then(r => r.json()).then(d => {
@@ -88,6 +114,12 @@
     const brands = [...new Set(all.map(p => p.b))].sort((a, b) => a.localeCompare(b));
     $('gs-brand').append(...brands.map(b => new Option(b, b)));
     const q = params.get('q'); if (q) $('gs-q').value = q.slice(0, 80);
-    chips(); apply(); renderBag();
+    const pc = params.get('cat'); if (pc && all.some(p => p.c === pc)) cat = pc;
+    tiles(); chips(); apply(); renderBag(); syncBar();
+    document.querySelectorAll('.sb-storebar a[href^="/pro-audio.html"]').forEach(a => a.addEventListener('click', e => {
+      const u = new URL(a.href, location.href); e.preventDefault();
+      setCat(u.searchParams.get('cat') || '');
+      document.getElementById('store').scrollIntoView({ behavior: 'smooth' });
+    }));
   }).catch(() => { $('gs-count').textContent = 'The store could not load. Please refresh the page.'; });
 })();

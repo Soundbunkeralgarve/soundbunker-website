@@ -1,0 +1,13 @@
+.sb-storebar{position:relative;z-index:40;background:#0d0b11;border-bottom:1px solid #ffffff1c;border-top:1px solid #ffffff10}
+.sb-storebar-in{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,32px);display:flex;align-items:center;gap:18px;min-height:52px}
+.sb-storebar-title{font:600 11px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:#c9a6f5;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.sb-storebar-title:before{content:'';width:6px;height:6px;border-radius:50%;background:#a97be0;box-shadow:0 0 10px #a97be0}
+.sb-storebar-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.sb-storebar-tabs::-webkit-scrollbar{display:none}
+.sb-storebar-tabs a{white-space:nowrap;color:#d8d5df;text-decoration:none;font:500 14px/1 Inter,system-ui,sans-serif;padding:11px 14px;border-radius:999px;transition:background .2s,color .2s}
+.sb-storebar-tabs a:hover{background:#ffffff12;color:#fff}
+.sb-storebar-tabs a[aria-current=page]{background:#fff;color:#0b0b0e;font-weight:600}
+.sb-storebar-tabs a:focus-visible,.sb-storebar-title:focus-visible{outline:2px solid #c9a6f5;outline-offset:2px}
+.sb-storebar-note{color:#8f8b99;font-size:12px;white-space:nowrap}
+@media(max-width:760px){.sb-storebar-in{gap:10px;min-height:48px}.sb-storebar-note{display:none}.sb-storebar-tabs a{padding:9px 12px;font-size:13px}}
+@media(max-width:760px){.sb-storebar-tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
