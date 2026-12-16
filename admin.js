@@ -16,7 +16,7 @@ function tab(name) {
   currentTab=name;
   document.querySelectorAll('.admin-view').forEach(view=>view.hidden=view.id!==`view-${name}`);
   document.querySelectorAll('#adminNav button').forEach(button=>button.classList.toggle('active',button.dataset.tab===name));
-  $('#viewTitle').textContent=({overview:'Overview',clients:'Clients & files',bookings:'Sessions & calendar',codes:'VIP discounts',tuition:'One-to-one production',services:'Service settings',updates:'Client updates',vouchers:'Vouchers'})[name];
+  $('#viewTitle').textContent=({overview:'Overview',clients:'Clients & files',bookings:'Sessions & calendar',codes:'VIP discounts',tuition:'One-to-one production',services:'Service settings',equipment:'Equipment sourcing',updates:'Client updates',vouchers:'Vouchers'})[name];
 }
 async function boot() {
   try {
@@ -29,6 +29,7 @@ async function boot() {
     if(location.hash==='#clients') tab('clients');
     else if(location.hash==='#bookings') tab('bookings');
     else if(location.hash==='#tuition') tab('tuition');
+    else if(location.hash==='#equipment') tab('equipment');
   } catch(err){status(err.message,true);}
 }
 function setPrizeExpiry() {
