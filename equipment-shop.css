@@ -37,3 +37,33 @@
 @media(max-width:900px){.eq-home-promo .eq-home-banner{grid-template-columns:1fr;gap:18px}.eq-home-copy h2{max-width:none}.eq-home-copy p{max-width:none}.eq-home-art{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){.eq-home-promo{padding-block:12px 9px}.eq-home-promo .eq-home-banner{padding:16px;gap:14px}.eq-home-copy h2{font-size:clamp(29px,8vw,36px);margin:7px 0}.eq-home-copy h2 br{display:none}.eq-home-copy p{font-size:12px;margin:0 0 12px}.eq-home-cta{font-size:12px;padding:9px 13px}.eq-home-art{gap:5px}.eq-home-product>span:last-child{min-height:32px;font-size:9px;padding:5px 2px}.eq-home-kicker{font-size:10px}}
 @media(max-width:360px){.eq-home-art{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Pro Audio Store product-led campaign. The homepage contains advertising only. */
+.eq-home-promo .eq-home-banner.eq-campaign-banner{display:flex;align-items:stretch;position:relative;isolation:isolate;min-height:clamp(280px,30vw,420px);padding:0;gap:0;overflow:hidden;background:#0b0910;border-color:#554363}
+.eq-campaign-banner .eq-home-copy{position:relative;z-index:2;flex:0 0 43%;padding:clamp(24px,3.8vw,48px);justify-content:center}
+.eq-campaign-banner .eq-home-copy h2{max-width:9ch;font-size:clamp(36px,4.6vw,65px);line-height:1;letter-spacing:-.043em}
+.eq-campaign-banner .eq-home-copy p{color:#e1d7eb;max-width:30ch}
+.eq-home-campaign-image{position:absolute;inset:0;z-index:0;pointer-events:none}
+.eq-home-campaign-image img{width:100%;height:100%;object-fit:cover;object-position:center right;display:block}
+.eq-home-campaign-image:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#09070df2 0%,#09070d94 27%,#09070d00 55%)}
+.eq-hero-image img{object-position:center right}
+.eq-campaign-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:44px}
+.eq-campaign-card{display:flex;min-width:0;min-height:260px;overflow:hidden;border:1px solid #554363;border-radius:10px;background:#100d16;flex-direction:column}
+.eq-campaign-card-image{aspect-ratio:1.55;overflow:hidden;position:relative}
+.eq-campaign-card-image img{width:100%;height:100%;object-fit:cover;object-position:center 73%;display:block}
+.eq-campaign-card-copy{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.eq-campaign-card h2{font-size:clamp(32px,3vw,46px);line-height:1.04;margin:10px 0}
+.eq-campaign-card p{color:#c6bccf;font-size:14px;line-height:1.5;margin:0 0 18px;max-width:44ch}
+.eq-campaign-card .ds-button{margin-top:auto}
+@media(max-width:680px){
+.eq-home-promo .eq-home-banner.eq-campaign-banner{display:flex;flex-direction:column;min-height:0;padding:0;gap:0}
+.eq-campaign-banner .eq-home-copy{flex:auto;width:100%;padding:20px 20px 18px}
+.eq-campaign-banner .eq-home-copy h2{max-width:none;font-size:clamp(32px,9vw,42px)}
+.eq-campaign-banner .eq-home-copy p{max-width:none}
+.eq-home-campaign-image{position:relative;inset:auto;aspect-ratio:1.9;order:1}
+.eq-home-campaign-image img{object-position:right 60%}
+.eq-home-campaign-image:after{background:linear-gradient(180deg,#0b09104d,transparent 30%)}
+.eq-campaign-grid{grid-template-columns:1fr;gap:14px;padding-bottom:30px}
+.eq-campaign-card-image{aspect-ratio:1.6}
+.eq-campaign-card-copy{padding:20px}
+}
