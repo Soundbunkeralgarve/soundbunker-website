@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { json, parseJson, validEmail } from './lib/http.js';
 import { sendTransactionalEmail } from './lib/notify.js';
 
-const services = new Set(['Website & app design','Pro Audio & Studio equipment','DJ, PA & Lighting equipment','Merchandise & e-commerce','Event ticketing & digital platforms','Custom business systems','Merchandise, e-commerce & dropshipping','Podcast recording & production','Location film & audio','Radio jingles & sonic branding','Event filming & performance recording','DJ services','Private recording & production','Voice-over recording & production','Audiobook & dialogue production','SoundBunker Connect session','Sound design & custom remote sessions','Another creative project']);
+const services = new Set(['Website & app design','Pro Audio & Studio equipment','DJ, PA & Lighting equipment','SoundBunker partner & creator network','Merchandise & e-commerce','Event ticketing & digital platforms','Custom business systems','Merchandise, e-commerce & dropshipping','Podcast recording & production','Location film & audio','Radio jingles & sonic branding','Event filming & performance recording','DJ services','Private recording & production','Voice-over recording & production','Audiobook & dialogue production','SoundBunker Connect session','Sound design & custom remote sessions','Another creative project']);
 const modes = new Set(['Online / remote','On location','Private appointment at SoundBunker','Let’s discuss the best option']);
 const maxBytes = 16384;
 const invalid = message => Object.assign(new Error(message), { status: 400 });
