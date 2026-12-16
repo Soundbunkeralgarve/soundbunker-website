@@ -167,3 +167,7 @@ footer.wrap{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
 #how h2{margin:12px 0 18px;font-size:34px}
 #how p{color:#d8d6df}
 #how .close-help{width:100%;margin-top:22px;border-radius:12px;background:var(--lime);padding:12px;color:var(--ink);font-weight:bold}
+
+@media (max-width:440px){nav{gap:9px}#letter svg{display:none}.brand img{width:90px}#letter{padding:7px 8px}nav{font-size:12px}}
+@media(max-width:365px){nav{flex-wrap:wrap;height:auto;min-height:68px;padding:12px 0;row-gap:8px}nav .brand{width:100%}nav #letter{margin-left:auto}}
+#send-label{font:inherit}

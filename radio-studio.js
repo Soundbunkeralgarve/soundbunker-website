@@ -11,7 +11,7 @@
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Lisbon', hour:'2-digit', minute:'2-digit' });
   const date = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Lisbon', day:'numeric', month:'short' });
   const hints = {
-    studio: 'Only opted-in shout-outs can go to an AI host. Keep other messages and all contact details private.',
+    studio: 'Shoutouts need listener consent and producer approval before an AI host can read them. Keep other messages and all contact details private.',
     review: 'Only approved messages appear in chat. Reported posts need a fresh review.',
     published: 'The latest 60 approved messages from the past 24 hours appear in chat.'
   };
@@ -348,9 +348,9 @@
     const item = element('article', '', message.status);
     const meta = element('div', '', 'meta');
     const when = new Date(message.createdAt);
-    const kind = {message:'Message',request:'Track request',shoutout:'Shout-out'}[message.kind] || 'Message';
+    const kind = {message:'Message',request:'Track request',shoutout:'Shoutout'}[message.kind] || 'Message';
     const air=airState(message);
-    const airLabels={pending:'Shout-out · Opted in',approved:'Shout-out · Approved for AI',claimed:'Shout-out · Claimed by AI host'};
+    const airLabels={pending:'Shoutout · Opted in',approved:'Shoutout · Approved for AI',claimed:'Shoutout · Claimed by AI host'};
     meta.append(element('strong', air ? airLabels[air] : message.channel === 'studio' ? 'Private · ' + kind : message.status),
       element('time', date.format(when) + ' · ' + clock.format(when)));
     const who = element('h2', message.name);
@@ -359,7 +359,7 @@
     if (message.channel === 'studio' && message.contact) item.append(element('p', 'Contact · ' + message.contact, 'contact'));
     const controls = element('div', '', 'buttons');
     if(air==='pending'){
-      const review=element('button','Review for AI host','air-review');
+      const review=element('button','Review shoutout','air-review');
       review.disabled=writing;
       review.onclick=()=>change('air',message.id);
       controls.append(review);
@@ -421,7 +421,7 @@
     let text;
     if (decision !== 'approve') {
       const [question, explanation, yes] = air?
-        ['Review shout-out','Only your script goes to the AI host. Leave out contacts, links and private details.','Approve for air']:prompts[decision];
+        ['Review shoutout','Only your script goes to the AI host. Leave out contacts, links and private details.','Approve for air']:prompts[decision];
       byId('question').textContent = question;
       byId('explanation').textContent = explanation;
       byId('confirm').textContent = yes;
@@ -451,7 +451,7 @@
       const result = await api(air ? {action:'air',id,text} : decision === 'alert' ? {action:'alert'} : {action:'review', id, decision}, stamp);
       if (!result || generation !== stamp) return;
       if (air) {
-        status('Shout-out approved for the AI host.');
+        status('Shoutout approved for the AI host.');
       } else if (decision === 'alert') {
         status('Live alert · ' + result.queued + ' queued, ' + result.failed + ' failed.', Boolean(result.failed));
       } else {

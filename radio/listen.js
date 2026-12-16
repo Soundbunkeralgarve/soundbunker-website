@@ -218,6 +218,11 @@
   const inbox=$('private-form'), air=$('air-consent');
   function resetAir(){
     air.checked=false;
+    const delivery = {shoutout:['Who’s getting a shoutout?', 'Send shoutout'],request:['Which track should we play?', 'Request track'],message:['What’s on your mind?', 'Send privately']}[inbox.elements.kind.value];
+    if(delivery && $('send-label')) {
+      inbox.elements.text.placeholder=delivery[0];
+      $('send-label').textContent=delivery[1];
+    }
     $('air-option').hidden=inbox.elements.kind.value!=='shoutout';
     air.disabled=$('air-option').hidden || inbox.getAttribute('aria-busy')==='true';
   }
@@ -241,7 +246,7 @@
         await send({action,...data});
         if(form.elements.text.value===data.text) form.elements.text.value='';
         if (action==='studio' && form.elements.contact.value===data.contact) form.elements.contact.value='';
-        status.textContent=data.airConsent?'Sent to the studio for possible broadcast.':action==='studio'?'Sent privately to the studio.':'Submitted for review.';
+        status.textContent=data.airConsent?'Shoutout sent for producer review.':action==='studio'?'Sent privately to the studio.':'Submitted for review.';
       } catch(e) {status.textContent=errorMessage(e);}
       finally {
         form.removeAttribute('aria-busy');
@@ -298,7 +303,11 @@
     $('private').setAttribute('aria-pressed',String(!isPublic));$('public').setAttribute('aria-pressed',String(isPublic));
     if (isPublic) chat();
   }
-  $('letter').onclick=$('private').onclick=()=>tab(false);
+  $('letter').onclick=$('private').onclick=()=>{
+    tab(false);
+    if(!inbox.elements.text.value.trim())inbox.elements.kind.value='shoutout';
+    resetAir();
+  };
   $('chatlink').onclick=$('public').onclick=()=>tab(true);
   async function init() {
     updateProgram();
