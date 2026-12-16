@@ -173,6 +173,22 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap-gear.xml",
+      "destination": "/api/gear-feed?format=sitemap"
+    },
+    {
+      "source": "/feeds/meta-products.csv",
+      "destination": "/api/gear-feed?format=meta"
+    },
+    {
+      "source": "/feeds/google-products.xml",
+      "destination": "/api/gear-feed?format=google"
+    },
+    {
+      "source": "/gear/:sku",
+      "destination": "/api/gear-page?sku=:sku"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },
