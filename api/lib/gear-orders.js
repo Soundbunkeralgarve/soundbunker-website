@@ -6,8 +6,8 @@ import { stripeRequest } from './printful-shop.js';
 import { sendTransactionalEmail } from './notify.js';
 
 export const DELIVERY = {
-  PT: { cents: 3213, label: 'Delivery to Portugal · DPD, usually 4–6 working days', min: 4, max: 6 },
-  ES: { cents: 2142, label: 'Delivery to Spain · DPD, usually 3–4 working days', min: 3, max: 4 }
+  PT: { cents: 3213, label: 'Delivery to Portugal · DPD', min: 4, max: 6 },
+  ES: { cents: 2142, label: 'Delivery to Spain · DPD', min: 3, max: 4 }
 };
 const MAX_LINES = 10, MAX_QTY = 5;
 const site = () => (process.env.SITE_URL || 'https://www.soundbunker.pt').replace(/\/$/, '');
