@@ -48,9 +48,9 @@
   const pictures={kit:'/radio/kit.webp',nova:'/radio/nova.webp',duo:'/radio/duo.webp',studio:'/radio/fm.png'};
   let book, selection=-1, view='duo', cue=null, was='', busyCue=false;
   const profiles={
-    kit:['Kit','Algarve · AI presenter','Kit runs the night shift in English and European Portuguese, fuelled by jungle, breaks and techno. He once asked for a break. Management sent him a breakbeat.','Midnight to 06:00, 10:00 to 16:00 and 20:00 to midnight.'],
-    nova:['Nova','London · AI presenter','Nova takes the morning down a gear with deep house and downtempo. The Londoner claims she can tell a great record from a good one before the kettle boils.','06:00 to 10:00 and 16:00 to 20:00.'],
-    duo:['Kit & Nova','Algarve × London · AI presenters','Two presenters. One key to the studio. Neither knows where it is. Expect terrible jokes, quick music stories and the occasional advert for a company that absolutely doesn’t exist.','Listen for the pair between records and at selected hourly breaks.']
+    kit:['Kit','Algarve · AI presenter','Kit takes the night shift with jungle, breaks and techno, switching between English and European Portuguese.','Midnight to 06:00, 10:00 to 16:00 and 20:00 to midnight.'],
+    nova:['Nova','London · AI presenter','Nova brings London’s deep house and downtempo selections to the morning show and returns for guest sets in the afternoon.','06:00 to 10:00 and 16:00 to 20:00.'],
+    duo:['Kit & Nova','Algarve × London · AI presenters','Nova and Kit trade records across London and the Algarve. Send them a track ID request or a message for the next break.','Listen for the pair between records and at selected hourly breaks.']
   };
   function profile(key) {
     const [name,home,copy,shift]=profiles[key];
@@ -141,7 +141,7 @@
     updateProgram();
   }
   // The preview waveform is derived from the bundled recording.
-  const peaks=[81, 76, 72, 71, 71, 76, 70, 53, 46, 69, 60, 30, 77, 54, 49, 39, 35, 59, 97, 97, 81, 45, 39, 27, 27, 27, 71, 69, 75, 75, 69, 97, 87, 77, 85, 92, 94, 83, 95, 94, 70, 73, 87, 40, 43, 89, 96, 74, 23, 24, 29, 50, 61, 82, 97, 97, 68, 57, 63, 73, 76, 64, 45, 33, 29, 26, 25, 64, 89, 78, 73, 52, 80, 69, 51, 24, 25, 21, 20, 82, 25, 48, 73, 77, 71, 62, 97, 94, 97, 96, 95, 97, 97, 53, 83, 95, 79, 97, 97, 89, 95, 61, 73, 35, 33, 67, 84, 88, 97, 90, 79, 68, 57, 31, 32, 35, 26, 81, 97, 94, 61, 71, 64, 83, 95, 82, 60, 73, 44, 25, 28, 97, 31, 97, 25, 83, 21, 31, 55, 47, 35, 29, 27, 27, 86, 97, 97, 92, 97, 97, 97, 97, 97, 97, 70, 35, 32, 24, 38, 32, 23, 87, 97, 97, 97, 83, 45, 25, 89, 97, 97, 97, 97, 97, 97, 73, 29, 75, 96, 54, 29, 86, 96, 96, 82, 38, 43, 34, 57, 86, 76, 61, 62, 75, 83, 73, 41, 89, 68, 75, 74, 71, 76, 71, 64, 41, 67, 70, 42, 75, 72, 79, 76, 63, 54, 41, 18, 43, 22, 11];
+  const peaks=[97, 87, 83, 82, 87, 85, 87, 76, 92, 57, 24, 51, 97, 97, 81, 95, 97, 83, 70, 84, 56, 83, 68, 48, 41, 41, 40, 30, 45, 39, 46, 41, 34, 91, 97, 97, 46, 57, 44, 42, 47, 97, 94, 97, 61, 60, 88, 97, 61, 97, 91, 76, 56, 97, 97, 66, 97, 97, 97, 68, 59, 46, 41, 60, 49, 97, 97, 70, 97, 97, 61, 41, 26, 56, 39, 45, 44, 46, 79, 97, 97, 82, 97, 97, 97, 97, 96, 52, 44, 42, 28, 48, 97, 97, 96, 97, 83, 97, 76, 62, 59, 36, 54, 51, 54, 50, 87, 97, 74, 50, 85, 97, 77, 70, 53, 47, 94, 97, 97, 97, 51, 76, 97, 96, 88, 67, 46, 23, 97, 97, 97, 78, 97, 96, 79, 97, 64, 84, 43, 72, 86, 55, 45, 39, 40, 32, 47, 61, 52, 97, 97, 51, 97, 97, 97, 97, 50, 20, 62, 55, 55, 89, 94, 89, 75, 65, 97, 80, 71, 58, 43, 42, 51, 65, 42, 97, 97, 78, 73, 70, 97, 81, 50, 97, 97, 94, 93, 97, 93, 97, 91, 87, 97, 97, 97, 97, 97, 89, 85, 86, 61, 92, 80, 89, 83, 81, 88, 76, 69, 81, 87, 41, 54, 59, 34, 26, 15, 13, 7, 7];
   const format=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   function progress() {
     if (!station || station.enabled || !Number.isFinite(audio.duration)) return;
