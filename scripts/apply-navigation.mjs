@@ -19,10 +19,10 @@ const creativeServices = [
   ['/creative-services#private-recording', 'bunker', 'Private sessions'],
 ];
 const more = [
-  ['/record-label.html', 'label', 'Record label'],
   ['/blog.html', 'journal', 'Studio journal'],
   ['/redeem', 'redeem', 'Redeem a voucher'],
   ['#contact', 'contact', 'Contact'],
+  ['/record-label.html', 'label', 'Record label'],
 ];
 
 function header(page, { languages, basket }) {
