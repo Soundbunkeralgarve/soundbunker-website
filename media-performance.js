@@ -40,7 +40,7 @@
       if (video.getAttribute('src') || video.querySelector('source')) return true;
       if (!video.dataset.videoSrc) return false;
       const source = document.createElement('source');
-      source.src = video.dataset.videoSrc;
+      source.src = (video.dataset.videoSrcMobile && window.matchMedia('(max-width: 760px)').matches) ? video.dataset.videoSrcMobile : video.dataset.videoSrc;
       source.type = 'video/mp4';
       video.append(source);
       video.load();
