@@ -1,7 +1,7 @@
 // Pro Audio Store orders (dropshipped by Huss Licht & Ton, neutral shipping).
 // Stripe is the order record: checkout session metadata holds the basket and the
 // payment intent metadata holds fulfilment status and tracking. No trade costs here.
-import { GEAR } from './gear-catalog.js';
+import { GEAR, BUNDLES } from './gear-catalog.js';
 import { stripeRequest } from './printful-shop.js';
 import { sendTransactionalEmail } from './notify.js';
 
@@ -76,7 +76,7 @@ function shippingOf(checkout) {
 }
 function itemsOf(checkout) {
   return String(checkout.metadata?.gear_items || '').split(',').filter(Boolean).map(pair => {
-    const [id, q] = pair.split(':'); const item = GEAR[id]; return { id, qty: Number(q) || 1, name: item ? item[1] : id, cents: item ? item[0] : 0 };
+    const [id, q] = pair.split(':'); const item = GEAR[id]; return { id, qty: Number(q) || 1, name: item ? item[1] : id, cents: item ? item[0] : 0, parts: (BUNDLES[id] || []).map(([pid, pq]) => ({ id: pid, qty: pq * (Number(q) || 1), name: GEAR[pid] ? GEAR[pid][1] : pid })) };
   });
 }
 
@@ -86,7 +86,7 @@ export async function fulfilGearCheckout(checkout) {
   const items = itemsOf(checkout), ship = shippingOf(checkout), cust = checkout.customer_details || {};
   const ref = checkout.id.slice(-10).toUpperCase(), test = checkout.livemode !== true;
   const total = euro(checkout.amount_total || 0);
-  const lines = items.map(i => `• ${i.qty} × ${i.name} (Huss item ${i.id}) — ${euro(i.cents * i.qty)}\n  ${HUSS(i.id)}`).join('\n');
+  const lines = items.map(i => i.parts.length ? `• ${i.qty} × ${i.name} (bundle) — ${euro(i.cents * i.qty)}. Add these to your Huss cart:\n${i.parts.map(p => `    - ${p.qty} × ${p.name} (Huss item ${p.id})\n      ${HUSS(p.id)}`).join('\n')}` : `• ${i.qty} × ${i.name} (Huss item ${i.id}) — ${euro(i.cents * i.qty)}\n  ${HUSS(i.id)}`).join('\n');
   const address = [ship.name, ship.line1, ship.line2, `${ship.postcode} ${ship.city}`, ship.country].filter(Boolean).join('\n');
   await sendTransactionalEmail({
     to: studio(), key: `gear-studio-${checkout.id}`,
@@ -112,7 +112,7 @@ export async function listGearOrders() {
   return (res.data || []).filter(s => s.metadata?.purchase_type === 'pro_audio' && s.payment_status === 'paid').map(s => ({
     id: s.id, ref: s.id.slice(-10).toUpperCase(), created: s.created * 1000, total: s.amount_total, livemode: s.livemode,
     customer: s.customer_details?.name || '', email: s.customer_details?.email || '', phone: s.customer_details?.phone || '',
-    ship: shippingOf(s), items: itemsOf(s).map(i => ({ id: i.id, qty: i.qty, name: i.name, huss: HUSS(i.id) })),
+    ship: shippingOf(s), items: itemsOf(s).flatMap(i => i.parts.length ? i.parts.map(p => ({ id: p.id, qty: p.qty, name: `${p.name} (in ${i.name})`, huss: HUSS(p.id) })) : [{ id: i.id, qty: i.qty, name: i.name, huss: HUSS(i.id) }]),
     status: s.payment_intent?.metadata?.gear_status || 'paid', carrier: s.payment_intent?.metadata?.gear_carrier || '', tracking: s.payment_intent?.metadata?.gear_tracking || ''
   }));
 }

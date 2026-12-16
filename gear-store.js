@@ -4,7 +4,7 @@
   const grid = $('gs-grid'); if (!grid) return;
   const euro = c => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(c / 100);
   const DELIVERY = { PT: 3213, ES: 2142 };
-  const ORDER = ['Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Wireless', 'PA speakers'];
+  const ORDER = ['Bundles', 'Studio microphones', 'Microphones', 'Headphones', 'Audio interfaces', 'Studio monitors', 'Mixers', 'DJ', 'Turntables & vinyl', 'Wireless', 'PA speakers', 'Stands & DJ tables', 'Accessories', 'Cables'];
   const FEATURED = ['Neumann', 'Shure', 'Sennheiser', 'Allen & Heath', 'AKG', 'Audio-Technica', 'Beyerdynamic', 'RØDE', 'Rode', 'Yamaha'];
   const PAGE = 48;
   let all = [], view = [], shown = PAGE, cat = '';
@@ -22,7 +22,9 @@
     const add = document.createElement('button'); add.type = 'button'; add.className = 'gs-add'; add.textContent = bag.has(p.id) ? 'In basket ✓' : 'Add to basket';
     add.setAttribute('aria-label', `Add ${p.n} to basket`);
     add.onclick = () => { bag.set(p.id, Math.min(5, (bag.get(p.id) || 0) + 1)); save(); add.textContent = 'In basket ✓'; renderBag(); pulse(); };
-    f.append(pr, add); el.append(b, h, c, f); return el;
+    f.append(pr, add); el.append(b, h, c, f);
+    if (p.was) { el.classList.add('gs-bundle'); const sv = document.createElement('span'); sv.className = 'gs-save'; sv.textContent = `Save ${euro(p.was - p.p)} vs buying separately · one delivery`; c.after(sv); }
+    return el;
   }
   function apply() {
     const q = $('gs-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), brand = $('gs-brand').value, sort = $('gs-sort').value;
@@ -37,7 +39,7 @@
     $('gs-count').textContent = `${view.length.toLocaleString('en')} product${view.length === 1 ? '' : 's'}`;
     $('gs-more').hidden = view.length <= shown;
   }
-  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound' };
+  const BLURB = { 'Studio microphones': 'Condensers for vocals & instruments', 'Microphones': 'Stage, podcast & instrument mics', 'Headphones': 'Studio, DJ & in-ear monitoring', 'Audio interfaces': 'Record at home or in the studio', 'Studio monitors': 'Accurate nearfield speakers', 'Mixers': 'Analogue & digital mixing desks', 'DJ': 'DJ mixers & turntables', 'Wireless': 'Radio mics & in-ear systems', 'PA speakers': 'Active speakers for live sound', 'Bundles': 'Ready-made kits, one delivery', 'Turntables & vinyl': 'Turntables, cartridges & styli', 'Stands & DJ tables': 'Mic arms, stands & DJ tables', 'Accessories': 'Pop filters, shock mounts, DI boxes', 'Cables': 'XLR, jack & instrument cables' };
   function tiles() {
     const box = $('gs-tiles'); if (!box) return;
     box.replaceChildren(...ORDER.filter(c => all.some(p => p.c === c)).map(c => {
@@ -109,7 +111,7 @@
   }
   const params = new URLSearchParams(location.search);
   if (params.get('order') === 'thanks') { $('gs-thanks').hidden = false; bag.clear(); save(); }
-  fetch('/assets/gear/catalog.json?v=20261216').then(r => r.json()).then(d => {
+  fetch('/assets/gear/catalog.json?v=20261216b').then(r => r.json()).then(d => {
     all = d.products;
     const brands = [...new Set(all.map(p => p.b))].sort((a, b) => a.localeCompare(b));
     $('gs-brand').append(...brands.map(b => new Option(b, b)));
