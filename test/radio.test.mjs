@@ -145,7 +145,7 @@ test('private show planner, revision checks and on-air consent',async t=>{
   const db=new PGlite();
   t.after(()=>db.close());
   await db.exec('create role anon;create role authenticated;create role service_role bypassrls');
-  for(const file of ['radio.sql','radio-programming.sql','radio-programming.sql'])
+  for(const file of ['radio.sql','radio-programming.sql','radio-programming.sql','radio-candidates.sql','radio-candidates.sql'])
     await db.exec(await readFile(new URL('../db/'+file,import.meta.url),'utf8'));
   const rpc=async(op,args={})=>(await db.query('select public.radio_dispatch($1,$2::jsonb) result',[op,JSON.stringify(args)])).rows[0].result;
   for(const role of ['anon','authenticated']){

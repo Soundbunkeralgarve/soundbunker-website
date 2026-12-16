@@ -86,7 +86,7 @@ h1,#operations h2{font:800 clamp(42px,6.6vw,67px)/1 Barlow,Impact,sans-serif;let
 #planner summary{cursor:pointer;list-style:none;padding:17px 20px;display:flex;align-items:center;gap:14px;font-weight:720;letter-spacing:-.03em}
 #planner summary::-webkit-details-marker{display:none}
 #planner summary::after{content:'+';color:var(--lime);font:24px/1 monospace}
-#planner[open] summary::after{content:'−'}
+#planner[open]>summary::after,#planner details[open]>summary::after{content:'−'}
 #plan-count{margin-left:auto;color:var(--lime);font-size:13px;font-weight:600;letter-spacing:0;text-align:right}
 #planner section{padding:0 20px 14px}
 #planner p,#planner small{font-size:13px;color:#c5c2ce}
@@ -128,3 +128,12 @@ h1,#operations h2{font:800 clamp(42px,6.6vw,67px)/1 Barlow,Impact,sans-serif;let
 .air-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
 #air-check{accent-color:var(--lime);width:19px;height:19px;margin:2px 0;flex-shrink:0}
 #confirm:disabled{cursor:default}
+.running-order{margin-top:10px;padding:0 12px;border-radius:8px;background:#131319;font-size:14px;overflow-wrap:anywhere}
+#planner .running-order summary{padding:10px 0;color:#d9c5ff;font-size:13px;letter-spacing:0;font-weight:650;justify-content:space-between}
+#planner .running-order summary::after{font-size:19px;color:inherit}
+.running-order[open]{padding-bottom:12px}
+.running-order ol{max-height:42vh;overflow:auto;margin:8px 0;padding-left:34px}
+.running-order li{border-top:1px solid var(--rule);padding:8px 8px 8px 3px}
+.running-order li::marker{font:12px monospace;color:var(--lime)}
+.running-order span{display:block;color:#cecad7;font-size:13px}
+.running-order .track-path{font:12px/1.5 monospace;color:var(--faint);margin-top:2px}

@@ -122,11 +122,13 @@
   const savePlan=byId('plan-save'), csvPlan=byId('plan-csv'), reloadPlan=byId('plan-reload');
   const infoPlan=byId('plan-status');
   const guestPlan=byId('plan-guest');
-  const blankPlan=()=>({owner:null,revision:null,slots:{},days:[],day:0,dirty:false,busy:false,conflict:false});
+  const csvTracks=byId('plan-tracks');
+  const blankPlan=()=>({owner:null,revision:null,slots:{},picks:{},days:[],day:0,dirty:false,busy:false,conflict:false});
   let plan=blankPlan();
   function hidePlan(forget){
     planner.hidden=true;
     guestPlan.disabled=true;
+    csvTracks.disabled=true;
     slotBox.replaceChildren();dayBox.replaceChildren();
     byId('plan-count').textContent=infoPlan.textContent='';
     if(forget){plan=blankPlan();planner.open=false;}
@@ -169,9 +171,32 @@
     }
     savePlan.disabled=plan.busy||!plan.dirty||plan.conflict||plan.revision===null;
     csvPlan.disabled=plan.revision===null;
+    csvTracks.disabled=!plan.days.some((day,d)=>day.shows.some((_,i)=>tracksAt(d,i).length));
     guestPlan.disabled=plan.busy||plan.revision===null;
     reloadPlan.hidden=!plan.conflict && (plan.revision!==null || plan.busy);
     reloadPlan.disabled=plan.busy;
+  }
+  function tracksAt(d,i){
+    const list=plan.picks[d+'-'+i];
+    return Array.isArray(list)?list:[];
+  }
+  function runningOrder(tracks){
+    const detail=element('details','','running-order');
+    const summary=element('summary','Provisional tracks · '+tracks.length);
+    detail.append(summary);
+    detail.ontoggle=()=>{
+      if(!detail.open||detail.children.length>1)return;
+      const list=element('ol',''),limit=50;
+      detail.append(element('p','Private running order. Confirm credits, release year and rights before broadcast.'),list);
+      tracks.slice(0,limit).forEach(track=>{
+        const row=element('li','');
+        row.append(element('strong',track.title||'Untitled'),element('span',[track.artist,track.style].filter(Boolean).join(' · ')));
+        if(track.path)row.append(element('span',track.path,'track-path'));
+        list.append(row);
+      });
+      if(tracks.length>limit)detail.append(element('p','Showing the first '+limit+'. Export tracks for the full list.'));
+    };
+    return detail;
   }
   function paintPlan(){
     dayBox.replaceChildren();slotBox.replaceChildren();
@@ -200,7 +225,10 @@
         };
         label.append(input);fields.append(label);
       }
-      row.append(legend,fields,element('small',''));slotBox.append(row);
+      row.append(legend,fields,element('small',''));
+      const tracks=tracksAt(plan.day,i);
+      if(tracks.length)row.append(runningOrder(tracks));
+      slotBox.append(row);
     });
     planStats();
     if(plan.conflict)infoPlan.textContent='The saved plan has changed. Export your edits before reloading.';
@@ -235,6 +263,7 @@
       }
       target.revision=data.revision;
       target.slots=data.slots;
+      if(!save)target.picks=data.picks||{};
       target.conflict=target.dirty=false;
       infoPlan.textContent=(save?'Saved':'Private plan')+' · Revision '+data.revision;
     } catch(e) {
@@ -273,19 +302,30 @@
   reloadPlan.onclick=()=>{
     if(!plan.dirty||window.confirm('Replace your unsaved edits with the saved plan? Export a CSV first to keep a copy.'))loadPlan();
   };
-  csvPlan.onclick=()=>{
+  csvPlan.onclick=()=>exportPlan(false);
+  csvTracks.onclick=()=>exportPlan(true);
+  function exportPlan(withTracks){
     if(!account||account!==plan.owner||planner.hidden)return;
-    const rows=[['Day','Lisbon time','Show','Host','Focus','Folder','Notes']];
+    const columns=withTracks?['Position','Title','Artist','Style','Path','Verification']:['Focus','Folder','Notes'];
+    const rows=[['Day','Lisbon time','Show','Host',...columns]];
     plan.days.forEach((day,d)=>day.shows.forEach((show,i)=>{
+      const base=[day.day,String(show.hour).padStart(2,'0')+':00',show.title,show.host];
+      if(withTracks){
+        tracksAt(d,i).forEach((t,index)=>rows.push([...base,index+1,t.title,t.artist,t.style,t.path,'unverified']));
+        return;
+      }
       const row=valuesAt(d,i);
-      rows.push([day.day,String(show.hour).padStart(2,'0')+':00',show.title,show.host,row.focus,row.folder,row.notes]);
+      rows.push([...base,row.focus,row.folder,row.notes]);
     }));
-    const quote=s=>'"'+(/^\s*[=+@\-]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"';
+    const quote=value=>{
+      const s=String(value??'').replace(/[\r\n\t]/g,' ');
+      return '"'+(/^\s*[=+@\-＝＋＠－]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"';
+    };
     const csv='\ufeff'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
-    const link=element('a','');link.download='SoundBunker-FM-Week.csv';
+    const link=element('a','');link.download=withTracks?'SoundBunker-FM-Tracks.csv':'SoundBunker-FM-Week.csv';
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  };
+  }
   addEventListener('beforeunload',event=>{
     if(plan.dirty){event.preventDefault();event.returnValue='';}
   });

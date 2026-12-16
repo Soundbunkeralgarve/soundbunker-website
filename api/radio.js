@@ -31,7 +31,12 @@ export default async function handler(req,res) {
     const rpc=async(op,args={})=>checked(await db.rpc('radio_dispatch',{op,args}));
     if(write && ['poll','edition','booth','shoutouts'].includes(action) && !isPoll(req.headers.authorization,env.RADIO_POLL_SECRET))
       throw new RadioError(403,'Invalid station credentials.');
-    if(action==='plan')return json(res,write?await rpc('save-plan',planArgs(body)):await rpc('plan'));
+    if(action==='plan'){
+      if(write)return json(res,await rpc('save-plan',planArgs(body)));
+      const {data,error}=await db.from('radio_plan').select('revision,slots,picks,scanned_at').eq('singleton',true).maybeSingle();
+      if(error||!data)throw new RadioError(503,'Private plan unavailable.');
+      return json(res,{ok:true,...data});
+    }
     if(write && action==='air')return json(res,await rpc('air',airArgs(body)));
     if(write && action==='shoutouts')return json(res,await rpc('shoutouts'));
     if(action==='booth'){

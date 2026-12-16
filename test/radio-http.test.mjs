@@ -13,6 +13,9 @@ test('radio HTTP boundaries and error redaction',async()=>{
   let stored=null;
   const headers={};
   const db={from:table=>{
+    if(table==='radio_plan')return {
+      select(){return this;},eq(){return this;},async maybeSingle(){return {data:{slots:{},revision:1,picks:{'0-1':[{title:'Testing'}]}}};}
+    };
     assert.equal(table,'radio_booth');
     return {
       async upsert(row){stored=row.segments;return {error:null};},
@@ -95,7 +98,7 @@ test('radio HTTP boundaries and error redaction',async()=>{
   for(const req of [{action:'air'},{action:'plan'},{action:'shoutouts'}])
     assert.equal((await request(req)).status,403);
   assert.equal((await request(undefined,'','plan')).status,403);
-  assert.equal((await request(undefined,'Bearer admin','plan')).status,200);
+  assert.equal((await request(undefined,'Bearer admin','plan')).data.picks['0-1'][0].title,'Testing');
   assert.equal((await request({action:'plan',slots:{},revision:0},'Bearer admin')).status,200);
   assert.equal(calls.at(-1).op,'save-plan');
   assert.equal((await request({action:'shoutouts'},'Bearer admin')).status,403);
