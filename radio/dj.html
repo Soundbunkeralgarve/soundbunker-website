@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e0e11">
+  <title>Remote DJ booth · SoundBunker FM</title>
+  <link rel="icon" href="/radio/icon-192.png">
+  <link rel="preload" href="/radio/barlow.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/radio/dj.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="/radio/dj.js?v=1"></script>
+</head>
+<body>
+  <header class="row">
+    <a class="brand" href="/radio/"><img src="/radio/fm.png" alt="SoundBunker FM"></a>
+    <div class="row">
+      <span class="tag violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Private test</span>
+      <button class="plain" id="logout" hidden>Sign out</button>
+    </div>
+  </header>
+  <main>
+    <noscript>Turn on JavaScript for the DJ booth.</noscript>
+    <div id="front">
+      <section id="intro">
+        <div class="vinyl" aria-hidden="true"><span>SB<span>FM</span></span></div>
+        <div class="tag">Algarve · Portugal</div>
+        <h1>Remote<br>DJ booth</h1>
+        <p>Check your slot, plug in your mixer and count down to your set. Audio goes to a private test stream only. The studio controls the handover.</p>
+      </section>
+      <section class="card">
+        <h2>Sign in</h2>
+        <p>Use the SoundBunker account linked to your DJ slot or studio desk.</p>
+        <form id="login">
+          <label>Email address<input name="email" type="email" autocomplete="username" inputmode="email" required maxlength="254"></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" id="enter" class="green" disabled>Sign in</button>
+          <div class="small"><a href="/client">Create an account or reset your password</a></div>
+        </form>
+        <p id="access" role="status">Connecting to the studio…</p>
+        <button id="retry" hidden>Reload booth</button>
+      </section>
+    </div>
+    <div id="room" hidden>
+      <div class="row heading">
+        <h1 id="heading">Remote DJ booth</h1>
+        <div class="tag">Lisbon <time id="clock"></time></div>
+      </div>
+      <div id="adminLinks" class="row links" hidden>
+        <a href="/radio-studio.html">Studio desk</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://soundbunker-fm-live-test.loftymusic.chatgpt.site">Private player</a>
+        <button class="plain" id="copy">Copy DJ login link</button>
+      </div>
+      <div id="connection" class="error" role="status"></div>
+      <div id="banner" class="row" hidden>
+        <strong id="activeTitle"></strong>
+        <button id="cut" class="cut">Cut to station mix</button>
+      </div>
+      <section class="card" id="onDeck" hidden>
+        <div class="row">
+          <span id="state" class="tag"></span>
+          <span id="signal" class="small"></span>
+        </div>
+        <div class="grid deck">
+          <div>
+            <h2 id="show"></h2>
+            <div id="artist"></div>
+            <div id="times" class="small"></div>
+          </div>
+          <div>
+            <div id="phase" class="tag"></div>
+            <div id="count"></div>
+          </div>
+        </div>
+        <div class="controls" id="producer" hidden>
+          <p>Monitor the incoming audio on headphones before switching the private player. Go live opens at the scheduled start with a fresh signal.</p>
+          <div class="row buttons">
+            <button id="monitor">Monitor DJ</button>
+            <button id="take" class="green" disabled>Go live privately</button>
+          </div>
+          <div id="monitorStatus" role="status" class="small"></div>
+        </div>
+        <div class="controls" id="guest" hidden>
+          <p id="guide"></p>
+          <div id="hardware" hidden>
+            <label>Audio input<select id="device"><option value="">Default input</option></select></label>
+            <div class="row levels">
+              <div id="meter" role="meter" aria-label="Input peak in decibels" aria-valuenow="-60" aria-valuemin="-60" aria-valuemax="0"><div></div></div>
+              <output id="db">−∞ dB</output>
+            </div>
+            <p class="small">Choose your mixer’s USB or line input. Keep peaks below −3 dB. Use headphones and mute the player to prevent feedback.</p>
+          </div>
+          <div class="row buttons">
+            <button id="open">Check input</button>
+            <button id="send" class="green" disabled>Start sending</button>
+            <button class="cut" id="stop" hidden>Stop audio</button>
+          </div>
+          <div id="sourceStatus" role="status" class="small"></div>
+        </div>
+      </section>
+      <section id="empty" class="card" hidden>
+        <h2>No slots booked</h2>
+        <p id="emptyText"></p>
+      </section>
+      <div id="notice" role="status"></div>
+      <details id="planner" hidden>
+        <summary>Assign a DJ slot</summary>
+        <form id="booking">
+          <div class="grid">
+            <label>DJ’s account email<input name="email" type="email" autocomplete="off" maxlength="254" inputmode="email" required></label>
+            <label>DJ name<input name="name" autocomplete="off" required maxlength="60"></label>
+          </div>
+          <label>Show title<input name="title" required maxlength="100"></label>
+          <div class="grid when">
+            <label>Date in Lisbon<input name="date" type="date" required></label>
+            <label>Start in Lisbon<input name="time" type="time" step="60" required></label>
+            <label>Minutes<input name="duration" type="number" inputmode="numeric" min="5" max="240" step="1" value="60" required></label>
+          </div>
+          <p class="small">Use the address the DJ will verify on SoundBunker. Share the DJ login link yourself. No email goes out when you book.</p>
+          <button type="submit" class="green">Assign slot</button>
+          <div id="bookStatus" role="status"></div>
+        </form>
+      </details>
+      <section id="agenda" hidden>
+        <div class="row"><h2>Running order</h2><span class="small">Lisbon time</span></div>
+        <ol id="slots"></ol>
+      </section>
+      <footer class="row"><span id="account"></span><button class="plain" id="refresh">Refresh slots</button></footer>
+    </div>
+  </main>
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2>Cancel this slot?</h2>
+      <p id="cancelText"></p>
+      <div class="row buttons">
+        <button value="keep" autofocus>Keep slot</button>
+        <button class="cut" value="cancel">Cancel slot</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
