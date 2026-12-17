@@ -1,0 +1,212 @@
+{
+"After Dark": {
+"id": "mon-00",
+"a": "#1f6fff",
+"b": "#00d1c1",
+"feature": "\"The Deep End\": a 10-minute uninterrupted run"
+},
+"Deep Frequencies": {
+"id": "mon-06",
+"a": "#ff9a5a",
+"b": "#7b5cff",
+"feature": "\"First Coffee\": a track that sounds like 7 a.m."
+},
+"Underground Rotation": {
+"id": "mon-10",
+"a": "#b6ff00",
+"b": "#ff3d7f",
+"feature": "\"Three in a Row\": three genres, no talk"
+},
+"The Listening Room": {
+"id": "mon-16",
+"a": "#ffd166",
+"b": "#06d6a0",
+"feature": "\"Demo of the Week\" from independent submissions"
+},
+"Low Pressure": {
+"id": "mon-20",
+"a": "#7a00ff",
+"b": "#00e5ff",
+"feature": "\"Pressure Drop\": the heaviest record of the night"
+},
+"Night Bus": {
+"id": "tue-00",
+"a": "#ffb703",
+"b": "#e63946",
+"feature": "\"Last Stop\": an electro classic"
+},
+"Café Curto": {
+"id": "tue-06",
+"a": "#e9a15a",
+"b": "#2ec4b6",
+"feature": "\"Bica Break\": Portuguese summer feel"
+},
+"Drum Tools": {
+"id": "tue-10",
+"a": "#f4f4f4",
+"b": "#ff5400",
+"feature": "\"Tool Kit\": one percussion tool, then the full track"
+},
+"Atlantic Connections": {
+"id": "tue-16",
+"a": "#0077b6",
+"b": "#f9c74f",
+"feature": "\"Made in Portugal\": an artist spotlight"
+},
+"Under the Arches": {
+"id": "tue-20",
+"a": "#ff2e2e",
+"b": "#ffd400",
+"feature": "\"Reload\": the one track allowed a rewind sting"
+},
+"Red Eye": {
+"id": "wed-00",
+"a": "#ff0040",
+"b": "#2b2d42",
+"feature": "\"One Eye Open\": a whispered ID only"
+},
+"First Light": {
+"id": "wed-06",
+"a": "#ffcad4",
+"b": "#9bf6ff",
+"feature": "\"Sunrise Set\": 20 minutes, ambient only"
+},
+"The Dub Plate": {
+"id": "wed-10",
+"a": "#2a9d55",
+"b": "#ffd23f",
+"feature": "\"Cut Fresh\": a new dub release"
+},
+"The Switch Up": {
+"id": "wed-16",
+"a": "#ff006e",
+"b": "#3a86ff",
+"feature": "\"Switch\": a genre change on a sting every 3 tracks"
+},
+"Warehouse Hours": {
+"id": "wed-20",
+"a": "#c6ff00",
+"b": "#ff9500",
+"feature": "\"Acid Test\": a 303 track and its release year"
+},
+"Subterranean": {
+"id": "thu-00",
+"a": "#8338ec",
+"b": "#3cff9e",
+"feature": "None. Just music."
+},
+"Coast Road": {
+"id": "thu-06",
+"a": "#ff7b54",
+"b": "#56cfe1",
+"feature": "\"Windows Down\": the sunniest track"
+},
+"The White Label": {
+"id": "thu-10",
+"a": "#ffffff",
+"b": "#9e9e9e",
+"feature": "\"Unmarked\": a promo first-play"
+},
+"Y2K Selects": {
+"id": "thu-16",
+"a": "#c0c0ff",
+"b": "#ff66c4",
+"feature": "\"2000-and-What\": guess the year, then the reveal"
+},
+"Two Step": {
+"id": "thu-20",
+"a": "#ffd700",
+"b": "#111111",
+"feature": "\"Rewind Rule\": one rewind sting a show"
+},
+"Last Train": {
+"id": "fri-00",
+"a": "#ff4d00",
+"b": "#5a5a5a",
+"feature": "\"Mind the Gap\": a long blend"
+},
+"Friday Frequencies": {
+"id": "fri-06",
+"a": "#ff9f1c",
+"b": "#e71d36",
+"feature": "\"Friday Feeling\": a soulful anthem"
+},
+"Fresh Press": {
+"id": "fri-10",
+"a": "#00f5d4",
+"b": "#fee440",
+"feature": "\"Hot Off\": this week's best release"
+},
+"No Fixed Tempo": {
+"id": "fri-16",
+"a": "#9b5de5",
+"b": "#f15bb5",
+"feature": "\"Gear Change\": a BPM jump with a sting"
+},
+"Peak Time": {
+"id": "fri-20",
+"a": "#39ff14",
+"b": "#7a00ff",
+"feature": "\"Hands Up\": peak record at 22:30"
+},
+"Small Hours": {
+"id": "sat-00",
+"a": "#00b4d8",
+"b": "#ef233c",
+"feature": "None. Uninterrupted."
+},
+"Mercado": {
+"id": "sat-06",
+"a": "#f77f00",
+"b": "#2a9d8f",
+"feature": "\"Market Pick\": an Afro-house find"
+},
+"90s Warehouse": {
+"id": "sat-10",
+"a": "#ffea00",
+"b": "#00e676",
+"feature": "\"Year Drop\": a 90s anthem with its year"
+},
+"Bunker Sessions": {
+"id": "sat-16",
+"a": "#39ff14",
+"b": "#a259ff",
+"feature": "Guest mix (section 6)"
+},
+"The Lock In": {
+"id": "sat-20",
+"a": "#ff1744",
+"b": "#2979ff",
+"feature": "\"Doors Locked\": no talk after 22:00"
+},
+"Still Here": {
+"id": "sun-00",
+"a": "#4cc9f0",
+"b": "#b5179e",
+"feature": "Whispered IDs only"
+},
+"Slow Release": {
+"id": "sun-06",
+"a": "#cdb4db",
+"b": "#a8dadc",
+"feature": "\"Breathe\": 10 minutes of beatless music"
+},
+"From Disco to Dub": {
+"id": "sun-10",
+"a": "#ff70a6",
+"b": "#70d6ff",
+"feature": "\"Journey\": a disco-to-dub run"
+},
+"Golden Hour": {
+"id": "sun-16",
+"a": "#ffb347",
+"b": "#ff5e62",
+"feature": "\"Sundown Record\" at sunset"
+},
+"Lights Down": {
+"id": "sun-20",
+"a": "#3f37c9",
+"b": "#4895ef",
+"feature": "\"Last Light\": closes the week"
+}
+}

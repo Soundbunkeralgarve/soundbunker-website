@@ -46,13 +46,24 @@
   const today=()=>weekdays.indexOf(weekday.format(new Date()));
   const hm=n=>('0'+n).slice(-2)+':00';
   const pictures={kit:'/radio/kit.webp',nova:'/radio/nova.webp',duo:'/radio/duo.webp',studio:'/radio/fm.png'};
-  let book, selection=-1, view='duo', cue=null, was='', busyCue=false;
+  let looks={}, book, selection=-1, view='show', cue=null, was='', busyCue=false;
   const profiles={
     kit:['Kit','Algarve · AI presenter','Kit takes the night shift with jungle, breaks and techno, switching between English and European Portuguese.','Midnight to 06:00, 10:00 to 16:00 and 20:00 to midnight.'],
     nova:['Nova','London · AI presenter','Nova brings London’s deep house and downtempo selections to the morning show and returns for guest sets in the afternoon.','06:00 to 10:00 and 16:00 to 20:00.'],
     duo:['Kit & Nova','Algarve × London · AI presenters','Nova and Kit trade records across London and the Algarve. Send them a track ID request or a message for the next break.','Listen for the pair between records and at selected hourly breaks.']
   };
+  const lookOf=s=>s&&Object.hasOwn(looks,s.title)?looks[s.title]:null;
+  const showPicture=s=>{const l=lookOf(s);return l?'/radio/shows/'+l.id+'.webp':null;};
+  function showCard(s,dayName) {
+    const l=lookOf(s);if(!l)return profile(s.host.toLowerCase());
+    $('who').textContent=s.title;$('origins').textContent=dayName+' · '+hm(s.hour)+' · with '+s.host;
+    $('story').textContent=s.genre;$('shifts').textContent=l.feature;
+    $('portrait').src=showPicture(s);$('portrait').alt=s.host+' presenting '+s.title;
+    $('profile').style.setProperty('--show-a',l.a);$('profile').style.setProperty('--show-b',l.b);
+    $('profile').showModal();
+  }
   function profile(key) {
+    $('profile').style.removeProperty('--show-a');$('profile').style.removeProperty('--show-b');$('portrait').alt='';
     const [name,home,copy,shift]=profiles[key];
     $('who').textContent=name;$('origins').textContent=home;$('story').textContent=copy;$('shifts').textContent=shift;
     $('portrait').src=pictures[key];
@@ -96,10 +107,18 @@
       const line=book[shown].shows.map((s,i)=>{
         const current=s===active && online && !guest;
         const row=el('li',null,'slot'+(current?' current':''));
-        const copy=el('div'), label=el('button',s.host+' ↗','tag');
+        const copy=el('div'), label=el('button',s.host+' ↗','tag'), look=lookOf(s);
+        if(look){
+          row.style.setProperty('--show-a',look.a);row.style.setProperty('--show-b',look.b);row.classList.add('has-look');
+          const thumb=el('button',null,'thumb');thumb.setAttribute('aria-label','About '+s.title);
+          const img=el('img');img.src='/radio/shows/thumbs/'+look.id+'.webp';img.alt='';img.loading='lazy';img.width=96;img.height=64;
+          thumb.append(img);thumb.onclick=()=>showCard(s,weekdays[shown]);row.append(thumb);
+        }
         label.setAttribute('aria-label','Meet '+s.host);label.onclick=()=>profile(s.host.toLowerCase());
         const times=el('time',hm(s.hour));times.append(el('small',hm(book[shown].shows[i+1]?.hour||0)));
-        copy.append(el('strong',s.title),el('p',s.genre));
+        const name=el('strong',s.title);
+        if(look){name.tabIndex=0;name.setAttribute('role','button');name.onclick=()=>showCard(s,weekdays[shown]);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCard(s,weekdays[shown]);}};}
+        copy.append(name,el('p',s.genre));
         row.append(times,copy,label);
         if(current)row.setAttribute('aria-current','time');
         return row;
@@ -111,17 +130,24 @@
     $('days').textContent=day ? 'Day '+day+' in the studio · '+daysOff+(daysOff===1?' day':' days')+' off' : 'First shift pending';
     const link=online&&!guest&&cue&&Date.parse(cue.starts)<=+now&&+now<Date.parse(cue.expires)?cue:null;
     const names=link?.hosts||[active.host];
-    const scene=station.enabled?(guest?'studio':names.length===2?'duo':names[0].toLowerCase()):view;
-    const hosts=guest||profiles[scene][0];
+    const look=lookOf(active), onShow=!!look && (station.enabled?!guest&&names.length===1:view==='show');
+    const scene=onShow?'show':station.enabled?(guest?'studio':names.length===2?'duo':names[0].toLowerCase()):(view==='show'?active.host.toLowerCase():view);
+    const root=document.documentElement;
+    if(look&&!guest){root.style.setProperty('--show-a',look.a);root.style.setProperty('--show-b',look.b);}
+    else{root.style.removeProperty('--show-a');root.style.removeProperty('--show-b');}
+    const hosts=guest||(scene==='show'?(station.enabled?names[0]:active.host):profiles[scene][0]);
     $('cam').textContent=guest?'Live DJ':scene==='duo'?'AI presenters':'AI presenter';
-    if($('scene').getAttribute('src')!==pictures[scene])$('scene').src=pictures[scene];
-    $('scene').alt=guest?'SoundBunker FM':hosts+' in the virtual SoundBunker FM studio';
+    const picture=scene==='show'?showPicture(active):pictures[scene];
+    if($('scene').getAttribute('src')!==picture)$('scene').src=picture;
+    $('scene').alt=guest?'SoundBunker FM':scene==='show'?hosts+' presenting '+active.title+' in the SoundBunker FM studio':hosts+' in the virtual SoundBunker FM studio';
     $('studio-hosts').textContent=hosts;
     $('booth-mode').textContent=station.enabled?(guest?'Live DJ':online?(link?'On the mic':'Hosting this show'):'Scheduled host'):'Virtual studio · Preview';
-    $('studio-show').textContent=station.enabled?(link?.title|| (guest?'Live from the studio':active.title+' · '+active.genre)):scene==='duo'?'Underground electronic music from the Algarve.':profiles[scene][1];
+    $('studio-show').textContent=station.enabled||scene==='show'?(link?.title|| (guest?'Live from the studio':active.title+' · '+active.genre)):scene==='duo'?'Underground electronic music from the Algarve.':profiles[scene][1];
     $('angles').hidden=station.enabled;
     for(const b of $('angles').children)b.setAttribute('aria-pressed',String(b.dataset.view===view));
-    $('bio').hidden=!!guest;$('bio').textContent=scene==='duo'?'Meet the hosts':'Meet '+hosts;$('bio').onclick=()=>profile(scene);
+    $('bio').hidden=!!guest;
+    if(scene==='show'){$('bio').textContent='About '+active.title;$('bio').onclick=()=>showCard(active,weekdays[d]);}
+    else{$('bio').textContent=scene==='duo'?'Meet the hosts':'Meet '+hosts;$('bio').onclick=()=>profile(scene);}
     if(!station.enabled)return;
     const song=feed?.now_playing?.song;
     $('badge').textContent=online ? guest?'Live DJ':link?link.kind==='advert'?'Advert':'On the mic':'Now playing' : feed?.is_online===false?'Off air':'Listen live';
@@ -313,6 +339,11 @@
     updateProgram();
     try {
       const cfg=await get('/radio/station.json');
+      try {
+        const data=await get('/radio/shows.json');
+        if(data&&typeof data==='object'&&!Array.isArray(data))
+          looks=Object.fromEntries(Object.entries(data).filter(([,l])=>/^[a-z]{3}-\d\d$/.test(l?.id)&&/^#[0-9a-f]{6}$/i.test(l.a)&&/^#[0-9a-f]{6}$/i.test(l.b)&&typeof l.feature==='string'));
+      } catch {}
       try {
         const {days}=await get('/radio/week.json');
         if (days.length===7 && days.every((d,i)=>d.day===weekdays[i] && d.shows.length===5 && d.shows.every((s,k)=>s.hour===[0,6,10,16,20][k] && ['Nova','Kit'].includes(s.host)))) book=days;

@@ -16,9 +16,9 @@
   <link rel="preload" href="/radio/barlow.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="/radio/duo.webp" as="image">
   <link rel="stylesheet" href="/radio/listen.css?v=shoutouts1">
-  <link rel="stylesheet" href="/radio/booth.css">
+  <link rel="stylesheet" href="/radio/booth.css?v=shows1">
   <link rel="stylesheet" href="/radio/replay.css">
-  <script defer src="/radio/listen.js?v=shoutouts1"></script>
+  <script defer src="/radio/listen.js?v=shows1"></script>
   <script defer src="/radio/replay.js"></script>
 </head>
 <body>
@@ -37,8 +37,9 @@
           <h1 id="studio-hosts">Kit <em>&amp;</em> Nova</h1>
           <p id="studio-show">Underground electronic music from the Algarve.</p>
           <div class="angles" id="angles" aria-label="Meet the presenters">
+            <button type="button" aria-pressed="true" data-view="show">On now</button>
             <button type="button" aria-pressed="false" data-view="kit">Kit</button>
-            <button type="button" aria-pressed="true" data-view="duo">Together</button>
+            <button type="button" aria-pressed="false" data-view="duo">Together</button>
             <button type="button" aria-pressed="false" data-view="nova">Nova</button>
           </div>
           <button id="bio" type="button">Meet the hosts <span aria-hidden="true">→</span></button>
