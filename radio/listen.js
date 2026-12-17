@@ -53,7 +53,7 @@
     duo:['Kit & Nova','Algarve × London · AI presenters','Nova and Kit trade records across London and the Algarve. Send them a track ID request or a message for the next break.','Listen for the pair between records and at selected hourly breaks.']
   };
   const lookOf=s=>s&&Object.hasOwn(looks,s.title)?looks[s.title]:null;
-  const showPicture=s=>{const l=lookOf(s);return l?'/radio/shows/'+l.id+'.webp':null;};
+  const showPicture=s=>{const l=lookOf(s);return l?'/radio/shows/'+l.id+'.webp?v=pose1':null;};
   function showCard(s,dayName) {
     const l=lookOf(s);if(!l)return profile(s.host.toLowerCase());
     $('who').textContent=s.title;$('origins').textContent=dayName+' · '+hm(s.hour)+' · with '+s.host;
@@ -111,7 +111,7 @@
         if(look){
           row.style.setProperty('--show-a',look.a);row.style.setProperty('--show-b',look.b);row.classList.add('has-look');
           const thumb=el('button',null,'thumb');thumb.setAttribute('aria-label','About '+s.title);
-          const img=el('img');img.src='/radio/shows/thumbs/'+look.id+'.webp';img.alt='';img.loading='lazy';img.width=96;img.height=64;
+          const img=el('img');img.src='/radio/shows/thumbs/'+look.id+'.webp?v=pose1';img.alt='';img.loading='lazy';img.width=96;img.height=64;
           thumb.append(img);thumb.onclick=()=>showCard(s,weekdays[shown]);row.append(thumb);
         }
         label.setAttribute('aria-label','Meet '+s.host);label.onclick=()=>profile(s.host.toLowerCase());

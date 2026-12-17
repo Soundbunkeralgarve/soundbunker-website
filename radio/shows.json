@@ -63,7 +63,7 @@
 "id": "wed-00",
 "a": "#ff0040",
 "b": "#2b2d42",
-"feature": "\"One Eye Open\": a whispered ID only"
+"feature": "Whispered IDs only, the beats do the talking"
 },
 "First Light": {
 "id": "wed-06",
@@ -93,7 +93,7 @@
 "id": "thu-00",
 "a": "#8338ec",
 "b": "#3cff9e",
-"feature": "None. Just music."
+"feature": "Just music, no talk, all night"
 },
 "Coast Road": {
 "id": "thu-06",
@@ -153,7 +153,7 @@
 "id": "sat-00",
 "a": "#00b4d8",
 "b": "#ef233c",
-"feature": "None. Uninterrupted."
+"feature": "Uninterrupted drum and bass until dawn"
 },
 "Mercado": {
 "id": "sat-06",
@@ -171,7 +171,7 @@
 "id": "sat-16",
 "a": "#39ff14",
 "b": "#a259ff",
-"feature": "Guest mix (section 6)"
+"feature": "Guest DJ mixes, straight from the studio"
 },
 "The Lock In": {
 "id": "sat-20",
@@ -183,7 +183,7 @@
 "id": "sun-00",
 "a": "#4cc9f0",
 "b": "#b5179e",
-"feature": "Whispered IDs only"
+"feature": "Whispered IDs only, liquid until sunrise"
 },
 "Slow Release": {
 "id": "sun-06",
