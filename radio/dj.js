@@ -1,3 +1,4 @@
+import {setupAlerts,resetAlerts,keepAwake} from './broadcast/device.js';
 import {Source} from './dj-source.js';
 import {Monitor} from './dj-monitor.js';
 
@@ -27,6 +28,7 @@ function countdown(ms){
   return (d?d+'d ':'')+[Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
 
+let cutting=false,offline=false;
 let client,userId='',generation=0,offset=0,lastSync=0;
 let owner=false,slots=[],email='',selected='',serial=0,committing=false,timer,roster='';
 let mic=null,sending='',checking='',opening='',stopping=false,preview=null,previewId='';
@@ -37,14 +39,14 @@ const current=()=>slots.find(s=>active(s)&&s.id===selected)||ordered()[0];
 const mine=s=>!!s&&(!owner||(!!email&&s.email?.trim().toLowerCase()===email));
 const ready=s=>active(s)&&s.start-now()<=900000;
 const fresh=s=>s.last>0&&s.seq>0&&now()-s.last<8000;
-const inSync=()=>userId&&Date.now()-lastSync<10000;
+const inSync=()=>userId&&navigator.onLine!==false&&!offline&&Date.now()-lastSync<10000;
 const running=()=>slots.find(s=>active(s)&&s.state==='live');
 const path='/api/radio-dj';
 
 async function api({query='',body,bytes=false,signal}={}){
   const gen=generation;
   const {data:{session}}=await client.auth.getSession();
-  if(!session||session.user.id!==userId||gen!==generation)throw Error('Sign in again to continue.');
+  if(!session||session.user.id!==userId||gen!==generation)throw Object.assign(Error('Sign in again to continue.'),{status:401});
   const headers={authorization:'Bearer '+session.access_token};
   const binary=body instanceof Uint8Array;
   if(body)headers['content-type']=binary?'application/octet-stream':'application/json';
@@ -52,7 +54,7 @@ async function api({query='',body,bytes=false,signal}={}){
   if(generation!==gen)throw Error('Your account changed.');
   if(bytes&&res.ok)return new Uint8Array(await res.arrayBuffer());
   const data=await res.json().catch(()=>null);
-  if(!res.ok||!data||data.error||(body&&data.ok!==true))throw Error(data?.error||'No confirmation from the studio. Refresh and check your connection.');
+  if(!res.ok||!data||data.error||(body&&data.ok!==true))throw Object.assign(Error(data?.error||'No confirmation from the studio. Refresh and check your connection.'),{status:res.status});
   return data;
 }
 
@@ -116,9 +118,21 @@ function tick(){
     void shut('Audio input closed. Check the studio connection and slot time.');
   }
   if(preview&&(!owner||!allowed||previewId!==s?.id||!fresh(s)))stopMonitor('Monitor stopped. Waiting for fresh DJ audio.');
-  show('banner',owner&&live);
-  if(live)txt('activeTitle','Private live · '+live.name);
-  $('cut').disabled=committing;
+  show('banner',owner);
+  const stale=navigator.onLine===false||offline||Date.now()-lastSync>(ready(list[0])?9000:23500);
+  if(owner){
+    const unknown=stale||(live&&!fresh(live));
+    $('banner').classList.toggle('uncertain',!!unknown);
+    $('banner').classList.toggle('hot',!!live);
+    txt('sourceTitle',unknown?'Check studio connection':live?'Private live · DJ':'Private stream');
+    txt('activeTitle',unknown?(live?'Last feed · '+live.name:'Current source unknown'):live?live.name:'Station mix selected');
+    const age=Math.max(0,Math.floor((Date.now()-lastSync)/1000));
+    txt('syncAge','Studio checked '+(age<1?'just now':age+'s ago')+(live&&live.last?' · DJ signal '+Math.max(0,Math.floor((time-live.last)/1000))+'s ago':''));
+    show('cut',!!live);
+    $('cut').disabled=cutting;
+    txt('cut',cutting?'Switching…':'Cut to station mix');
+  }
+  void keepAwake(!document.hidden&&!!(sending||preview||live&&owner&&!stale));
   show('onDeck',s);show('guest',mine(s));
   show('empty',!s);
   show('agenda',s);
@@ -128,11 +142,11 @@ function tick(){
   txt('show',s.title);txt('artist',s.name);txt('times',period(s)+' · Lisbon');
   txt('count',countdown((pre?s.start:s.end)-time));
   txt('phase',pre?'Until slot starts':'Until slot ends');
-  txt('state',hot?'Live · private':!ready(s)?'Up next':pre?'Soundcheck':'Standby');
-  txt('signal',fresh(s)?'Signal received':ready(s)?'No signal':'');
+  txt('state',stale?'Updating…':hot?'Live · private':!ready(s)?'Up next':pre?'Soundcheck':'Standby');
+  txt('signal',stale?'Status unknown':fresh(s)?'Signal received':ready(s)?'No signal':'');
   if(owner){
     $('monitor').disabled=!preview&&(!allowed||!fresh(s));
-    $('take').disabled=committing||pre||!allowed||!fresh(s)||hot;
+    $('take').disabled=committing||cutting||pre||!allowed||!fresh(s)||hot;
     txt('take',hot?'Live privately':'Go live privately');
     if(!mine(s))return;
   }
@@ -157,15 +171,19 @@ async function refresh(){
     if(gen!==generation||id!==serial)return;
     if(!Number.isFinite(data.now)||!Array.isArray(data.slots)||typeof data.owner!=='boolean')throw Error('Invalid studio response. Please refresh.');
     const first=!lastSync;
-    lastSync=Date.now();
+    offline=false;lastSync=Date.now();
     offset=data.now-(before+lastSync)/2;
+    const priorOwner=owner;
     if(owner!==data.owner)roster='';
     owner=data.owner;
+    if(!priorOwner&&owner)void setupAlerts(api,()=>owner&&gen===generation);
+    if(priorOwner&&!owner){resetAlerts();stopMonitor();say('cutNote');say('notice');$('booking').reset();$('confirm').close()}
     slots=data.slots.filter(s=>Number.isFinite(s.start)&&Number.isFinite(s.end)&&s.id).sort((a,b)=>a.start-b.start);
     show('room',true);show('front',false);show('adminLinks',owner);
     show('planner',owner);show('producer',owner);
     txt('heading',owner?'DJ control':'Remote DJ booth');
     txt('emptyText',owner?'Assign a slot below, then share the login link with your DJ.':'Check that the studio has the email shown below. New slots appear here automatically.');
+    if(owner&&running()&&!cutting&&!$('cutNote').classList.contains('error'))say('cutNote');
     if(first&&owner&&!current())$('planner').open=true;
     if(owner)$('booking').elements.date.min=dateFmt.format(now());
     say('connection');say('access');
@@ -173,10 +191,14 @@ async function refresh(){
     if(preview&&previewId===current()?.id)preview.update(current());
   }catch(e){
     if(gen!==generation||id!==serial)return;
+    if(e.status===401||e.status===403){
+      clearRoom();say('access',e.status===403?'Verify your SoundBunker email to open the booth.':'Your session ended. Sign in again.',true);
+      return;
+    }
     if(!lastSync){
       say('access',e.message||'Unable to open the booth.',true);
       show('retry',true);
-    }else say('connection','Connection interrupted. Checking the studio again…',true);
+    }else{if(Date.now()-lastSync>9000)offline=true;say('connection','Connection interrupted. Checking the studio again…',true);tick()}
   }finally{
     if(gen===generation&&serial===id){
       const delay=!lastSync||ready(ordered()[0])||Date.now()-lastSync>9000?2000:Math.min(15000,Math.max(1200,(ordered()[0]?.start??Infinity)-now()-900000));
@@ -196,6 +218,7 @@ async function change(body,success){
     await api({body});
     if(gen!==generation)return false;
     say(target);say('notice',success);
+    if(body.action==='live')say('cutNote');
     if(body.action==='live'||body.action==='standby'){
       const changed=slots.find(s=>s.id===body.id);
       if(changed)changed.state=body.action;
@@ -227,11 +250,24 @@ $('booking').onsubmit=async e=>{
 };
 $('take').onclick=()=>{
   const s=current();
-  if(owner&&active(s)&&inSync()&&s.start<=now()&&fresh(s)&&s.state!=='live'&&!document.hidden)void change({action:'live',id:s.id},'The DJ is live on the private stream.');
+  if(owner&&!cutting&&active(s)&&inSync()&&s.start<=now()&&fresh(s)&&s.state!=='live'&&!document.hidden)void change({action:'live',id:s.id},'The DJ is live on the private stream.');
 };
-$('cut').onclick=()=>{
-  const s=running();
-  if(s){stopMonitor();void change({action:'standby',id:s.id},'Station mix selected. The DJ is on standby.')}
+// An unrelated booking request must never block the producer's emergency cut.
+$('cut').onclick=async()=>{
+  const s=running(),gen=generation;
+  if(!owner||!s||cutting)return;
+  cutting=true;stopMonitor();say('cutNote','Asking the studio to switch…');tick();
+  try{
+    await api({body:{action:'standby',id:s.id}});
+    if(gen!==generation||!owner)return;
+    const slot=slots.find(v=>v.id===s.id);
+    if(slot)slot.state='standby';
+    say('cutNote');say('notice','Station mix selected. The DJ is on standby.');
+  }catch{
+    if(gen===generation&&owner)say('cutNote','Cut unconfirmed. Check the source before retrying.',true);
+  }finally{
+    if(gen===generation){cutting=false;tick();void refresh()}
+  }
 };
 $('copy').onclick=async()=>{
   const link='https://www.soundbunker.pt/radio/dj.html';
@@ -318,7 +354,7 @@ $('send').onclick=()=>{
     },e=>{
       if(source===mic)void shut(e.message||'Sending interrupted. Check your connection.',true);
     });
-    say('sourceStatus','Sending to the studio. Keep this tab open.');
+    say('sourceStatus','Sending to the studio. Keep Broadcast open and the screen unlocked.');
     tick();
   }catch(e){void shut(e.message,true)}
 };
@@ -336,6 +372,7 @@ function meter(){
 }
 
 function clearRoom(){
+  resetAlerts();void keepAwake(false);cutting=offline=false;say('cutNote');say('syncAge');
   generation++;serial++;userId='';email='';selected='';slots=[];owner=false;lastSync=0;
   clearTimeout(timer);
   stopMonitor();mic?.close();mic=null;checking=opening=sending='';stopping=false;
@@ -404,7 +441,12 @@ async function connect(){
   }
 }
 
+$('syncNow').onclick=()=>void refresh();
+window.addEventListener('offline',()=>{offline=true;if(userId)say('connection','Offline. Reconnect to verify the studio source.',true);tick()});
+window.addEventListener('online',()=>void refresh());
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='refresh-booth')void refresh()});
 window.addEventListener('pagehide',()=>{
+  void keepAwake(false);
   stopMonitor();
   if(mic)void shut('Audio input closed when the booth was left.');
 });

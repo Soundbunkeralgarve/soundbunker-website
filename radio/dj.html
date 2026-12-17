@@ -6,18 +6,25 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0e0e11">
-  <title>Remote DJ booth · SoundBunker FM</title>
-  <link rel="icon" href="/radio/icon-192.png">
+  <title>Broadcast · SoundBunker FM</title>
+  <link rel="icon" href="/radio/broadcast/broadcast-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/radio/broadcast/broadcast-180.png">
+  <link rel="manifest" href="/radio/broadcast/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Broadcast">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="/radio/barlow.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/radio/dj.css?v=1">
+  <link rel="stylesheet" href="/radio/dj.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="/radio/dj.js?v=1"></script>
+  <script type="module" src="/radio/dj.js?v=3"></script>
 </head>
 <body>
   <header class="row">
     <a class="brand" href="/radio/"><img src="/radio/fm.png" alt="SoundBunker FM"></a>
     <div class="row">
       <span class="tag violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Private test</span>
+      <button class="plain" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Install</button>
       <button class="plain" id="logout" hidden>Sign out</button>
     </div>
   </header>
@@ -26,9 +33,9 @@
     <div id="front">
       <section id="intro">
         <div class="vinyl" aria-hidden="true"><span>SB<span>FM</span></span></div>
-        <div class="tag">Algarve · Portugal</div>
-        <h1>Remote<br>DJ booth</h1>
-        <p>Check your slot, plug in your mixer and count down to your set. Audio goes to a private test stream only. The studio controls the handover.</p>
+        <div class="tag">DJ booth · Algarve</div>
+        <h1>Broadcast</h1>
+        <p>Check your slot, connect a mixer and send your set. The studio monitors your soundcheck and decides when to go live.</p>
       </section>
       <section class="card">
         <h2>Sign in</h2>
@@ -49,14 +56,19 @@
         <div class="tag">Lisbon <time id="clock"></time></div>
       </div>
       <div id="adminLinks" class="row links" hidden>
-        <a href="/radio-studio.html">Studio desk</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://soundbunker-fm-live-test.loftymusic.chatgpt.site">Private player</a>
+        <a href="/radio-studio.html" target="_blank" rel="noopener">Studio inbox</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://soundbunker-fm-live-test.loftymusic.chatgpt.site">Listen Live</a>
         <button class="plain" id="copy">Copy DJ login link</button>
       </div>
       <div id="connection" class="error" role="status"></div>
-      <div id="banner" class="row" hidden>
-        <strong id="activeTitle"></strong>
-        <button id="cut" class="cut">Cut to station mix</button>
+      <div id="banner" hidden>
+        <div class="row switcher">
+          <div class="statusline"><span class="tag" id="sourceTitle">Studio</span>
+            <strong id="activeTitle"></strong><div id="syncAge" class="small"></div></div>
+          <button id="syncNow" aria-label="Refresh studio status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11a7.5 7.5 0 1 0-1.6 6M19 4v7h-7"/></svg></button>
+          <button id="cut" class="cut" hidden>Cut to station mix</button>
+        </div>
+        <div id="cutNote" role="status"></div>
       </div>
       <section class="card" id="onDeck" hidden>
         <div class="row">
@@ -105,6 +117,11 @@
         <p id="emptyText"></p>
       </section>
       <div id="notice" role="status"></div>
+      <section id="alerts" hidden>
+        <div class="row"><strong>DJ alerts</strong><div class="row buttons"><button id="switchAlerts" disabled>Enable DJ alerts</button><button id="testAlert" hidden>Test alert</button></div></div>
+        <p class="small">Checks every minute for a lost live feed or a DJ still off air 90 seconds after the start. On shared devices, turn off alerts before signing out.</p>
+        <div class="small" role="status" id="alertsStatus"></div>
+      </section>
       <details id="planner" hidden>
         <summary>Assign a DJ slot</summary>
         <form id="booking">
@@ -130,6 +147,15 @@
       <footer class="row"><span id="account"></span><button class="plain" id="refresh">Refresh slots</button></footer>
     </div>
   </main>
+  <dialog id="installer" aria-labelledby="installName">
+    <form method="dialog">
+      <div class="row"><img alt="" width="58" height="58" src="/radio/broadcast/broadcast-192.png"><button autofocus>Close</button></div>
+      <h2 id="installName">Broadcast</h2>
+      <p id="iOS">In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p>
+      <p id="other">In Chrome or Edge, open the browser menu and select Install app or Add to Home screen. In Safari on Mac, choose File and Add to Dock.</p>
+      <p class="small">Open the app and sign in. Studio controls need an internet connection. Keep the screen on while sending audio.</p>
+    </form>
+  </dialog>
   <dialog id="confirm">
     <form method="dialog">
       <h2>Cancel this slot?</h2>

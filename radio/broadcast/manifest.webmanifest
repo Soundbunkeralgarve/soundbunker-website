@@ -1,0 +1,17 @@
+{
+  "id":"/radio/dj.html",
+  "name":"SoundBunker FM Broadcast",
+  "short_name":"Broadcast",
+  "description":"Book, monitor and control remote DJ sessions for SoundBunker FM.",
+  "start_url":"/radio/dj.html",
+  "scope":"/radio/dj.html",
+  "display":"standalone",
+  "background_color":"#0e0e11",
+  "theme_color":"#0e0e11",
+  "categories":["music","productivity"],
+  "lang":"en-GB",
+  "icons":[
+    {"src":"broadcast-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"broadcast-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

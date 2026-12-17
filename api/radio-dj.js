@@ -2,6 +2,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {requireUser} from './lib/supabase-auth.js';
 import {json,parseJson,validEmail} from './lib/http.js';
+import {alertSettings,watch} from './lib/dj-alerts.js';
 
 const SLOTS='sbfm_dj_slots',AUDIO='sbfm_dj_audio',CTRL='sbfm_dj_control';
 const FIELDS='id,email,name,title,begins,finishes,state,seq,received,first_live,assigned_id';
@@ -181,6 +182,10 @@ async function control(u,action,id){
     // Skip the block spanning the producer’s take so private soundcheck
     // material cannot enter the relay.
     const patch={state:action==='cancel'?'cancelled':action==='live'?'live':'standby',first_live:action==='live'?x.seq+2:null};
+    // Producer cuts are intentional. A DJ disappearing or stopping early
+    // leaves this take armed, even if they reconnect before the next check.
+    if(action==='standby')patch.push_muted=true;
+    if(action==='live'){patch.push_muted=false;patch.push_take=t}
     // Invalidate an upload that reserved seq+1 concurrently, even if
     // received was null when the user stopped their very first block.
     if(clear){patch.received=null;patch.seq=x.seq+1}
@@ -200,9 +205,11 @@ export default async function handler(req,res){
     ensure(['GET','POST'].includes(req.method),405,'Use GET or POST.');
     const q=new URL(req.url,'https://www.soundbunker.pt').searchParams;
     const action=q.get('action');
+    if(action==='watch')return await watch(req,res);
     if(req.method==='GET'&&action==='relay')return await relay(req,res,q);
     const u=await context(req,req.method==='POST'&&action==='audio');
     if(req.method==='GET'){
+      if(action==='alerts')return await alertSettings(u,null,res);
       if(action==='monitor'){
         ensure(u.owner,403,denied);
         return await serve(u.db,slotId(q.get('id')),number(q.get('seq')),false,res);
@@ -217,6 +224,7 @@ export default async function handler(req,res){
     const body=await parseJson(req).catch(()=>null);
     ensure(body&&typeof body==='object'&&!Array.isArray(body)&&Buffer.byteLength(JSON.stringify(body))<=4096);
     if(body.action==='book')return json(res,await book(u,body));
+    if(body.action==='subscribe'||body.action==='unsubscribe')return await alertSettings(u,body,res);
     ensure(['live','standby','cancel','stop'].includes(body.action));
     return json(res,await control(u,body.action,slotId(body.id)));
   }catch(e){
