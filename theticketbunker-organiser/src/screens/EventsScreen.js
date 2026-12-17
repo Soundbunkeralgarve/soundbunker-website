@@ -7,6 +7,7 @@ import EventRow from '../components/EventRow.js';
 import Brand from '../components/Brand.js';
 import EventDashboard from '../components/EventDashboard.js';
 import AccountBanner from '../components/AccountBanner.js';
+import MerchPanel from '../components/MerchPanel.js';
 import {useOrganiser} from '../state.js';
 import {groupEvents} from '../../lib/organiser.js';
 
@@ -31,7 +32,8 @@ export default function EventsScreen({navigation}) {
     </View>
     {org.error ? <Text style={[s.body, {color: C.bad}]}>{org.error}</Text> : null}
   </View>;
-  const list = <FlatList data={items} keyExtractor={e => e.id} ListHeaderComponent={header}
+  const footer = <View style={{marginTop: 8}}><MerchPanel/></View>;
+  const list = <FlatList data={items} keyExtractor={e => e.id} ListHeaderComponent={header} ListFooterComponent={footer}
     contentContainerStyle={{paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 40, gap: 12}}
     refreshControl={<RefreshControl refreshing={refreshing} tintColor={C.teal} onRefresh={async () => { setRefreshing(true); await org.reload(); setRefreshing(false); }}/>}
     ListEmptyComponent={<Empty title={current === 'live' ? 'No live events yet' : current === 'drafts' ? 'No drafts' : 'No past events'} text="Create an event to get started. It stays private until you publish it."/>}
