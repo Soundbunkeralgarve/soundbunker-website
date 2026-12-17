@@ -11,16 +11,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'ticketbunker-site')
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 BASE = 'https://theticketbunker.com'
-V = '20261126-apps'
+V = '20261205-apps'
 
 APPS = [
   dict(slug='app', key='ticketbunker', name='TicketBunker', accent='#00e0a6', rgb='0,224,166', ink='#04140d',
        icon='icon-ticketbunker.png', shots=['fan-01.jpg', 'fan-02.jpg', 'fan-04.jpg'],
        eyebrow='The TicketBunker app', h1='Tickets in', h2='your pocket.',
        title='TicketBunker app: tickets, nights out and getting there',
-       description='Find gigs, club nights, comedy and festivals near you, keep your tickets and door QR codes in one place, plan the night and get to the venue. Free for iPhone, iPad and Android.',
+       description='Find gigs, club nights, comedy and festivals near you, keep your tickets and door QR codes in one place, plan the night and get to the venue. Free for iPhone, iPad, Mac and Android.',
        card='Gigs, club nights, comedy and festivals across the UK and Europe. Free app.',
-       platforms='iPhone · iPad · Android',
+       platforms='iPhone · iPad · Mac · Android',
        ios='https://apps.apple.com/gb/app/id6837950372', android=None, mac=None,
        features=[('Find something on', 'Search any town or tap Near me. Tonight, this weekend or the next 7 days, across 153 cities.'),
                  ('No booking fee on our events', 'TicketBunker events never add a booking fee. Partner sellers are always named, with their fees shown.'),
@@ -32,7 +32,7 @@ APPS = [
        title='TicketBunker For Organisers: create, sell and run your events',
        description='The free organiser app for TicketBunker. Create events, add ticket types and VIP early access, publish, then watch live sales, invite door staff and manage guest lists. No booking fee for your buyers.',
        card='Create events, sell tickets with no booking fee and run the door. Free app.',
-       platforms='iPhone · iPad · Android',
+       platforms='iPhone · iPad · Mac · Android',
        ios='https://apps.apple.com/gb/app/id6837950804', android='https://play.google.com/store/apps/details?id=pt.soundbunker.theticketbunker.organiser', mac=None,
        features=[('Create and publish', 'Details, times in venue local time, a poster from your camera roll and your own ticket prices.'),
                  ('VIP early access', 'Let TicketBunker VIP members book first, then open sales to everyone.'),
@@ -45,7 +45,7 @@ APPS = [
        description='The free door app for TicketBunker events. Scan ticket QR codes in a second, see VIP entry straight away, stop double entries, take pay-at-door sales and keep a live door count.',
        card='Scan tickets in a second, spot VIPs and keep a live door count. Free app.',
        platforms='iPhone · iPad · Android',
-       ios=None, android='https://play.google.com/store/apps/details?id=pt.soundbunker.ticketbunkerscanner', mac=None,
+       ios='https://apps.apple.com/gb/app/id6823316315', android='https://play.google.com/store/apps/details?id=pt.soundbunker.ticketbunkerscanner', mac=None,
        features=[('Scan in a second', 'Point the camera at any ticket QR code. A full-screen result tells staff what to do.'),
                  ('VIP at the door', 'TicketBunker VIP members show VIP · ENTRY APPROVED, so they get the right welcome.'),
                  ('No double entries', 'Used tickets are flagged instantly, on every phone at the event.'),
@@ -57,10 +57,10 @@ APPS = [
        og_title='TicketBunker Check-in Hub | Mac and Windows early access',
        description='Prepare your event online, then pair compatible scanner phones with a Mac or Windows laptop over private Wi-Fi. Early access installers for Mac and Windows, no other software needed.',
        card='Download your event, pair your scanners on local Wi-Fi and keep the queue moving.',
-       platforms='Mac · Windows', platforms_line='Mac and Windows early access · Free', v='20261202-hub105',
+       platforms='Mac · Windows', platforms_line='Mac and Windows early access · Free', v='20261205-downloads',
        after='<p class="lead hub-dl-note" data-hub-dl-note>Before your first event, rehearse the complete setup with your laptop and door phones. The <a href="/event-scanner">web scanner</a> is available with an internet connection.</p>',
        script='/check-in-hub-downloads.js',
-       ios=None, android=None, mac='/organiser?hub=1', windows='/organiser?hub=1',
+       ios=None, android=None, mac='/organiser?hub=1', mac_intel='/organiser?hub=1', windows='/organiser?hub=1',
        features=[('Download first', 'Save your tickets on a laptop while you still have internet.'),
                  ('One local Wi-Fi', 'The hub and every paired scanner talk over the venue Wi-Fi, with or without internet.'),
                  ('Every door, one count', 'Compatible scanners paired to the same Hub share one downloaded ticket record. Keep the laptop and phones on the same private network.'),
@@ -80,9 +80,10 @@ def store_buttons(a):
     out.append(f'<a class="store" href="{E(a["android"])}" rel="noopener">{PLAY}<span><small>Get it on</small>Google Play</span></a>' if a['android']
                else ('' if a['key'] == 'hub' else f'<span class="store soon">{PLAY}<span><small>Coming soon to</small>Google Play</span></span>'))
     if a['key'] == 'hub':
-        out.append(f'<a class="store" href="{E(a["mac"])}" data-hub-dl="mac">{LAPTOP}<span><small>Early access for</small>Mac</span></a>')
-        out.append(f'<a class="store" href="{E(a["windows"])}" data-hub-dl="win">{LAPTOP}<span><small>Early access for</small>Windows</span></a>' if a.get('windows')
-                   else f'<span class="store soon">{LAPTOP}<span><small>Coming soon for</small>Windows</span></span>')
+        # One equal button per computer, filled in the Hub's colour; check-in-hub-downloads.js points them at the installers.
+        for kind, label in (('mac', 'Mac · Apple chip'), ('mac-intel', 'Mac · Intel'), ('win', 'Windows')):
+            href = a['mac_intel' if kind == 'mac-intel' else 'windows' if kind == 'win' else 'mac']
+            out.append(f'<a class="store dl" href="{E(href)}" data-hub-dl="{kind}">{APPLE if kind != "win" else LAPTOP}<span><small>Early access for</small>{E(label)}</span></a>')
     return ''.join(out)
 
 
