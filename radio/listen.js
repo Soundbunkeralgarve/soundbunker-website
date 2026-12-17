@@ -46,18 +46,21 @@
   const today=()=>weekdays.indexOf(weekday.format(new Date()));
   const hm=n=>('0'+n).slice(-2)+':00';
   const pictures={kit:'/radio/kit.webp',nova:'/radio/nova.webp',duo:'/radio/duo.webp',studio:'/radio/fm.png'};
-  let looks={}, book, selection=-1, view='show', cue=null, was='', busyCue=false;
+  let guests=[], looks={}, book, selection=-1, view='show', cue=null, was='', busyCue=false;
   const profiles={
     kit:['Kit','Algarve · AI presenter','Kit takes the night shift with jungle, breaks and techno, switching between English and European Portuguese.','Midnight to 06:00, 10:00 to 16:00 and 20:00 to midnight.'],
     nova:['Nova','London · AI presenter','Nova brings London’s deep house and downtempo selections to the morning show and returns for guest sets in the afternoon.','06:00 to 10:00 and 16:00 to 20:00.'],
     duo:['Kit & Nova','Algarve × London · AI presenters','Nova and Kit trade records across London and the Algarve. Send them a track ID request or a message for the next break.','Listen for the pair between records and at selected hourly breaks.']
   };
   const lookOf=s=>s&&Object.hasOwn(looks,s.title)?looks[s.title]:null;
+  const guestsFor=(s,dayName)=>guests.filter(g=>g.day===dayName&&g.show===s.title);
   const showPicture=s=>{const l=lookOf(s);return l?'/radio/shows/'+l.id+'.webp?v=pose1':null;};
   function showCard(s,dayName) {
     const l=lookOf(s);if(!l)return profile(s.host.toLowerCase());
     $('who').textContent=s.title;$('origins').textContent=dayName+' · '+hm(s.hour)+' · with '+s.host;
-    $('story').textContent=s.genre;$('shifts').textContent=l.feature;
+    const mixes=guestsFor(s,dayName);
+    $('story').textContent=s.genre;
+    $('shifts').textContent=mixes.length?'Guest mixes\n'+mixes.map(g=>g.start+'  '+g.dj+' — '+g.title+(g.mins>15?' · '+g.mins+' min':'')).join('\n'):l.feature;
     $('portrait').src=showPicture(s);$('portrait').alt=s.host+' presenting '+s.title;
     $('profile').style.setProperty('--show-a',l.a);$('profile').style.setProperty('--show-b',l.b);
     $('profile').showModal();
@@ -119,6 +122,8 @@
         const name=el('strong',s.title);
         if(look){name.tabIndex=0;name.setAttribute('role','button');name.onclick=()=>showCard(s,weekdays[shown]);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCard(s,weekdays[shown]);}};}
         copy.append(name,el('p',s.genre));
+        const mixes=guestsFor(s,weekdays[shown]);
+        if(mixes.length){const chip=el('span','Guest mix · '+[...new Set(mixes.map(g=>g.dj))].join(' & '),'guest-chip');copy.append(chip);}
         row.append(times,copy,label);
         if(current)row.setAttribute('aria-current','time');
         return row;
@@ -339,6 +344,10 @@
     updateProgram();
     try {
       const cfg=await get('/radio/station.json');
+      try {
+        const list=await get('/radio/guests.json');
+        if(Array.isArray(list))guests=list.filter(g=>g&&weekdays.includes(g.day)&&typeof g.show==='string'&&/^\d\d:\d\d$/.test(g.start)&&typeof g.dj==='string'&&typeof g.title==='string'&&Number.isFinite(g.mins));
+      } catch {}
       try {
         const data=await get('/radio/shows.json');
         if(data&&typeof data==='object'&&!Array.isArray(data))

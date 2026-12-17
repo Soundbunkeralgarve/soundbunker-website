@@ -103,3 +103,5 @@ main.wrap{padding-top:18px}
 @media (prefers-reduced-motion:reduce){.booth,#scene,.slot.has-look .thumb img{transition:none}}
 .slot.has-look > time{grid-column:1;grid-row:1}
 .slot.has-look > div,.slot.has-look > .tag{grid-row:1}
+.guest-chip{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:12px;font:700 11px/1.4 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#101014;background:var(--show-a,var(--lime))}
+#profile #shifts{white-space:pre-line}
