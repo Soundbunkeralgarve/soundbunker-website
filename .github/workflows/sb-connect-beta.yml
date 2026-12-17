@@ -38,8 +38,15 @@ jobs:
           codesign --force --deep --sign - "$AU_BUNDLE"
           plutil -p "$AU_BUNDLE/Contents/Info.plist"
           cp -R "$AU_BUNDLE" "$HOME/Library/Audio/Plug-Ins/Components/"
-          killall AudioComponentRegistrar 2>/dev/null || true
-          /usr/bin/auval -v aufx SBCA Soun
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          # macOS registers a newly copied Audio Unit asynchronously. Validating at once
+          # fails with "Cannot get Component's Name strings" / version -50, so wait until
+          # the registry knows the unit, then run the full validation.
+          for attempt in $(seq 1 20); do
+            if /usr/bin/auval -v aufx SBCA Soun > auval.log 2>&1; then cat auval.log; break; fi
+            if [ "$attempt" = 20 ]; then cat auval.log; exit 1; fi
+            echo "Audio Unit not registered yet (attempt $attempt); waiting"; sleep 6
+          done
           ctest --test-dir bridge/build -C Release --output-on-failure
         working-directory: sb-connect
       - name: Build Windows DAW bridge and run Steinberg validator
@@ -85,6 +92,8 @@ jobs:
           retention-days: 30
   release:
     needs: package
+    # Only main publishes. A manual run on another branch builds and uploads test installers only.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
