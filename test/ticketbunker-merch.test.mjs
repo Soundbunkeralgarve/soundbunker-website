@@ -87,7 +87,7 @@ test('database migration is private, repeatable and enforces one fee, one order 
   await db.exec("create role anon;create role authenticated;create role service_role;create table sb_event_organisers(id uuid primary key);create table sb_events(id uuid primary key);create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);");
   const sql=await readFile(new URL('../docs/ticketbunker-merch-schema.sql',import.meta.url),'utf8');
   await db.exec(sql);await db.exec(sql); // a second run changes nothing and does not fail
-  const tables=await db.query("select relname,relrowsecurity from pg_class where relname like 'tb_merch_%' and relkind='r'");assert.equal(tables.rows.length,9);assert.ok(tables.rows.every(x=>x.relrowsecurity));
+  const tables=await db.query("select relname,relrowsecurity from pg_class where relname like 'tb_merch_%' and relkind='r'");assert.equal(tables.rows.length,11);assert.ok(tables.rows.every(x=>x.relrowsecurity));
   const bucket=await db.query("select public,file_size_limit from storage.buckets where id='ticket-bunker-merch'");assert.equal(bucket.rows[0].public,false);assert.equal(Number(bucket.rows[0].file_size_limit),26214400);
   const o='11111111-1111-4111-8111-111111111111',e='22222222-2222-4222-8222-222222222222';
   await db.exec(`insert into sb_event_organisers values('${o}');insert into sb_events values('${e}');insert into tb_merch_entitlements(organiser_profile_id,event_id,currency,amount_cents,policy) values('${o}','${e}','eur',4900,'p')`);
@@ -100,7 +100,17 @@ test('database migration is private, repeatable and enforces one fee, one order 
   assert.equal(first.rows.length,1);assert.equal(second.rows.length,1);assert.notEqual(first.rows[0].id,second.rows[0].id);
   assert.equal((await db.query("select id from tb_merch_claim_jobs('55555555-5555-4555-8555-555555555555',5,120)")).rows.length,0);
   await assert.rejects(db.exec(`insert into tb_merch_orders(external_id,request_id,event_id,organiser_profile_id,email,name,currency,items,address,quote,retail_cents,shipping_cents,total_cents,output_tax_cents,supplier_estimate_cents) values('not-hex','${o}','${e}','${o}','a@b.c','A','eur','[]','{}','{}',100,0,100,0,1)`),/check constraint/);
-  await db.exec('set role authenticated');await assert.rejects(db.query('select * from tb_merch_products'),/permission denied/);await assert.rejects(db.query('select * from tb_merch_orders'),/permission denied/);
+  // The separate payout migration runs cleanly on top of the live tables, twice.
+  const payouts=await readFile(new URL('../docs/ticketbunker-merch-payouts.sql',import.meta.url),'utf8');
+  await db.exec(payouts);await db.exec(payouts);
+  const ord='66666666-6666-4666-8666-666666666666';
+  await db.exec(`insert into tb_merch_orders(id,external_id,request_id,event_id,organiser_profile_id,email,name,currency,items,address,quote,retail_cents,shipping_cents,total_cents,output_tax_cents,supplier_estimate_cents) values('${ord}','${'a'.repeat(32)}','${ord}','${e}','${o}','a@b.c','A','eur','[]','{}','{}',100,0,100,0,1)`);
+  // A payout row needs an account and a charge unless nothing is due, and is one per order.
+  await assert.rejects(db.exec(`insert into tb_merch_payouts(order_id,organiser_profile_id,event_id,currency,amount_cents) values('${ord}','${o}','${e}','eur',500)`),/check constraint/);
+  await db.exec(`insert into tb_merch_payouts(order_id,organiser_profile_id,event_id,currency,amount_cents,recipient_account,stripe_charge_id) values('${ord}','${o}','${e}','eur',500,'acct_1','ch_1')`);
+  await assert.rejects(db.exec(`insert into tb_merch_payouts(order_id,organiser_profile_id,event_id,currency,amount_cents,status) values('${ord}','${o}','${e}','eur',0,'nothing_due')`),/duplicate key/);
+  await assert.rejects(db.exec(`update tb_merch_payouts set reversed_cents=600 where order_id='${ord}'`),/check constraint/);
+  await db.exec('set role authenticated');await assert.rejects(db.query('select * from tb_merch_products'),/permission denied/);await assert.rejects(db.query('select * from tb_merch_orders'),/permission denied/);await assert.rejects(db.query('select * from tb_merch_payouts'),/permission denied/);
  }finally{await db.close();}
 });
 

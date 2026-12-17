@@ -8,7 +8,9 @@ const UNIQUE={
  tb_merch_jobs:[['dedupe_key']],
  tb_merch_shipments:[['supplier_shipment_id']],
  tb_merch_supplier_events:[['event_key']],
- tb_merch_artworks:[['object_path']]
+ tb_merch_artworks:[['object_path']],
+ tb_merch_payouts:[['order_id'],['stripe_transfer_id']],
+ tb_merch_payout_batches:[['stripe_payout_id']]
 };
 const DEFAULTS={
  tb_merch_products:()=>({revision:1,version:1,status:'draft',sale_state:'off',mockups:[],mockup_task:null,cost_check:null,created_at:new Date().toISOString()}),
@@ -16,7 +18,8 @@ const DEFAULTS={
  tb_merch_entitlements:()=>({status:'pending',attempt:1,stripe_session_id:null}),
  tb_merch_orders:()=>({status:'reserved',hold_reason:null,refunded_cents:0,disputed:false,supplier_order_id:null,supplier_requested_at:null,supplier_synced_at:null,stripe_charge_id:null,created_at:new Date().toISOString()}),
  tb_merch_jobs:()=>({status:'queued',attempts:0,lease_token:null,lease_until:null,payload:{},created_at:new Date().toISOString()}),
- tb_merch_ledger:()=>({ref:''})
+ tb_merch_ledger:()=>({ref:''}),
+ tb_merch_payouts:()=>({status:'transferring',reversed_cents:0,batch_id:null,stripe_transfer_id:null,created_at:new Date().toISOString()})
 };
 export function fakeDb(seed={}){
  const tables=Object.fromEntries(Object.entries(seed).map(([k,v])=>[k,v.map(r=>({...r}))]));

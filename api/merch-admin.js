@@ -6,6 +6,7 @@ import {requireUser} from './lib/supabase-auth.js';
 import {ticketBunkerAdmin} from './lib/ticketbunker-commercial.js';
 import {MERCH_BUCKET,approvalStatus,merchError,printful,externalId,merchRange} from './lib/ticketbunker-merch.js';
 import {enqueue} from './lib/ticketbunker-merch-orders.js';
+import {reverseForRefund} from './lib/ticketbunker-merch-payouts.js';
 import {ticketBunkerStripe} from './lib/ticketbunker-stripe.js';
 const uuid=x=>/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(String(x||''));
 const ok=async q=>{const r=await q;if(r.error)throw r.error;return r.data;};
@@ -18,12 +19,14 @@ export function createAdminHandler({authenticate=requireUser,isAdmin=ticketBunke
    if(!await isAdmin(ctx))return json(res,{error:'TicketBunker admin access required'},403);
    const db=ctx.admin,now=()=>new Date().toISOString();
    if(req.method==='GET'){
-    const [queue,orders,jobs]=await Promise.all([
+    const [queue,orders,jobs,payouts]=await Promise.all([
      ok(db.from('tb_merch_artworks').select('id,product_id,placement,status,evidence,appeal_note,appealed_at,object_path,created_at,tb_merch_products(title,organiser_profile_id,event_id,rights)').eq('status','needs_review').order('created_at').limit(50)),
      ok(db.from('tb_merch_orders').select('id,name,email,status,hold_reason,total_cents,refunded_cents,disputed,currency,items,supplier_order_id,supplier_status,latest_delivery_date,created_at').neq('status','reserved').order('created_at',{ascending:false}).limit(200)),
-     ok(db.from('tb_merch_jobs').select('id,kind,order_id,attempts,last_error,created_at').eq('status','failed').order('created_at',{ascending:false}).limit(50))]);
+     ok(db.from('tb_merch_jobs').select('id,kind,order_id,attempts,last_error,created_at').eq('status','failed').order('created_at',{ascending:false}).limit(50)),
+     // Until the payout tables exist the rest of the merch tools still load.
+     ok(db.from('tb_merch_payout_batches').select('id,currency,amount_cents,status,message,arrival_at,created_at').order('created_at',{ascending:false}).limit(30)).catch(()=>[])]);
     for(const a of queue){const s=await db.storage.from(MERCH_BUCKET).createSignedUrl(a.object_path,900);a.imageUrl=s.data?.signedUrl||null;delete a.object_path;}
-    return json(res,{queue,orders,failedJobs:jobs});
+    return json(res,{queue,orders,failedJobs:jobs,payouts});
    }
    const b=await parseJson(req);
    // Proves the saved Printful token reaches the Ticket Bunker shop. Reads only; writes nothing.
@@ -72,8 +75,12 @@ export function createAdminHandler({authenticate=requireUser,isAdmin=ticketBunke
     const amount=b.amountCents,reason=why(b.reason);
     if(!order.stripe_payment_intent||!Number.isSafeInteger(amount)||amount<1||amount>order.total_cents-order.refunded_cents||!/^[a-f\d-]{16,64}$/i.test(b.clientKey||''))throw merchError('Enter an amount up to what is left on this order.');
     const refund=await stripe('/v1/refunds',{method:'POST',idem:'tb-merch-refund-'+order.id+'-'+b.clientKey,body:{payment_intent:order.stripe_payment_intent,amount:String(amount),reason:'requested_by_customer','metadata[merch_order_id]':order.id,'metadata[admin]':ctx.user.id,'metadata[note]':reason.slice(0,400)}});
+    // If the profit was already paid to the organiser, take back the refunded share of it.
+    let reversedCents=0;
+    try{reversedCents=await reverseForRefund(db,order,amount,b.clientKey,{stripe});}
+    catch{await enqueue(db,'alert',order.id,'alert:'+order.id+':reversal:'+b.clientKey,{reason:'reversal_failed'});return json(res,{refundStatus:refund.status,reversal:'failed'});}
     // The ledger is updated when Stripe confirms the refund, not from this request.
-    return json(res,{refundStatus:refund.status});
+    return json(res,{refundStatus:refund.status,reversedCents});
    }
    if(b.action==='reprint'){
     // A replacement is created at Printful as an unconfirmed draft. A person checks and confirms it there.

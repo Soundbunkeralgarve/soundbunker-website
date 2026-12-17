@@ -5,6 +5,7 @@ import {json,parseJson} from './lib/http.js';
 import {MERCH_FEES,FEE_POLICY,MERCH_BUCKET,MAX_ARTWORK_BYTES,RIGHTS_STATEMENTS,RIGHTS_VERSION,approvedProductIds,merchRange,loadMerchProduct,validateDesign,designFingerprint,confirmRights,approvalStatus,printAreas,areaKey,printful,merchError,merchFeeEnabled,merchSalesEnabled,buildQuote,supplierCosts} from './lib/ticketbunker-merch.js';
 import {reviewArtwork} from './lib/ticketbunker-merch-review.js';
 import {variantFiles,settings,organiserReport} from './lib/ticketbunker-merch-orders.js';
+import {organiserPayouts,payoutWaitDays,merchPayoutsEnabled} from './lib/ticketbunker-merch-payouts.js';
 import {ticketBunkerStripe,ticketBunkerPaymentsEnabled,ticketBunkerPlatformReadiness,ticketBunkerOrigin} from './lib/ticketbunker-stripe.js';
 import {organiserTax} from './lib/organiser-invoicing.js';
 import {ecbGBPRate} from './lib/invoice-currency.js';
@@ -109,7 +110,10 @@ export function createMerchHandler({authenticate=requireUser,loadProduct=loadMer
    if(Number(req.headers['content-length']||0)>100000)throw merchError('Request too large.',413);
    const body=await parseJson(req);
    if(body.action==='catalogue')return json(res,{product:await loadProduct(body.productId)});
-   if(body.action==='earnings')return json(res,await organiserReport(db,org.id));
+   if(body.action==='earnings'){
+    const [report,paid]=await Promise.all([organiserReport(db,org.id),organiserPayouts(db,org.id).catch(()=>({}))]);
+    return json(res,{...report,events:report.events.map(e=>({...e,...(paid[e.eventId]||{paidCents:0,onTheWayCents:0})})),payoutDays:payoutWaitDays(env),payoutsEnabled:merchPayoutsEnabled(env),payoutAccountReady:!!(org.stripe_capabilities_ready&&org.tax_review_complete)});
+   }
    const ownEvent=async id=>{
     if(!uuid(id))throw merchError('Choose an event.');
     const event=await result(db.from('sb_events').select('id,title,status,internal_free_test,public_beta_test').eq('id',id).eq('organiser_profile_id',org.id).maybeSingle());
