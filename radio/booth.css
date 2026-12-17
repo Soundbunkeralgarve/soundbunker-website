@@ -76,3 +76,32 @@ main.wrap{padding-top:18px}
  .hero p{max-width:280px}
 }
 #scene[src$="fm.png"]{object-fit:contain;background:#101014;padding:10%}
+/* Show identities: each show sets --show-a / --show-b from /radio/shows.json */
+.booth{transition:box-shadow .6s}
+:root[style*="--show-a"] .booth{box-shadow:0 0 0 1px color-mix(in srgb,var(--show-a) 55%,transparent),0 18px 60px color-mix(in srgb,var(--show-a) 32%,transparent),0 12px 32px #0006}
+:root[style*="--show-a"] .booth::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--show-a),var(--show-b))}
+:root[style*="--show-a"] .booth-tag{color:var(--show-a)}
+#scene{transition:opacity .35s}
+.slot.has-look{grid-template-columns:66px 96px 1fr auto;position:relative}
+.slot.has-look::before{content:'';position:absolute;left:-14px;top:14px;bottom:14px;width:4px;border-radius:2px;background:linear-gradient(var(--show-a),var(--show-b));opacity:.85}
+.slot.has-look .thumb{grid-column:2;grid-row:1;order:0;padding:0;border-radius:8px;overflow:hidden;width:96px;height:64px;box-shadow:0 0 0 1px color-mix(in srgb,var(--show-a) 60%,transparent)}
+.slot.has-look .thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.slot.has-look .thumb:hover img{transform:scale(1.06)}
+.slot.has-look > div{grid-column:3}
+.slot.has-look > .tag{grid-column:4}
+.slot.has-look strong[role=button]{cursor:pointer}
+.slot.has-look strong[role=button]:hover{color:var(--show-a)}
+.slot.has-look.current strong,.slot.has-look.current time{color:var(--show-a)}
+#profile[style*="--show-a"] #origins{color:var(--show-a)}
+#profile[style*="--show-a"] #portrait{border-bottom:5px solid var(--show-a)}
+#profile[style*="--show-a"] #shifts{color:#fff;font-weight:600}
+@media (max-width:700px){
+ .slot.has-look{grid-template-columns:48px 64px 1fr auto}
+ .slot.has-look .thumb{width:64px;height:44px}
+ .slot.has-look::before{left:-8px}
+}
+@media (prefers-reduced-motion:reduce){.booth,#scene,.slot.has-look .thumb img{transition:none}}
+.slot.has-look > time{grid-column:1;grid-row:1}
+.slot.has-look > div,.slot.has-look > .tag{grid-row:1}
+.guest-chip{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:12px;font:700 11px/1.4 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#101014;background:var(--show-a,var(--lime))}
+#profile #shifts{white-space:pre-line}

@@ -1,0 +1,42 @@
+[
+ {
+  "day": "Saturday",
+  "show": "Bunker Sessions",
+  "start": "16:00",
+  "dj": "DJ JD",
+  "title": "JD House 1",
+  "mins": 87
+ },
+ {
+  "day": "Saturday",
+  "show": "Bunker Sessions",
+  "start": "17:28",
+  "dj": "DJ JD",
+  "title": "Summer Anthems",
+  "mins": 94
+ },
+ {
+  "day": "Saturday",
+  "show": "Bunker Sessions",
+  "start": "19:03",
+  "dj": "DJ JD",
+  "title": "Heart of Gold (lady)",
+  "mins": 4
+ },
+ {
+  "day": "Saturday",
+  "show": "Bunker Sessions",
+  "start": "19:08",
+  "dj": "DJ JD",
+  "title": "My Sister",
+  "mins": 3
+ },
+ {
+  "day": "Sunday",
+  "show": "Still Here",
+  "start": "00:00",
+  "dj": "DJ JD",
+  "title": "JD Liquid Mix",
+  "mins": 62
+ }
+]
